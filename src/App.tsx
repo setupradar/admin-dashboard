@@ -5,7 +5,7 @@ import { ToastContainer } from "react-toastify";
 import SignIn from "./pages/onboarding/SignIn";
 import EmailComponent from "./components/AuthComponent/EmailPackage";
 import AccountSecurity from "./components/AuthComponent/AccountSecurity";
-import FarmInformation from "./components/AuthComponent/FarmInformation";
+import SignUp from "./pages/onboarding/SignUp";
 
 
 function App() {
@@ -18,7 +18,8 @@ function App() {
       <Routes>
         <Route path="/" element={<EmailComponent />} />
         <Route path="/AccountSecurity" element={<AccountSecurity />} />
-        <Route path="/FarmInformation" element={<FarmInformation />} />
+        <Route path="/Signup" element={<SignUp />} />
+        <Route path="/SignIn" element={<SignIn />} />
       </Routes>
     </Router>
    

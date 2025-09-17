@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
-import Onboard from '../../layout/Onboard'
 import logo from '../../assets/logo.png'
 import OnboardInput from '../OnboardInput'
 import OnboardButton from '../OnboardButton'
 import { useNavigate } from 'react-router-dom'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
+import OnboardSignup from '../../layout/OnboardSignup'
 
 const AccountSecurity = () => {
     const navigate = useNavigate();
@@ -16,8 +16,8 @@ const AccountSecurity = () => {
     });
     
     return (
-        <Onboard>
-            <div className='w-full'>
+        <OnboardSignup>
+            <div className='w-full max-w-lg  px-4 sm:px-6 md:px-8 py-6 bg-white rounded-lg'>
                 <div className='text-start mb-6'>
                     <img src={logo} alt="Agritech logo" className='w-12 h-12 mb-4'/>
                     <h3 className='text-2xl font-bold mb-2 font-Montserrat text-black'>Welcome again</h3>
@@ -25,7 +25,6 @@ const AccountSecurity = () => {
                 </div>
                 <div>
                     <h4 className='text-black font-semibold mb-6'>Step 1/2: Account Security</h4>
-
                     <div className='w-full space-y-6'>
                         <div className="relative grid pass-grid rounded-md mt-4">
                             <OnboardInput
@@ -67,13 +66,13 @@ const AccountSecurity = () => {
                             text="Next"
                             type="button"
                             click={() => {
-                                navigate("/FarmInformation");
+                                navigate("/Signup");
                             }}
                         />
                     </div>
                 </div>
             </div>
-        </Onboard>
+        </OnboardSignup>
     )
 }
 

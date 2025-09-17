@@ -99,11 +99,11 @@ const EmailComponent = () => {
       {/* Grid layout for form + package */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 p-4 sm:p-6 md:p-8 lg:p-12 xl:p-16 flex-grow">
         {/* Left: Form - Added left margin for larger screens */}
-        <div className="flex flex-col max-w-md w-full mx-auto lg:mx-0 lg:ml-8 xl:ml-16 2xl:ml-24 lg:pt-0 pt-4">
+        <div className="flex flex-col max-w-lg w-full mx-auto lg:mx-0 lg:ml-8 xl:ml-16 2xl:ml-24 lg:pt-0 pt-4">
           <h2 className="text-3xl font-semibold mb-12 text-black text-center lg:text-left">
             Secure Your AgriTech Africa Subscription
           </h2>
-
+          
           <OnboardInput
             value={formData.fullName}
             placeholder="Enter your full name"

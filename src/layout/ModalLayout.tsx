@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from "react";
 import good from '../assets/Vector.png'
-import OnboardButton from "../components/onboardButton";
+import OnboardButton from "../components/OnboardButton";
 import { useNavigate } from "react-router-dom";
 
 
