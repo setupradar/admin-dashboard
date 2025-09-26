@@ -118,6 +118,7 @@ const SignIn = () => {
               text="Login"
               type="button"
               click={() => {
+                navigate("/dashboard");
                 // handle email login
                 console.log(emailForm);
               }}
@@ -178,6 +179,7 @@ const SignIn = () => {
               text="Login"
               type="button"
               click={() => {
+                navigate("/dashboard");
                 // handle phone login
                 console.log(phoneForm);
               }}

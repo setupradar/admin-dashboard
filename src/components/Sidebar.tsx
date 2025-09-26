@@ -1,0 +1,232 @@
+import { Link } from "react-router-dom";
+import logo from "../assets/logo_inner.png";
+import profPic from "../assets/profile.png";
+import { useStore } from "zustand";
+import store from "../state/store";
+import { LiaTimesSolid } from "react-icons/lia";
+
+const Linker = ({
+  text,
+  icon,
+  path,
+  route,
+}: {
+  text: string;
+  icon: any;
+  path: string;
+  route: string;
+}) => {
+  return (
+    <Link to={route}>
+      <div className={`link text-13 ${path.includes(route) ? "active" : ""}`}>
+        <div>{icon}</div>
+        <div className="text">{text}</div>
+      </div>
+    </Link>
+  );
+};
+
+export  const DashboardIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2.8375 1.25H4.95C5.83125 1.25 6.5375 1.96875 6.5375 2.85063V4.98125C6.5375 5.86875 5.83125 6.58125 4.95 6.58125H2.8375C1.9625 6.58125 1.25 5.86875 1.25 4.98125V2.85063C1.25 1.96875 1.9625 1.25 2.8375 1.25ZM2.8375 8.41856H4.95C5.83125 8.41856 6.5375 9.13169 6.5375 10.0192V12.1498C6.5375 13.0311 5.83125 13.7498 4.95 13.7498H2.8375C1.9625 13.7498 1.25 13.0311 1.25 12.1498V10.0192C1.25 9.13169 1.9625 8.41856 2.8375 8.41856ZM12.1626 1.25H10.0501C9.16881 1.25 8.46256 1.96875 8.46256 2.85063V4.98125C8.46256 5.86875 9.16881 6.58125 10.0501 6.58125H12.1626C13.0376 6.58125 13.7501 5.86875 13.7501 4.98125V2.85063C13.7501 1.96875 13.0376 1.25 12.1626 1.25ZM10.0501 8.41856H12.1626C13.0376 8.41856 13.7501 9.13169 13.7501 10.0192V12.1498C13.7501 13.0311 13.0376 13.7498 12.1626 13.7498H10.0501C9.16881 13.7498 8.46256 13.0311 8.46256 12.1498V10.0192C8.46256 9.13169 9.16881 8.41856 10.0501 8.41856Z" />
+  </svg>
+);
+
+export const LivestockIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g transform="rotate(-15 7.5 7.5)">
+      <path d="M7.5 1.25L1.25 5.25V13.75C1.25 14.1642 1.58579 14.5 2 14.5H13C13.4142 14.5 13.75 14.1642 13.75 13.75V5.25L7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="7.5" cy="3.5" r="1.25" fill="#7B838C"/>
+    </g>
+  </svg>
+);
+
+export const TasksIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.25 2.8125H3.75C3.21957 2.8125 2.71191 3.02433 2.33969 3.39655C1.96746 3.76877 1.75563 4.27644 1.75563 4.80687V12.1875C1.75563 12.7179 1.96746 13.2256 2.33969 13.5978C2.71191 13.97 3.21957 14.1819 3.75 14.1819H11.25C11.7804 14.1819 12.2881 13.97 12.6603 13.5978C13.0325 13.2256 13.2444 12.7179 13.2444 12.1875V4.80687C13.2444 4.27644 13.0325 3.76877 12.6603 3.39655C12.2881 3.02433 11.7804 2.8125 11.25 2.8125Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4.375 1.5625H10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.625 7.5H9.375" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.625 9.375H9.375" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+);
+
+export const InventoryIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M1.25 3.75L7.5 7.5L13.75 3.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1.25 11.25V5.25L7.5 9L13.75 5.25V11.25L7.5 15L1.25 11.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+);
+
+export const ReportsIcon = () => (
+ <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M13.75 1.25V13.75H1.25" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M3.75 11.25V6.25" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M7.5 11.25V3.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M11.25 11.25V8.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+)
+
+export const FinanceIcon = () => (
+   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7.5 1.25C4.05 1.25 1.25 4.05 1.25 7.5C1.25 10.95 4.05 13.75 7.5 13.75C10.95 13.75 13.75 10.95 13.75 7.5C13.75 4.05 10.95 1.25 7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 5.625H8.75C9.3025 5.625 9.75 6.0725 9.75 6.625C9.75 7.1775 9.3025 7.625 8.75 7.625H6.25C5.6975 7.625 5.25 8.0725 5.25 8.625C5.25 9.1775 5.6975 9.625 6.25 9.625H10" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7.5 4.375V10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+)
+export const HealthIcon = () => (
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7.5 1.25C4.05 1.25 1.25 4.05 1.25 7.5C1.25 10.95 4.05 13.75 7.5 13.75C10.95 13.75 13.75 10.95 13.75 7.5C13.75 4.05 10.95 1.25 7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7.5 4.375V10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4.375 7.5H10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+)
+
+export const UserIcon = () => (
+   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7.5 1.875C8.53553 1.875 9.375 2.71447 9.375 3.75C9.375 4.78553 8.53553 5.625 7.5 5.625C6.46447 5.625 5.625 4.78553 5.625 3.75C5.625 2.71447 6.46447 1.875 7.5 1.875Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12.5 11.875C12.5 9.3625 9.375 8.75 7.5 8.75C5.625 8.75 2.5 9.3625 2.5 11.875" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+)
+
+export const HelpIcon = () => (
+   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7.5 1.25C4.05 1.25 1.25 4.05 1.25 7.5C1.25 10.95 4.05 13.75 7.5 13.75C10.95 13.75 13.75 10.95 13.75 7.5C13.75 4.05 10.95 1.25 7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7.5 10.625V10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M6.25 6.875C6.25 6.19404 6.80404 5.625 7.5 5.625C8.19596 5.625 8.75 6.19404 8.75 6.875C8.75 7.55596 8.19596 8.125 7.5 8.125C6.80404 8.125 6.25 7.55596 6.25 6.875Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+)
+
+export const SettingsIcon = () => (
+   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7.5 1.25C4.05 1.25 1.25 4.05 1.25 7.5C1.25 10.95 4.05 13.75 7.5 13.75C10.95 13.75 13.75 10.95 13.75 7.5C13.75 4.05 10.95 1.25 7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7.5 1.25V3.125M11.25 3.75L9.625 5.375M13.75 7.5H11.875M11.25 11.25L9.625 9.625M7.5 13.75V11.875M3.75 11.25L5.375 9.625M1.25 7.5H3.125M3.75 3.75L5.375 5.375" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7.5 9.375C8.53553 9.375 9.375 8.53553 9.375 7.5C9.375 6.46447 8.53553 5.625 7.5 5.625C6.46447 5.625 5.625 6.46447 5.625 7.5C5.625 8.53553 6.46447 9.375 7.5 9.375Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+)
+
+
+const Sidebar = () => {
+  const pathName = window.location.pathname;
+
+  const { openNav, setOpenNav } = useStore(store);
+
+  return (
+    <div className="sidebar-container border-r border-gray-200">
+      <div
+        className={`sidebar bg-white sm:bg-blueGradient px-3 py-4 h-screen fixed lg:relative top-0 w-screen sm:w-[15rem] lg:w-full duration-500 z-30 overflow-y-auto ${
+          openNav ? "left-0" : "-left-[50rem] lg:left-0"
+        }`}
+      >
+        <div className="flex justify-between items-center mb-4 sm:hidden">
+          <div className="flex-start gap-4">
+            <img src={profPic} alt="" className="w-10 h-10 rounded-md" />
+            {/* <div className="text-13 font-semibold">Muhammad Bashir</div> */}
+          </div>
+
+          <LiaTimesSolid onClick={() => setOpenNav(false)} />
+        </div>
+
+        <img src={logo} alt="" className="w-50 mb-6 mx-auto hidden sm:block" />
+
+        <Linker
+          path={pathName}
+          text="Dashboard"
+          route="/dashboard"
+          icon={ <DashboardIcon /> }
+        />
+        <Linker
+          path={pathName}
+          route="/livestock"
+          text="Livestock"
+          icon={ <LivestockIcon /> }
+        />
+        <Linker
+          path={pathName}
+          route="/tasks"
+          text="Tasks"
+          icon={ <TasksIcon /> }
+        />
+        <Linker
+          path={pathName}
+          route="/inventory"
+          text="Inventory"
+          icon={<InventoryIcon />}
+        />
+
+        <img src="img/line.svg" alt="" className="my-2" />
+
+        <Linker
+          path={pathName}
+          route="/reports"
+          text="Reports"
+          icon={<ReportsIcon />}
+        />
+
+        <Linker
+          path={pathName}
+          route="/finance"
+          text="Finance"
+          icon={ <FinanceIcon /> }
+        />
+
+        <img src="img/line.svg" alt="" className="my-2" />
+
+        <Linker
+          path={pathName}
+          route="/health"
+          text="Health"
+          icon={ <HealthIcon />}
+        />
+
+        <Linker
+          path={pathName}
+          route="/user-management"
+          text="User management"
+          icon={ <UserIcon />}
+        />
+        <img src="img/line.svg" alt="" className="my-2" />
+
+        <Linker
+          path={pathName}
+          route="/Help"
+          text="Help & support"
+          icon={ <HelpIcon /> }
+        />
+        <Linker
+          path={pathName}
+          route="/Settings"
+          text="Settings"
+          icon={ <SettingsIcon /> }
+        />
+
+        <div className="sm:hidden">
+          <img src="img/line.svg" alt="" className="my-2" />
+
+          <div className="flex-between p-2 cursor-pointer text-13 my-1">
+            <div>Help Canter</div>
+          </div>
+
+          <div
+            className="text-redDanger font-semibold cursor-pointer  text-13 p-2 my-1"
+            onClick={() => {
+              localStorage.removeItem("token");
+              localStorage.removeItem("userId");
+              window.location.replace("/signin");
+            }}
+          >
+            Sign Out
+          </div>
+        </div>
+      </div>
+
+      {openNav && (
+        <div
+          className="fixed w-screen h-screen bg-black/20 left-0 top-0 z-[2] lg:hidden"
+          onClick={() => setOpenNav(false)}
+        />
+      )}
+    </div>
+  );
+};
+
+export default Sidebar;

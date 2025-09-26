@@ -4,7 +4,7 @@ import OnboardButton from "../OnboardButton";
 import logo from "../../assets/logo.png";
 import { Link } from "react-router-dom";
 import { FaCheck, FaTimes } from "react-icons/fa"; 
-import SuccessModal from "../../layout/ModalLayout";
+import AccountSuccessModal from "../../layout/ModalLayout";
 
 const EmailComponent = () => {
   const [formData, setFormData] = useState({
@@ -282,7 +282,7 @@ const EmailComponent = () => {
       )}
       {/* Success Modal */}
       {showSuccessModal && (
-        <SuccessModal
+        <AccountSuccessModal
           title="Your email address has been verified successfully."
           open={showSuccessModal}
         />

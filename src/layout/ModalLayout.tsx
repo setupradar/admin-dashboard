@@ -9,7 +9,7 @@ type modalType = {
   open: boolean;
 };
 
-const SuccessModal: FC<modalType> = ({ title, open}) => {
+const AccountSuccessModal: FC<modalType> = ({ title, open}) => {
   const navigate = useNavigate();
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-8">
@@ -32,4 +32,4 @@ const SuccessModal: FC<modalType> = ({ title, open}) => {
   );
 };
 
-export default SuccessModal;
+export default AccountSuccessModal;
