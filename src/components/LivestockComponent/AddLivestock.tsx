@@ -120,7 +120,7 @@ const AddLivestock: React.FC = () => {
 
     console.log("=== All form data ===");
     console.log(formData);
-    setShowSuccess(true);
+    // setShowSuccess(true);
     setOpenModal(true);
   };
 
@@ -151,7 +151,7 @@ const AddLivestock: React.FC = () => {
     });
     setStep(1);
     setErrors({});
-    setShowSuccess(false);
+    // setShowSuccess(false);
   };
 
   // helper classes

@@ -4,18 +4,85 @@ import profPic from "../assets/profile.png";
 import { useStore } from "zustand";
 import store from "../state/store";
 import { LiaTimesSolid } from "react-icons/lia";
+import { ChevronDown, Tag } from "lucide-react";
+import { useState } from "react";
 
 const Linker = ({
   text,
   icon,
   path,
   route,
+  hasDropdown = false,
+  isDropdownOpen = false,
+  onToggleDropdown = () => {},
 }: {
   text: string;
   icon: any;
   path: string;
   route: string;
+  hasDropdown?: boolean;
+  isDropdownOpen?: boolean;
+  onToggleDropdown?: () => void;
 }) => {
+  const isActive = path.includes(route);
+  const pathName = window.location.pathname;
+  
+  if (hasDropdown) {
+    return (
+      <div className="link-container">
+        <div
+          className={`link text-13 ${isActive ? "active" : ""} cursor-pointer`}
+          onClick={onToggleDropdown}
+        >
+          <div>{icon}</div>
+          <div className="text">{text}</div>
+          <div>
+            {isDropdownOpen ? (
+              <ChevronDown className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </div>
+        {isDropdownOpen && (
+          <div className="dropdown-menu ml-4 mt-1">
+            {text === "Health" && (
+              <>
+                <Linker
+                  path={pathName}
+                  text="Overall health record"
+                  route={`${route}/overall`}
+                  icon={ <OverallHealthIcon /> }
+                />
+                <Linker
+                  path={pathName}
+                  text="Veterinary service"
+                  route={`${route}/veterinary`}
+                  icon={ <VeterinaryIcon /> }
+                />              
+              </>
+            )}
+            {text === "User management" && (
+              <>
+                <Linker
+                  path={pathName}
+                  text="Farm team members"
+                  route={`${route}/team-members`}
+                  icon={ <TeamMembersIcon /> }
+                />
+                <Linker
+                  path={pathName}
+                  text="General farm activity"
+                  route={`${route}/farm-activity`}
+                  icon={ <FarmActivityIcon  /> }
+                />              
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <Link to={route}>
       <div className={`link text-13 ${path.includes(route) ? "active" : ""}`}>
@@ -33,12 +100,7 @@ export  const DashboardIcon = () => (
 );
 
 export const LivestockIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g transform="rotate(-15 7.5 7.5)">
-      <path d="M7.5 1.25L1.25 5.25V13.75C1.25 14.1642 1.58579 14.5 2 14.5H13C13.4142 14.5 13.75 14.1642 13.75 13.75V5.25L7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="7.5" cy="3.5" r="1.25" fill="#7B838C"/>
-    </g>
-  </svg>
+  <Tag className="w-4 h-4 text-black" />
 );
 
 export const TasksIcon = () => (
@@ -81,6 +143,22 @@ export const HealthIcon = () => (
     </svg>
 )
 
+export const OverallHealthIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M7.5 1.25C4.05 1.25 1.25 4.05 1.25 7.5C1.25 10.95 4.05 13.75 7.5 13.75C10.95 13.75 13.75 10.95 13.75 7.5C13.75 4.05 10.95 1.25 7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.625 7.5H9.375" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M7.5 5.625V9.375" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+);
+
+export const VeterinaryIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11.25 5.625L8.125 2.5L5 5.625L8.125 8.75L11.25 5.625Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M8.125 8.75V13.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.625 11.25H10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+);
+
 export const UserIcon = () => (
    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M7.5 1.875C8.53553 1.875 9.375 2.71447 9.375 3.75C9.375 4.78553 8.53553 5.625 7.5 5.625C6.46447 5.625 5.625 4.78553 5.625 3.75C5.625 2.71447 6.46447 1.875 7.5 1.875Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -104,11 +182,48 @@ export const SettingsIcon = () => (
     </svg>
 )
 
+export const TeamMembersIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M5 11.875V10.625C5 9.69674 5.36875 8.8065 6.02513 8.15013C6.6815 7.49375 7.57174 7.125 8.5 7.125H11.5C12.4283 7.125 13.3185 7.49375 13.9749 8.15013C14.6313 8.8065 15 9.69674 15 10.625V11.875" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10 6.25C11.3807 6.25 12.5 5.13071 12.5 3.75C12.5 2.36929 11.3807 1.25 10 1.25C8.61929 1.25 7.5 2.36929 7.5 3.75C7.5 5.13071 8.61929 6.25 10 6.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M2.5 13.75V12.5C2.5 11.837 2.76339 11.2011 3.23223 10.7322C3.70107 10.2634 4.33696 10 5 10H6.25" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4.375 6.25C5.75571 6.25 6.875 5.13071 6.875 3.75C6.875 2.36929 5.75571 1.25 4.375 1.25C2.99429 1.25 1.875 2.36929 1.875 3.75C1.875 5.13071 2.99429 6.25 4.375 6.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+);
+
+
+export const FarmActivityIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12.5 3.75H2.5C1.80964 3.75 1.25 4.30964 1.25 5V11.25C1.25 11.9404 1.80964 12.5 2.5 12.5H12.5C13.1904 12.5 13.75 11.9404 13.75 11.25V5C13.75 4.30964 13.1904 3.75 12.5 3.75Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10 1.25V3.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5 1.25V3.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1.25 6.25H13.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.625 9.375H7.5V11.25H5.625V9.375Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+);
+
 
 const Sidebar = () => {
   const pathName = window.location.pathname;
-
   const { openNav, setOpenNav } = useStore(store);
+  const [healthDropdownOpen, setHealthDropdownOpen] = useState(false);
+  const [userManagementDropdownOpen, setUserManagementDropdownOpen] = useState(false);
+
+  const handleHealthToggle = () => {
+    setHealthDropdownOpen(!healthDropdownOpen);
+     // Close other dropdown when opening this one
+    if (!healthDropdownOpen) {
+      setUserManagementDropdownOpen(false);
+    }
+  }
+
+  const handleUserManagementToggle = () => {
+    setUserManagementDropdownOpen(!userManagementDropdownOpen);
+    // Close other dropdown when opening this one
+    if (!userManagementDropdownOpen) {
+      setHealthDropdownOpen(false);
+    }
+  }
 
   return (
     <div className="sidebar-container border-r border-gray-200">
@@ -176,6 +291,9 @@ const Sidebar = () => {
           route="/health"
           text="Health"
           icon={ <HealthIcon />}
+          hasDropdown={true}
+          isDropdownOpen={healthDropdownOpen}
+          onToggleDropdown={handleHealthToggle}
         />
 
         <Linker
@@ -183,6 +301,9 @@ const Sidebar = () => {
           route="/user-management"
           text="User management"
           icon={ <UserIcon />}
+          hasDropdown={true}
+          isDropdownOpen={userManagementDropdownOpen}
+          onToggleDropdown={handleUserManagementToggle}
         />
         <img src="img/line.svg" alt="" className="my-2" />
 

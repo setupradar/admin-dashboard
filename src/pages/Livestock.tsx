@@ -66,9 +66,9 @@ const filteredData = (data || []).filter((item) => {
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
+            <h3 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
               Ogbomosho Dairy Farm
-            </h1>
+            </h3>
             <p className="text-sm text-gray-600 mt-1">
               Overview and management of all animals in your herd.
             </p>
@@ -87,13 +87,13 @@ const filteredData = (data || []).filter((item) => {
         </div>
 
         {/* Search + Filter */}
-        <div className="border border-[#E6E6E6] rounded-lg">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
+      <div className="border border-[#E6E6E6] rounded-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
              <p className="mt-1 text-sm font-medium text-gray-700 px-4 py-3">
               Total livestock: {filteredData.length}
             </p>
 
-        <div className="flex gap-2 flex-shrink-0 px-4 py-3">
+          <div className="flex gap-2 flex-shrink-0 px-4 py-3">
             <div className="flex-1 min-w-0">
                 <input
                   type="text"

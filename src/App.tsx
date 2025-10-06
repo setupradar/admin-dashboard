@@ -7,11 +7,22 @@ import EmailComponent from "./components/AuthComponent/EmailPackage";
 import AccountSecurity from "./components/AuthComponent/AccountSecurity";
 import SignUp from "./pages/onboarding/SignUp";
 import Dashboard from "./pages/Dashboard";
-import { LivestockIcon } from "./components/Sidebar";
 import Livestock from "./pages/Livestock";
 import AddLivestock from "./components/LivestockComponent/AddLivestock";
 import LivestockDetails from "./components/LivestockComponent/LivestockDetails";
 import TaskManagement from "./pages/Tasks";
+import AddTask from "./components/TasksComponent/AddTask";
+
+import Inventory from "./pages/Inventory";
+import AddNewInventoryItem from "./components/InventoryComponent/AddInventory";
+import InventoryMovement from "./components/InventoryComponent/InventoryMovement";
+import RestockInventory from "./components/InventoryComponent/RestockInventory";
+import InventoryDetails from "./components/InventoryComponent/InventoryDetail";
+import Report from "./pages/Report";
+import Finance from "./pages/Finance";
+import OverallHealthRecord from "./pages/OverallHealthRecord";
+import VetService  from "./pages/VetService";
+import FarmTeamMember from "./pages/FarmMember";
 
 
 function App() {
@@ -33,6 +44,17 @@ function App() {
         <Route path="/livestock/addlivestock" element={<AddLivestock />} />
         <Route path="/livestock/livestockdetails/:id/profile" element={<LivestockDetails />} />
         <Route path="/tasks" element={<TaskManagement />} />
+        <Route path="/tasks/addtask" element={<AddTask />} />
+        <Route path="/inventory" element={<Inventory />} />
+        <Route path="/inventory/addinventory" element={<AddNewInventoryItem />} />
+        <Route path="/inventory/inventorymovement" element={<InventoryMovement />} />
+        <Route path="/inventory/restockinventory" element={<RestockInventory />} />
+        <Route path="/inventory/inventorydetails" element={<InventoryDetails />} />
+        <Route path="/reports" element={<Report />} />
+        <Route path="/finance" element={<Finance />} />
+        <Route path="/health/overall" element={<OverallHealthRecord />} />
+        <Route path="/health/veterinary" element={<VetService />} />
+        <Route path="/user-management/team-members" element={<FarmTeamMember data={[]} />} />
       </Routes>
     </Router>
    

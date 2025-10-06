@@ -7,6 +7,7 @@ type inputType = {
   showBor?: boolean;
   label?: string;
   error?: string;
+  readOnly?: boolean
 };
 
 const OnboardInput: React.FC<inputType> = ({
@@ -18,6 +19,7 @@ const OnboardInput: React.FC<inputType> = ({
   showBor,
   label,
   error,
+  readOnly
 }) => {
   return (
     <div className={`${showBor ? "" : "mb-6"}`}>
@@ -32,6 +34,7 @@ const OnboardInput: React.FC<inputType> = ({
         placeholder={placeholder}
         onChange={change}
         name={name}
+        readOnly={readOnly}
         required
         className={`${
           showBor ? "border-0" : "border-0"

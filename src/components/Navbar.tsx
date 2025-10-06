@@ -14,6 +14,8 @@ import {
   UserIcon,
   HelpIcon,
   SettingsIcon,
+  OverallHealthIcon,
+  VeterinaryIcon,
 } from "./Sidebar"; 
 
 export default function Navbar() {
@@ -29,6 +31,8 @@ export default function Navbar() {
     "/reports": { icon: <ReportsIcon />, text: "Reports" },
     "/finance": { icon: <FinanceIcon />, text: "Finance" },
     "/health": { icon: <HealthIcon />, text: "Health" },
+    "/health/overall": { icon: <OverallHealthIcon />, text: "Overall health record" },
+    "/health/veterinary": { icon: <VeterinaryIcon />, text: "Veterinary service" },
     "/user-management": { icon: <UserIcon />, text: "User management" },
     "/help": { icon: <HelpIcon />, text: "Help & support" },
     "/settings": { icon: <SettingsIcon />, text: "Settings" },
@@ -38,13 +42,29 @@ export default function Navbar() {
   let activeItem = { icon: <DashboardIcon />, text: "Dashboard" };
   if (pathName in navItems) {
     activeItem = navItems[pathName as keyof typeof navItems];
+  } else {
+    const pathSegments = pathName.split("/").filter(segment => segment);
+    if (pathSegments[0] === 'health') {
+      if (pathSegments[1] === 'overall') {
+        activeItem = navItems["/health/overall"];
+      } else if (pathSegments[1] === 'veterinary') {
+        activeItem = navItems["/health/veterinary"];
+      } else {
+        activeItem = navItems["/health"];
+      } 
+    } else {
+      const mainRoute = `/${pathSegments[0]}`;
+      if (mainRoute in navItems) {
+        activeItem = navItems[mainRoute as keyof typeof navItems];
+      }
+    }
   }
 
   return (
     <header className="navbar h-16 bg-white shadow-sm flex items-center justify-between px-6 border-b border-gray-200">
       {/* left side */}
       <div className="flex items-center gap-2 w-1/2">
-        <div className="hidden lg:block text-2xl text-gray-700">
+        <div className="lg:block text-2xl text-gray-700">
           {activeItem.icon}
         </div>
         <div className="font-semibold text-lg text-gray-800">
