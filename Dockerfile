@@ -1,30 +1,18 @@
-# Build stage
-FROM node:18-alpine AS build
-
+# Stage 1: Build
+FROM node:20-alpine AS builder
 WORKDIR /app
-
-# Copy package.json and lock file
 COPY package*.json ./
-
-# Install dependencies
-RUN npm install --frozen-lockfile
-
-# Copy all source code
+COPY .env .env
+RUN npm ci
 COPY . .
+RUN npm run build  # This creates the .next folder
 
-# Build the app for production
-RUN npm run build
-
-# Production stage
-FROM nginx:alpine
-
-# Copy the build output to nginx html folder
-COPY --from=build /app/build /usr/share/nginx/html
-
-# Copy custom nginx config if needed
-# COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-# Expose port 80 (Traefik routes to this)
-EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
+# Stage 2: Production
+FROM node:20-alpine
+WORKDIR /app
+COPY --from=builder /app/package*.json ./
+RUN npm ci --only=production
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+EXPOSE 3000
+CMD ["npm", "start"]
