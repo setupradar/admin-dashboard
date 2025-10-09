@@ -23,7 +23,7 @@ const RadioDropdown = <T extends string>({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="mb-6">
+    <div className="mb-6 relative">
       {label && (
         <label className="text-md text-[#000000] font-Montserrat mb-2 block">
           {label}
@@ -46,7 +46,8 @@ const RadioDropdown = <T extends string>({
       </button>
 
       {open && (
-        <div className="mt-2 rounded-md border border-gray-200 bg-white shadow-sm">
+        // <div className="mt-2 rounded-md border border-gray-200 bg-white shadow-sm">
+        <div className="absolute top-full left-0 right-0 mt-1 rounded-md border border-gray-200 bg-white shadow-lg z-50 max-h-60 overflow-y-auto">
           {options.map((opt, i) => (
             <button
               key={opt}
@@ -69,7 +70,6 @@ const RadioDropdown = <T extends string>({
           ))}
         </div>
       )}
-
       {error && <div className="text-red-600 text-sm mt-1">{error}</div>}
     </div>
   );

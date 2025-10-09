@@ -315,7 +315,7 @@ const Sidebar = () => {
         />
         <Linker
           path={pathName}
-          route="/Settings"
+          route="/AccountSettings"
           text="Settings"
           icon={ <SettingsIcon /> }
         />

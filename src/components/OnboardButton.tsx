@@ -20,7 +20,7 @@ const OnboardButton = ({
   return (
     <div>
       <button
-        className={`flex text-sm text-[#000000] w-full rounded-md py-3 mt-4 font-normal flex-center gap-2 ${
+        className={`flex justify-center items-center text-sm text-[#000000] w-full rounded-md py-3 mt-4 font-normal flex-center gap-2${
           disable || loading ? "" : "opacity-100"
         } ${disable || loading ? "bg-[#CADFB9]" : "bg-[#7BAF50]"}  ${className}`}
         //  style={{

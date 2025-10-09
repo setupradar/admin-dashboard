@@ -23,6 +23,11 @@ import Finance from "./pages/Finance";
 import OverallHealthRecord from "./pages/OverallHealthRecord";
 import VetService  from "./pages/VetService";
 import FarmTeamMember from "./pages/FarmMember";
+import ManageFarmTeam from "./components/UserManagementComponent/TeamRoleAndPermissions";
+import FarmActivity from "./pages/FarmActivity";
+import FarmTeamMemberDetail from "./components/UserManagementComponent/FarmTeamMemberDetail";
+import AccountSettings from "./pages/AccountSettings";
+
 
 
 function App() {
@@ -55,6 +60,11 @@ function App() {
         <Route path="/health/overall" element={<OverallHealthRecord />} />
         <Route path="/health/veterinary" element={<VetService />} />
         <Route path="/user-management/team-members" element={<FarmTeamMember data={[]} />} />
+        <Route path="/user-management/team-members/:id" element={<FarmTeamMemberDetail  />} />
+        <Route path="/user-management/farm-activity" element={<FarmActivity  data={[]}  />} />
+        <Route path="/user-management/team-members/roleandpermission" element={<ManageFarmTeam/>} /> 
+        <Route path="/AccountSettings" element={<AccountSettings/>} /> 
+      
       </Routes>
     </Router>
    

@@ -35,7 +35,7 @@ export default function Navbar() {
     "/health/veterinary": { icon: <VeterinaryIcon />, text: "Veterinary service" },
     "/user-management": { icon: <UserIcon />, text: "User management" },
     "/help": { icon: <HelpIcon />, text: "Help & support" },
-    "/settings": { icon: <SettingsIcon />, text: "Settings" },
+    "/AccountSettings": { icon: <SettingsIcon />, text: "Settings" },
   };
 
   // Find the current active item based on the pathname

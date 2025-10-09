@@ -95,7 +95,7 @@ export default function dashboard() {
                         </div>
 
                         {/* Total sales */}
-                    <div className="bg-white shadow rounded-xl overflow-hidden">
+                        <div className="bg-white shadow rounded-xl overflow-hidden">
                             <div className="p-4">
                                 <div className="flex items-center justify-between">
                                 <p className="text-sm font-medium text-gray-500">
