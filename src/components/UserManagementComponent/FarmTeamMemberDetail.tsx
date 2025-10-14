@@ -12,10 +12,10 @@ const FarmTeamMemberDetail: React.FC = () => {
   const user = FarmMemberData.find((member) => member.id === id);
 
   // Mock chart data
-  const expenseData = [
-    { name: "Animal feeds", value: 64 },
-    { name: "Medicals", value: 36 },
-  ];
+  // const expenseData = [
+  //   { name: "Animal feeds", value: 64 },
+  //   { name: "Medicals", value: 36 },
+  // ];
 
   const [activeTab, setActiveTab] = useState<"overview" | "activity" | "inventory" | "finance">("overview");
 

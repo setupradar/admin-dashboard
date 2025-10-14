@@ -1,7 +1,7 @@
 import PageLayout from "../layout/PageLayout"
 import React, { useEffect, useRef, useState } from "react";
 import InventoryChart, { type ChartSeries } from "../Charts/InventoryChart";
-import { Calendar, Info, MoreHorizontal, MoreVertical, Tag, User } from "lucide-react";
+import { Calendar, Info, MoreVertical, Tag, User } from "lucide-react";
 import { StatCard } from "../components/StatCard";
 import { useNavigate } from "react-router-dom";
 import RequestReportModal from "../layout/RequestProgressModal";
@@ -35,16 +35,16 @@ const diseaseBreakdown = [
   { label: "Others", value: 6, color: "#9CA3AF" },
 ];
 
-const upcomingTasks = [
-  {
-    id: "T-001",
-    name: "FMD Vaccine",
-    animalId: "ATAF123",
-    assignedTo: "Rukky Suleiman",
-    dueDate: "Jun. 14, 2025",
-    status: "In-progress",
-  },
-];
+// const upcomingTasks = [
+//   {
+//     id: "T-001",
+//     name: "FMD Vaccine",
+//     animalId: "ATAF123",
+//     assignedTo: "Rukky Suleiman",
+//     dueDate: "Jun. 14, 2025",
+//     status: "In-progress",
+//   },
+// ];
 
 export type SickAnimal = {
   id: string;
@@ -135,10 +135,10 @@ const OverallHealthRecord: React.FC = () => {
         navigate(`/livestock/livestockdetails/${id}/${action}`);
       };
   
-      const handleViewDetails = (message: SickAnimal) => {
-          setSelectedTask(message);
-          setIsModalOpen(true);
-      };
+      // const handleViewDetails = (message: SickAnimal) => {
+      //     setSelectedTask(message);
+      //     setIsModalOpen(true);
+      // };
   return (
     <PageLayout>
       <div className="min-h-screen bg-[#F6FBF5] px-6 py-6">

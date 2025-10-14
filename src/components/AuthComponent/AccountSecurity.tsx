@@ -1,10 +1,10 @@
-import React, { useState } from 'react'
 import logo from '../../assets/logo.png'
 import OnboardInput from '../OnboardInput'
 import OnboardButton from '../OnboardButton'
 import { useNavigate } from 'react-router-dom'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
 import OnboardSignup from '../../layout/OnboardSignup'
+import { useState } from 'react'
 
 const AccountSecurity = () => {
     const navigate = useNavigate();

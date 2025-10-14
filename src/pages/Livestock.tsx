@@ -13,7 +13,7 @@ interface Props {
 const Livestock: React.FC<Props> = () => {
   const navigate = useNavigate();
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-  const [data, setData] = useState<LivestockTypes[]>(mockData || []);
+  const [data, _setData] = useState<LivestockTypes[]>(mockData || []);
   const [search, setSearch] = useState("");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filters, setFilters] = useState({ type: "all", health: "all" });

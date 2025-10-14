@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Loader from './components/Loader';
-import { lazy, Suspense } from 'react';
+// import Loader from './components/Loader';
+// import { lazy, Suspense } from 'react';
 import { ToastContainer } from "react-toastify";
 import SignIn from "./pages/onboarding/SignIn";
 import EmailComponent from "./components/AuthComponent/EmailPackage";

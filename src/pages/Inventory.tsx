@@ -181,7 +181,7 @@ const Inventory: React.FC = () => {
   const chartData = useMemo(() => {
     if (tab === "feed") return makeMonths(monthLabels, 10, 260).map((d) => ({ ...d, qty: d.qty }));
     if (tab === "medical")
-      return makeMonths(monthLabels, 8, 220).map((d, i) => ({ month: d.month, qty: d.qty }));
+      return makeMonths(monthLabels, 8, 220).map((d, _) => ({ month: d.month, qty: d.qty }));
     return quarterLabels.map((q, i) => ({ month: q, events: [45, 15, 12, 20][i] }));
   }, [tab]);
 

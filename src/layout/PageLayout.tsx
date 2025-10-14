@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+// import { useEffect } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
-import { useStore } from "zustand";
-import store from "../state/store";
+// import { useStore } from "zustand";
+// import store from "../state/store";
 
 const PageLayout = ({ children }: { children: ReactNode }) => {
 //   const { user, authorize } = useStore(store);

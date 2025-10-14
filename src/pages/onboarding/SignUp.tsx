@@ -1,15 +1,15 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Onboard from '../../layout/OnboardSignup'
 import logo from '../../assets/logo.png'
 import OnboardInput from '../../components/OnboardInput'
 import OnboardButton from '../../components/OnboardButton'
 import { useNavigate } from 'react-router-dom'
-import { FaEye, FaEyeSlash } from 'react-icons/fa'
+// import { FaEye, FaEyeSlash } from 'react-icons/fa'
 
 const SignUp = () => {
     const navigate = useNavigate();
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfPassword, setShowConfPassword] = useState(false);
+    // const [showPassword, setShowPassword] = useState(false);
+    // const [showConfPassword, setShowConfPassword] = useState(false);
     const [form, setForm] = useState({
         farmName: "",
         farmAddress: "",

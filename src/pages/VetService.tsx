@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Mail, Phone, Star, ClipboardList, User, Download, FileDown } from "lucide-react";
+import { Mail, Phone, Star, ClipboardList, FileDown } from "lucide-react";
 import PageLayout from "../layout/PageLayout";
 import OnboardButton from "../components/OnboardButton";
 import FeedbackPopup from "../layout/FeedbackModal";

@@ -17,7 +17,7 @@ interface NotificationProps {
   onDelete: (id: string) => void;
 }
 
-const SingleNotification: React.FC<NotificationProps> = ({ notification, onDelete }) => {
+const SingleNotification: React.FC<NotificationProps> = ({ notification }) => {
   const [openOption, setOpenOption] = useState(false);
   const optionRef = useRef<HTMLDivElement>(null);
 

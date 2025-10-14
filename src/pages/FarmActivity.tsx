@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { FarmMemberData } from "../utils/mockData";
 import type { FarmMemberType } from "../utils/mockData";
 import PageLayout from "../layout/PageLayout";
-import { MoreVertical } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+// import { MoreVertical } from "lucide-react";
+// import { useNavigate } from "react-router-dom";
 import FilterModal from "../layout/FilterModal";
 
 interface Props {
@@ -11,12 +11,12 @@ interface Props {
 }
 
 const FarmActivity: React.FC<Props> = () => {
-  const navigate = useNavigate();
-  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-  const [data, setData] = useState<FarmMemberType[]>(FarmMemberData || []);
+  // const navigate = useNavigate();
+  const [_openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  const [data] = useState<FarmMemberType[]>(FarmMemberData || []);
   const [search, setSearch] = useState("");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [filters, setFilters] = useState({ type: "all", health: "all" });
+  const [_filters, setFilters] = useState({ type: "all", health: "all" });
 
   const filteredData = (data || []).filter((item) => {
     const matchesSearch =
@@ -27,9 +27,9 @@ const FarmActivity: React.FC<Props> = () => {
     return matchesSearch;
   });
 
-  const handleDropdownToggle = (id: string) => {
-    setOpenDropdownId(openDropdownId === id ? null : id);
-  };
+  // const handleDropdownToggle = (id: string) => {
+  //   setOpenDropdownId(openDropdownId === id ? null : id);
+  // };
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -48,9 +48,9 @@ const FarmActivity: React.FC<Props> = () => {
     };
   }, []);
 
-  const handleNavigation = (id: string, action: string) => {
-    navigate(`/livestock/livestockdetails/${id}/${action}`);
-  };
+  // const handleNavigation = (id: string, action: string) => {
+  //   navigate(`/livestock/livestockdetails/${id}/${action}`);
+  // };
 
   return (
     <PageLayout>
