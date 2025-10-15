@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { getRequest } from "../utils/request";
+// import { getRequest } from "../utils/request";
 
 interface StorType {
     user: any;

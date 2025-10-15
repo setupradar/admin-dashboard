@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import logo from "../../assets/logo.png";
 import OnboardInput from "../../components/OnboardInput";
 import OnboardButton from "../../components/OnboardButton";
@@ -8,6 +8,7 @@ import OnboardSignin from "../../layout/OnboardSignin";
 
 const SignIn = () => {
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState<"email" | "phone">("email");
 
   // Email form state
@@ -21,8 +22,6 @@ const SignIn = () => {
     phone: "",
     password: "",
   });
-
-  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <OnboardSignin>

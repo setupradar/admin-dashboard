@@ -1,13 +1,13 @@
 import React, { useState } from "react";
-import { Upload, Eye, EyeOff } from "lucide-react";
+import { Upload } from "lucide-react";
 import PageLayout from "../../layout/PageLayout";
 import OnboardInput from "../OnboardInput";
 import OnboardButton from "../OnboardButton";
 
 const ManageFarmTeam = () => {
   const [step, setStep] = useState(1);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // const [showPassword, setShowPassword] = useState(false);
+  // const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",

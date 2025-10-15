@@ -96,7 +96,7 @@ const InventoryChart: React.FC<InventoryChartProps> = ({
               stroke="#fff"
               strokeWidth={2}
             >
-              {data.map((entry, index) => (
+              {data.map((_, index) => (
                 <Cell
                   key={`cell-${index}`}
                   fill={colors[index % colors.length]}

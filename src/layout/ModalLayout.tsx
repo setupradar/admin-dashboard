@@ -1,4 +1,4 @@
-import type { FC, ReactNode } from "react";
+import type { FC } from "react";
 import good from '../assets/Vector.png'
 import OnboardButton from "../components/OnboardButton";
 import { useNavigate } from "react-router-dom";
@@ -9,7 +9,7 @@ type modalType = {
   open: boolean;
 };
 
-const AccountSuccessModal: FC<modalType> = ({ title, open}) => {
+const AccountSuccessModal: FC<modalType> = ({ title}) => {
   const navigate = useNavigate();
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-8">

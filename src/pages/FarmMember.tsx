@@ -13,10 +13,10 @@ interface Props {
 const FarmTeamMember: React.FC<Props> = () => {
   const navigate = useNavigate();
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-  const [data, setData] = useState<FarmMemberType[]>(FarmMemberData || []);
+  const [data, _setData] = useState<FarmMemberType[]>(FarmMemberData || []);
   const [search, setSearch] = useState("");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [filters, setFilters] = useState({ type: "all", health: "all" });
+  const [_filters, setFilters] = useState({ type: "all", health: "all" });
 
   const filteredData = (data || []).filter((item) => {
     const matchesSearch =

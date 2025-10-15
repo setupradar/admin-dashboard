@@ -47,7 +47,7 @@ const ASSIGNEES = ["Aisha", "John", "Farm Team Member 3"];
 
 const AddLivestock: React.FC = () => {
   const [step, setStep] = useState<number>(1);
-  const [showSuccess, setShowSuccess] = useState(false);
+//   const [showSuccess, setShowSuccess] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [openModal, setOpenModal] = useState(false);

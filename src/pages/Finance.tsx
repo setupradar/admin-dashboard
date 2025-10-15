@@ -66,10 +66,10 @@ export const IncomeExpenseDataExample: IncomeExpenseData[] = [
   },
 ];
 
-const currency = (n: number) =>
-  new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 })
-    .format(n)
-    .replace("NGN", "NGN ");
+// const currency = (n: number) =>
+//   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 })
+//     .format(n)
+//     .replace("NGN", "NGN ");
   
 const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -94,7 +94,7 @@ const expenseBreakdown = [
 
 const Finance: React.FC = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState<IncomeExpenseData[]>(IncomeExpenseDataExample || []);
+  const [data, _setData] = useState<IncomeExpenseData[]>(IncomeExpenseDataExample || []);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<TabKey>("Performance");

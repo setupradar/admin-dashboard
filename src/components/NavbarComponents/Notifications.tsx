@@ -19,6 +19,7 @@ const Notifications = () => {
   const [loading, setLoading] = useState(false);
 
    useEffect(() => {
+    setLoading(false);
     const handleOutsideClick = (event: MouseEvent) => {
       if (
         notificationRef.current &&

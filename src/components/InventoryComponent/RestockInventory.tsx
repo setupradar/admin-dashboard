@@ -39,34 +39,34 @@ const dummyAnimals: Animal[] = [
   { id: "SHP-77", name: "Sheep 77" },
 ];
 
-const inventoryItemsByCategory: Record<
-  InventoryCategory,
-  { id: string; label: string }[]
-> = {
-  Medical: [
-    { id: "MED-001", label: "FMD Vaccine" },
-    { id: "MED-002", label: "Antibiotic 500mg" },
-    { id: "MED-003", label: "Dewormer Syrup" },
-  ],
-  Feed: [
-    { id: "FD-001", label: "Maize Meal 50kg" },
-    { id: "FD-002", label: "Protein Mix 25kg" },
-    { id: "FD-003", label: "Silage 500kg" },
-  ],
-  Equipment: [
-    { id: "EQ-001", label: "Hand Sprayer" },
-    { id: "EQ-002", label: "Water Bucket" },
-    { id: "EQ-003", label: "Feeding Trough" },
-  ],
-};
+// const inventoryItemsByCategory: Record<
+//   InventoryCategory,
+//   { id: string; label: string }[]
+// > = {
+//   Medical: [
+//     { id: "MED-001", label: "FMD Vaccine" },
+//     { id: "MED-002", label: "Antibiotic 500mg" },
+//     { id: "MED-003", label: "Dewormer Syrup" },
+//   ],
+//   Feed: [
+//     { id: "FD-001", label: "Maize Meal 50kg" },
+//     { id: "FD-002", label: "Protein Mix 25kg" },
+//     { id: "FD-003", label: "Silage 500kg" },
+//   ],
+//   Equipment: [
+//     { id: "EQ-001", label: "Hand Sprayer" },
+//     { id: "EQ-002", label: "Water Bucket" },
+//     { id: "EQ-003", label: "Feeding Trough" },
+//   ],
+// };
 
-const recordTypeOptions: RecordTypeOption[] = ["Incoming", "Outgoing", "Adjustment"];
+// const recordTypeOptions: RecordTypeOption[] = ["Incoming", "Outgoing", "Adjustment"];
 const inventoryCategoryOptions: InventoryCategory[] = ["Medical", "Feed", "Equipment"];
-const movementTypeOptions: MovementTypeOption[] = [
-  "Consumption / Usage",
-  "Transfer",
-  "Adjustment / Correction",
-];
+// const movementTypeOptions: MovementTypeOption[] = [
+//   "Consumption / Usage",
+//   "Transfer",
+//   "Adjustment / Correction",
+// ];
 
 const RestockInventory: React.FC = () => {
   const [purchaseDate, setPurchaseDate] = useState<Date | null>(null);
@@ -90,10 +90,10 @@ const RestockInventory: React.FC = () => {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const availableItems = useMemo(() => {
-    if (!form.inventoryCategory) return [];
-    return inventoryItemsByCategory[form.inventoryCategory];
-  }, [form.inventoryCategory]);
+  // const availableItems = useMemo(() => {
+  //   if (!form.inventoryCategory) return [];
+  //   return inventoryItemsByCategory[form.inventoryCategory];
+  // }, [form.inventoryCategory]);
 
   const animalOptions = useMemo(() => {
     return dummyAnimals.map(animal => animal.id);
@@ -394,7 +394,7 @@ const RestockInventory: React.FC = () => {
                   type="submit"
                   className="w-1/2 px-6 py-2 bg-[#1D4D4F] text-white rounded-md"
                 >
-                  Record Movement
+                  {isSubmitting ? "Recording..." : "Record Movement"}
                 </button>
               </div>
             </div>

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import PageLayout from "../layout/PageLayout";
 import OnboardInput from "../components/OnboardInput";
-import { MapPinCheckInside, Upload, CheckCircle2, Calendar, EyeOff } from "lucide-react";
+import { MapPinCheckInside, Upload, EyeOff, Calendar } from "lucide-react";
 import RadioDropdown from "../components/RadioDropdown";
 import goodmark from '../assets/good.png';
 import stargood from "../assets/stargood.png";
