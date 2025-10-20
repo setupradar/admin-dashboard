@@ -5,11 +5,19 @@ import OnboardButton from "../../components/OnboardButton";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import OnboardSignin from "../../layout/OnboardSignin";
+import { postRequest } from "../../utils/request";
+import store from "../../state/store";
+import { toast, ToastContainer } from "react-toastify";
+import ButtonLoader from "../../components/ButtonLoader";
 
 const SignIn = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState<"email" | "phone">("email");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+   const { setUser, setToken } = store();
 
   // Email form state
   const [emailForm, setEmailForm] = useState({
@@ -23,9 +31,69 @@ const SignIn = () => {
     password: "",
   });
 
+  const handleLogin = async () => {
+    let loginData;
+
+    if (activeTab === "email") {
+      if (!emailForm.email || !emailForm.password) {
+        setError("Please fill in all fields");
+        return;
+      }
+      loginData = {
+        email: emailForm.email,
+        password: emailForm.password
+      };
+    } else {
+      if (!phoneForm.phone || !phoneForm.password) {
+        setError("Please fill in all fields");
+        return;
+      }
+      loginData = {
+        phone: phoneForm.phone,
+        password: phoneForm.password
+      };
+    }
+
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const response = await postRequest('/auth/login', loginData);
+      
+      console.log("Login successful:", response);
+      
+      // If login is successful, navigate to dashboard
+      if (response.success) {
+        setUser(response.data.user);
+        setToken(response.data.token);
+        toast.success("Login successful");
+        setTimeout(() => {
+          navigate("/dashboard");
+        }, 5000);
+      } else {
+        toast.error(response.data?.error || "Login failed");
+      }
+    } catch (error: any) {
+      console.error("Login error:", error);
+     if (error.response && error.response.data) {
+        // Server responded with a status of 404
+        toast.error(error.response.data.error || "Login failed");
+      } else if (error.request) {
+        // Request was made but no response received
+        toast.error("Network error. Please check your connection.");
+      } else {
+        // Something else happened
+        toast.error("An unexpected error occurred.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <OnboardSignin>
-      <div className='w-full max-w-lg  bg-white rounded-lg'>
+      <ToastContainer/>
+      <div className='w-full max-w-lg bg-white rounded-lg'>
         {/* Logo and Title */}
         <div className="text-start mb-6">
           <img src={logo} alt="Agritech logo" className="w-12 h-12 mb-4" />
@@ -34,6 +102,13 @@ const SignIn = () => {
           </h3>
           <p className="text-black text-sm">Welcome Back to Agritech Africa</p>
         </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+            {error}
+          </div>
+        )}
 
         {/* Tabs */}
         <div className="flex justify-between mb-6">
@@ -114,17 +189,14 @@ const SignIn = () => {
             </div>
 
             <OnboardButton
-              text="Login"
+              text={isLoading ? <ButtonLoader/> : "Login"}
               type="button"
-              click={() => {
-                navigate("/dashboard");
-                // handle email login
-                console.log(emailForm);
-              }}
+              click={handleLogin}
+              disable={isLoading}
             />
 
             <p className="text-sm text-center text-black">
-              Don’t have an account?{" "}
+              Don't have an account?{" "}
               <span
                 onClick={() => navigate("/Signup")}
                 className="text-[#7BAF50] font-semibold cursor-pointer"
@@ -175,17 +247,14 @@ const SignIn = () => {
             </div>
 
             <OnboardButton
-              text="Login"
+              text={isLoading ? "Logging in..." : "Login"}
               type="button"
-              click={() => {
-                navigate("/dashboard");
-                // handle phone login
-                console.log(phoneForm);
-              }}
+              click={handleLogin}
+              disable={isLoading}
             />
 
-            <p className="text-sm text-center">
-              Don’t have an account?{" "}
+            <p className="text-sm text-center text-black">
+              Don't have an account?{" "}
               <span
                 onClick={() => navigate("/Signup")}
                 className="text-[#7BAF50] font-semibold cursor-pointer"

@@ -9,7 +9,7 @@ const OnboardButton = ({
   className,
   icon,
 }: {
-  text: string;
+  text: string | React.ReactNode;
   type?: "button" | undefined | "submit" | "reset";
   disable?: boolean;
   loading?: boolean;

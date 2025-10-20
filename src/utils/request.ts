@@ -8,7 +8,7 @@ const axiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("token")}`,
+    Authorization: `Bearer ${localStorage.getItem("v112d")}`,
   },
 });
 
@@ -21,8 +21,8 @@ export const getRequest = async (
     const response = await axiosInstance.get(url, { params });
     return response.data;
   } catch (error: any) {
-    if (error.response.data === "Unauthorized") {
-      window.location.replace("/auth/login");
+    if (error.response.data.error === "Unauthorized") {
+      window.location.replace("/SignIn");
     }
     if (axios.isCancel(error)) {
       console.log("Canceled due to timeout");
@@ -37,7 +37,7 @@ export const delRequest = async (url: string, params = {}) => {
     const response = await axiosInstance.delete(url, { params });
     return response.data;
   } catch (error: any) {
-    if (error.response.data === "Unauthorized") {
+    if (error.response.data.error === "Unauthorized") {
       window.location.replace("/auth/login");
     }
     throw error;
@@ -49,7 +49,7 @@ export const postRequest = async (url: string, data: any) => {
     const response = await axiosInstance.post(url, data);
     return response.data;
   } catch (error: any) {
-    if (error.response.data === "Unauthorized") {
+    if (error.response.data.error === "Unauthorized") {
       window.location.replace("/auth/login");
     }
     throw error;
@@ -61,7 +61,7 @@ export const putRequest = async (url: string, data: any) => {
     const response = await axiosInstance.put(url, data);
     return response.data;
   } catch (error: any) {
-    if (error.response.data === "Unauthorized") {
+    if (error.response.data.error === "Unauthorized") {
       window.location.replace("/auth/login");
     }
     throw error;
@@ -73,7 +73,7 @@ export const patchRequest = async (url: string, data: any) => {
     const response = await axiosInstance.patch(url, data);
     return response.data;
   } catch (error: any) {
-    if (error.response.data === "Unauthorized") {
+    if (error.response.data.error === "Unauthorized") {
       window.location.replace("/auth/login");
     }
     throw error;
