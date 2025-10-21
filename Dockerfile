@@ -20,5 +20,5 @@ RUN npm ci --only=production
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/public ./public
 
-EXPOSE 3000
+EXPOSE 7000
 CMD ["npm", "start"]
