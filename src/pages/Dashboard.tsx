@@ -11,6 +11,7 @@ import PageLoader from "../components/PageLoader";
 import SectionLoader from "../components/SectionLoader";
 import { getCurrentDateFormatted } from "../utils/dateFormat";
 import useStore from "../state/store";
+import { Navigate, useNavigate } from "react-router-dom";
 
 // Type definitions
 interface LivestockCounts {
@@ -53,14 +54,9 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState<boolean>(!livestockData);
   const [livestock, setLivestock] = useState<Livestock[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
-
-  const {user} = useStore();
-  
-  // Loading states for individual sections
+  const {user, v112d} = useStore();
   const [loadingLivestock, setLoadingLivestock] = useState<boolean>(true);
   const [loadingTasks, setLoadingTasks] = useState<boolean>(true);
-  
-  // Manual load more states
   const [livestockPage, setLivestockPage] = useState<number>(1);
   const [tasksPage, setTasksPage] = useState<number>(1);
   const [loadingMoreLivestock, setLoadingMoreLivestock] = useState<boolean>(false);
@@ -69,6 +65,19 @@ export default function Dashboard() {
   const [hasMoreTasks, setHasMoreTasks] = useState<boolean>(true);
 
   const PAGE_SIZE = 10;
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Also check localStorage as backup
+    const storedToken = localStorage.getItem("v112d");
+    if (!storedToken) {
+      navigate("/SignIn");
+      return;
+    }
+    if (!v112d) return;
+    if (!user) return;
+  }, [user, v112d, navigate]);
+
 
   // Fetch livestock counts (stats cards)
   const fetchLivestockCounts = useCallback(async (showLoader = false): Promise<void> => {
@@ -172,14 +181,14 @@ export default function Dashboard() {
 
   // Separate useEffect hooks for each data type
   useEffect(() => {
-    if (!livestockData) {
+  
       fetchLivestockCounts(true);
-    } 
+
     // else {
     //   const interval = setInterval(fetchLivestockCounts, 30000);
     //   return () => clearInterval(interval);
     // }
-  }, [fetchLivestockCounts, livestockData]);
+  }, [fetchLivestockCounts,]);
 
   useEffect(() => {
     // Fetch initial livestock data when component mounts
@@ -332,9 +341,12 @@ export default function Dashboard() {
               <div className="bg-white shadow rounded-xl">
                 <div className="flex justify-between items-center p-6 pb-4">
                   <h2 className="font-semibold text-gray-800">Your Livestock</h2>
-                  <p className="text-sm text-[#1D4D4F] font-semibold hover:underline cursor-pointer">
-                    Add livestock <ChevronRight className="text-black" />
-                  </p>
+                  <div className="flex flex-row gap-4 justify-center items-center" onClick={() => console.log('add livestock')}>
+                    <p className="text-sm text-[#1D4D4F] font-semibold hover:underline cursor-pointer">
+                      Add livestock
+                    </p>
+                    <ChevronRight className="text-black" />
+                  </div>
                 </div>
 
                 {loadingLivestock ? (
@@ -415,10 +427,11 @@ export default function Dashboard() {
               <div className="bg-white shadow rounded-xl">
                 <div className="flex justify-between items-center p-6 pb-4">
                   <h2 className="font-semibold text-gray-800">Recent activity</h2>
-                  <div className="flex flex-row">
-                    <span className="text-sm text-gray-600 font-semibold cursor-pointer">
-                      View farm activities <ChevronRight className="text-black" />
-                    </span>
+                  <div className="flex flex-row justify-center items-center gap-3" onClick={() => console.log('farm activities')}>
+                    <p className="text-sm text-gray-600 font-semibold cursor-pointer">
+                      View farm activities 
+                    </p>
+                    <ChevronRight className="text-black" />
                   </div>
                 </div>
 

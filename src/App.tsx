@@ -45,7 +45,7 @@ function App() {
 
         {/* USERS PAGE */}
         <Route path="/dashboard" element={<Dashboard/>} />
-        <Route path="/livestock" element={<Livestock data={[]} />} />
+        <Route path="/livestock" element={<Livestock />} />
         <Route path="/livestock/addlivestock" element={<AddLivestock />} />
         <Route path="/livestock/livestockdetails/:id/profile" element={<LivestockDetails />} />
         <Route path="/tasks" element={<TaskManagement />} />

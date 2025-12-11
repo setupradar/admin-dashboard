@@ -1,7 +1,8 @@
-import type { FC } from "react";
+import { useState, type FC } from "react";
 import OnboardButton from "../components/OnboardButton";
 import lefttopimage from "../assets/leftdesign.png";
 import righttopimage from "../assets/rightdesign.png";
+import ButtonLoader from "../components/ButtonLoader";
 
 type SuccessPopupProps = {
   open: boolean;
@@ -23,6 +24,7 @@ const SuccessModal: FC<SuccessPopupProps> = ({
   onSkip,
 }) => {
   if (!open) return null;
+  const [submitting, setSubmitting] = useState(false);
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-8">
@@ -87,6 +89,28 @@ const SuccessModal: FC<SuccessPopupProps> = ({
               onClose();
             }}
             className="px-6 py-2 rounded-md bg-[#1d4d4f] text-white"
+          />
+        </div>
+
+        <div className="flex justify-end gap-4 mt-4">
+          <OnboardButton
+            click={() => {
+              onAddAnother?.();
+              onClose();
+            }}
+            className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
+            type="button"
+            text="View Livestock List"
+          />
+          <OnboardButton
+            text={submitting ? <ButtonLoader /> : "Create task"}
+            type="button"
+             click={() => {
+              onAddAnother?.();
+              onClose();
+            }}
+            disable={submitting}
+            className="flex-1 text-white bg-[#1D4D4F]"
           />
         </div>
 

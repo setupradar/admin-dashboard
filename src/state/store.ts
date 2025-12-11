@@ -13,6 +13,7 @@ interface User {
   isVerified: boolean;
   createdAt: string;
   updatedAt: string;
+  companyId: string;
 }
 
 interface LivestockCounts {

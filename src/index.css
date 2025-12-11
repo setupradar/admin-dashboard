@@ -143,15 +143,21 @@ button:focus-visible {
 
 
 .page-loader {
+  position: fixed; 
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   width: 40px;
   aspect-ratio: 1;
-  --c: linear-gradient(#000000 0 0);
-  --r1: radial-gradient(farthest-side at bottom, #000 93%, #0000);
-  --r2: radial-gradient(farthest-side at top, #000 93%, #0000);
+  --c: linear-gradient(#ffffff 0 0);
+  --r1: radial-gradient(farthest-side at bottom, #ffffff 93%, transparent);
+  --r2: radial-gradient(farthest-side at top, #ffffff 93%, transparent);
   background: var(--c), var(--r1), var(--r2), var(--c), var(--r1), var(--r2),
     var(--c), var(--r1), var(--r2);
   background-repeat: no-repeat;
   animation: l2 1s infinite alternate;
+
+   z-index: 9999;
 }
 @keyframes l2 {
   0%,
@@ -188,13 +194,11 @@ button:focus-visible {
 
 /* HTML: <div class="loader"></div> */
 .section-loader {
-  width: 40px;
-  padding: 5px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: #000000;
   /* background: #25b09b; */
-  --_m: conic-gradient(#0000 10%, #000), linear-gradient(#000 0 0) content-box;
+  --_m: conic-gradient(#ffffff 10%, #000), linear-gradient(#000 0 0) content-box;
   -webkit-mask: var(--_m);
   mask: var(--_m);
   -webkit-mask-composite: source-out;
@@ -382,9 +386,9 @@ button:focus-visible {
 .page-loader {
   width: 40px;
   aspect-ratio: 1;
-  --c: linear-gradient(#000000 0 0);
-  --r1: radial-gradient(farthest-side at bottom, #000 93%, #0000);
-  --r2: radial-gradient(farthest-side at top, #000 93%, #0000);
+  --c: linear-gradient(#ffffff 0 0);
+  --r1: radial-gradient(farthest-side at bottom, #fff 93%, #ffffff);
+  --r2: radial-gradient(farthest-side at top, #fff 93%, #ffffff);
   background: var(--c), var(--r1), var(--r2), var(--c), var(--r1), var(--r2),
     var(--c), var(--r1), var(--r2);
   background-repeat: no-repeat;
@@ -446,4 +450,16 @@ button:focus-visible {
   to {
     transform: rotate(1turn);
   }
+}
+
+
+/* This hides the scrollbar but allows scrolling */
+.scrollbar-hidden {
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }

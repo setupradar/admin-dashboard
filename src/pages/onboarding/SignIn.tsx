@@ -66,10 +66,11 @@ const SignIn = () => {
       if (response.success) {
         setUser(response.data.user);
         setToken(response.data.token);
+        localStorage.setItem("v112d", response.data.token);
         toast.success("Login successful");
         setTimeout(() => {
           navigate("/dashboard");
-        }, 5000);
+        }, 2000);
       } else {
         toast.error(response.data?.error || "Login failed");
       }
@@ -105,7 +106,7 @@ const SignIn = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+          <div className="mb-4 p-3 bg-red-100  text-red-700 rounded">
             {error}
           </div>
         )}
@@ -246,12 +247,18 @@ const SignIn = () => {
               </p>
             </div>
 
-            <OnboardButton
-              text={isLoading ? "Logging in..." : "Login"}
-              type="button"
-              click={handleLogin}
-              disable={isLoading}
-            />
+            <div className="flex justify-center">
+              <div className="w-full max-w-md">
+
+              <OnboardButton
+                text={isLoading ? "Logging in..." : "Login"}
+                type="button"
+                click={handleLogin}
+                disable={isLoading}
+                className="w-full"
+              />
+          </div>
+          </div>
 
             <p className="text-sm text-center text-black">
               Don't have an account?{" "}

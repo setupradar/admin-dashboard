@@ -38,7 +38,7 @@ export const delRequest = async (url: string, params = {}) => {
     return response.data;
   } catch (error: any) {
     if (error.response.data.error === "Unauthorized") {
-      window.location.replace("/auth/login");
+      window.location.replace("/SignIn");
     }
     throw error;
   }
@@ -50,7 +50,7 @@ export const postRequest = async (url: string, data: any) => {
     return response.data;
   } catch (error: any) {
     if (error.response.data.error === "Unauthorized") {
-      window.location.replace("/auth/login");
+      window.location.replace("/SignIn");
     }
     throw error;
   }
@@ -62,7 +62,7 @@ export const putRequest = async (url: string, data: any) => {
     return response.data;
   } catch (error: any) {
     if (error.response.data.error === "Unauthorized") {
-      window.location.replace("/auth/login");
+      window.location.replace("/SignIn");
     }
     throw error;
   }
@@ -74,7 +74,7 @@ export const patchRequest = async (url: string, data: any) => {
     return response.data;
   } catch (error: any) {
     if (error.response.data.error === "Unauthorized") {
-      window.location.replace("/auth/login");
+      window.location.replace("/SignIn");
     }
     throw error;
   }

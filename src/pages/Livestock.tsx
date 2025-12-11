@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import PageLayout from "../layout/PageLayout";
-import { MoreVertical } from "lucide-react";
+import { MoreVertical, Plus, Download, Filter, ChevronDown, FilePlus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import FilterModal from "../layout/FilterModal";
 import { getRequest } from "../utils/request";
 import SectionLoader from "../components/SectionLoader";
+import OnboardButton from "../components/OnboardButton";
 
 // Interface based on your API response
 interface Livestock {
@@ -45,6 +46,9 @@ interface ApiResponse {
   };
 }
 
+// Sort options type
+type SortOption = 'recently-added' | 'ascending' | 'descending' | 'health-status';
+
 const Livestock: React.FC = () => {
   const navigate = useNavigate();
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
@@ -52,6 +56,8 @@ const Livestock: React.FC = () => {
   const [search, setSearch] = useState("");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filters, setFilters] = useState({ type: "all", health: "all" });
+  const [sortBy, setSortBy] = useState<SortOption>('recently-added');
+  const [isSortOpen, setIsSortOpen] = useState(false);
   
   // Loading states
   const [loading, setLoading] = useState<boolean>(true);
@@ -64,10 +70,11 @@ const Livestock: React.FC = () => {
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const sortRef = useRef<HTMLDivElement | null>(null);
 
   const PAGE_SIZE = 10;
 
-  // Fetch livestock data from API
+  // Fetch livestock data 
   const fetchLivestockData = useCallback(async (page: number = 1, isLoadMore: boolean = false): Promise<void> => {
     if (isLoadMore) {
       setLoadingMore(true);
@@ -108,7 +115,7 @@ const Livestock: React.FC = () => {
     }
   }, []);
 
-  // Load more data
+ 
   const loadMoreData = useCallback(async (): Promise<void> => {
     if (loadingMore || !hasMore) return;
     
@@ -117,34 +124,68 @@ const Livestock: React.FC = () => {
     setCurrentPage(nextPage);
   }, [loadingMore, hasMore, currentPage, fetchLivestockData]);
 
-  // Handle scroll for infinite loading
   const handleScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
     const scrollContainer = event.currentTarget;
     const scrollPosition = scrollContainer.scrollTop + scrollContainer.clientHeight;
     const totalHeight = scrollContainer.scrollHeight;
     
-    // Load more when user scrolls near the bottom (50px from bottom)
+   
     if (!loadingMore && hasMore && scrollPosition >= totalHeight - 50) {
       loadMoreData();
     }
   }, [loadingMore, hasMore, loadMoreData]);
 
-  // Filter data based on search and filters
-  const filteredData = livestockData.filter((item) => {
-    const matchesSearch =
-      item.tagId.toLowerCase().includes(search.toLowerCase()) ||
-      item.type.toLowerCase().includes(search.toLowerCase()) ||
-      item.breed.toLowerCase().includes(search.toLowerCase()) ||
-      item.healthStatus.toLowerCase().includes(search.toLowerCase());
+  // Sort data based on selected option
+  const sortData = useCallback((data: Livestock[], sortOption: SortOption): Livestock[] => {
+    const sortedData = [...data];
+    
+    switch (sortOption) {
+      case 'recently-added':
+        return sortedData.sort((a, b) => 
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+        
+      case 'ascending':
+        return sortedData.sort((a, b) => 
+          a.tagId.localeCompare(b.tagId)
+        );
+        
+      case 'descending':
+        return sortedData.sort((a, b) => 
+          b.tagId.localeCompare(a.tagId)
+        );
+        
+      case 'health-status':
+        return sortedData.sort((a, b) => {
+          const healthOrder = ['HEALTHY', 'RECOVERING', 'SICK', 'CRITICAL', 'IN_TREATEMENT'];
+          return healthOrder.indexOf(a.healthStatus) - healthOrder.indexOf(b.healthStatus);
+        });
+        
+      default:
+        return sortedData;
+    }
+  }, []);
 
-    const matchesType =
-      filters.type === "all" || item.type.toLowerCase() === filters.type;
+  // Filter and sort data
+  const filteredData = React.useMemo(() => {
+    const filtered = livestockData.filter((item) => {
+      const matchesSearch =
+        item.tagId.toLowerCase().includes(search.toLowerCase()) ||
+        item.type.toLowerCase().includes(search.toLowerCase()) ||
+        item.breed.toLowerCase().includes(search.toLowerCase()) ||
+        item.healthStatus.toLowerCase().includes(search.toLowerCase());
 
-    const matchesHealth =
-      filters.health === "all" || item.healthStatus.toLowerCase() === filters.health;
+      const matchesType =
+        filters.type === "all" || item.type.toLowerCase().includes(filters.type.toLowerCase());
 
-    return matchesSearch && matchesType && matchesHealth;
-  });
+      const matchesHealth =
+        filters.health === "all" || item.healthStatus.toLowerCase().includes(filters.health.toLowerCase());
+
+      return matchesSearch && matchesType && matchesHealth;
+    });
+
+    return sortData(filtered, sortBy);
+  }, [livestockData, search, filters, sortBy, sortData]);
 
   // Calculate age from birthDate
   const calculateAge = (birthDate: string): string => {
@@ -178,6 +219,21 @@ const Livestock: React.FC = () => {
     setOpenDropdownId(openDropdownId === id ? null : id);
   };
 
+  const handleSortSelect = (option: SortOption) => {
+    setSortBy(option);
+    setIsSortOpen(false);
+  };
+
+  const getSortLabel = (option: SortOption): string => {
+    switch (option) {
+      case 'recently-added': return 'Recently added';
+      case 'ascending': return 'Ascending order';
+      case 'descending': return 'Descending order';
+      case 'health-status': return 'Health status';
+      default: return 'Recently added';
+    }
+  };
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -186,7 +242,15 @@ const Livestock: React.FC = () => {
       ) {
         setOpenDropdownId(null);
       }
+      
+      if (
+        sortRef.current &&
+        !sortRef.current.contains(event.target as Node)
+      ) {
+        setIsSortOpen(false);
+      }
     };
+    
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -203,6 +267,7 @@ const Livestock: React.FC = () => {
       state: { livestockData: livestock }
     });
   };
+
   return (
     <PageLayout>
       <div className="w-full min-h-screen flex flex-col">
@@ -218,19 +283,34 @@ const Livestock: React.FC = () => {
           </div>
 
           <div className="flex flex-row xs:flex-row gap-2 flex-shrink-0">
-            <button className="px-3 py-2 border border-[#1D4D4F] rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors whitespace-nowrap">
-              Export CSV
-            </button>
-            <button 
-              onClick={() => {navigate ('/livestock/addlivestock')}}
-              className="px-3 py-2 bg-green-600 text-white rounded-lg text-xs sm:text-sm hover:bg-green-700 transition-colors whitespace-nowrap">
-              Add New Livestock
-            </button>
+            <OnboardButton
+              click={() => console.log("Export CSV")}
+              text={
+                <div className="flex items-center gap-2">
+                  <FilePlus className="w-4 h-4" />
+                  Export CSV
+                </div>
+              }
+              type="button"
+              className="border border-[#1D4D4F]  text-black rounded-lg bg-transparent"
+            />
+            
+            <OnboardButton
+              click={() => navigate('/livestock/addlivestock')}
+              text={
+                <div className="flex items-center gap-2">
+                  <Plus className="w-4 h-4" />
+                  Add New Livestock
+                </div>
+              }
+              type="button"
+              className="bg-[#1D4D4F] text-white rounded-lg"
+            />
           </div>
         </div>
 
-        {/* Search + Filter */}
-        <div className="border border-[#E6E6E6] rounded-lg">
+        {/* Search + Filter + Sort */}
+        <div className="h-screen border border-[#E6E6E6] rounded-lg overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
             <p className="mt-1 text-sm font-medium text-gray-700 px-4 py-3">
               Total livestock: {totalLivestock}
@@ -238,7 +318,7 @@ const Livestock: React.FC = () => {
             </p>
 
             <div className="flex gap-2 flex-shrink-0 px-4 py-3">
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 mt-4 min-w-0 ">
                 <input
                   type="text"
                   placeholder="Search by tag ID, type, breed, or health..."
@@ -247,16 +327,51 @@ const Livestock: React.FC = () => {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
               </div>
-              <button 
-                onClick={() => setIsFilterOpen(true)}
-                className="px-3 py-2 border border-[#1D4D4F] rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors whitespace-nowrap">
-                Filter
-              </button>
-              <select className="px-3 py-2 border border-[#1D4D4F] rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent min-w-[140px]">
-                <option>Recently added</option>
-                <option>Oldest</option>
-                <option>Health status</option>
-              </select>
+                <div>
+                  <OnboardButton
+                    click={() => setIsFilterOpen(true)}
+                    text={
+                      <div className="flex items-center gap-2">
+                        <Filter className="w-4 h-4" />
+                        Filter
+                      </div>
+                    }
+                    type="button"
+                    className="border border-[#1D4D4F] rounded-lg bg-transparent whitespace-nowrap text-sm px-3 py-2 min-w-[80px]"
+                  />
+                </div>
+              {/* Sort Dropdown */}
+              <div className="relative bg-transparent" ref={sortRef}>
+                <OnboardButton
+                  click={() => setIsSortOpen(!isSortOpen)}
+                  text={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span>{getSortLabel(sortBy)}</span>
+                      <ChevronDown className={`w-4 h-4 transition-transform ${isSortOpen ? 'rotate-180' : ''}`} />
+                    </div>
+                  }
+                  type="button"
+                  className="border border-[#1D4D4F] rounded-lg text-sm px-3 py-2 min-w-[140px] text-left justify-start bg-transparent"
+                />
+                
+                {isSortOpen && (
+                  <div className="absolute right-0 mt-1 w-full bg-white border border-gray-200 bg-transparent rounded-lg shadow-lg z-50">
+                    {(['recently-added', 'ascending', 'descending', 'health-status'] as SortOption[]).map((option) => (
+                      <button
+                        key={option}
+                        onClick={() => handleSortSelect(option)}
+                        className={`w-full bg-transparent px-4 py-2 text-sm text-left ${
+                          sortBy === option ? 'bg-gray-50 text-[#1D4D4F] font-medium' : 'text-gray-700'
+                        } ${option === 'recently-added' ? 'rounded-t-lg' : ''} ${
+                          option === 'health-status' ? 'rounded-b-lg' : ''
+                        }`}
+                      >
+                        {getSortLabel(option)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -269,7 +384,7 @@ const Livestock: React.FC = () => {
             <div 
               ref={scrollRef}
               onScroll={handleScroll}
-              className="max-h-[600px] overflow-auto"
+              className="h-screen overflow-auto content-wrapper"
             >
               <table className="min-w-full border border-gray-200 rounded-lg shadow-sm bg-white">
                 <thead className="bg-gray-50 sticky top-0">
@@ -300,6 +415,8 @@ const Livestock: React.FC = () => {
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                             item.healthStatus === "HEALTHY" 
                               ? "bg-green-100 text-green-800"
+                              : item.healthStatus === "RECOVERING"
+                              ? "bg-yellow-100 text-yellow-800"
                               : "bg-red-100 text-red-800"
                           }`}>
                             {item.healthStatus}
@@ -312,12 +429,12 @@ const Livestock: React.FC = () => {
                           {formatDate(item.createdAt)}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-center relative">
-                          <button 
-                            onClick={() => handleDropdownToggle(item.id)}
-                            className="inline-flex items-center p-1 hover:bg-gray-200 rounded transition-colors"
-                          >
-                            <MoreVertical className="w-4 h-4 text-gray-600" />
-                          </button>
+                          <OnboardButton
+                            click={() => handleDropdownToggle(item.id)}
+                            text={<MoreVertical className="w-4 h-4 text-gray-600" />}
+                            type="button"
+                            className="inline-flex items-center bg-transparent p-1 hover:bg-gray-200 rounded transition-colors min-w-fit"
+                          />
 
                           {openDropdownId === item.id && (
                             <>
@@ -360,7 +477,7 @@ const Livestock: React.FC = () => {
                                   </button>
                                   
                                   <button
-                                    onClick={() => handleNavigation(item, "assign")}
+                                    onClick={() => navigate("/tasks/addtask")}
                                     className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors"
                                   >
                                     Assign other task
@@ -415,236 +532,3 @@ const Livestock: React.FC = () => {
 };
 
 export default Livestock;
-
-
-// import React, { useEffect, useRef, useState } from "react";
-// import { mockData } from "../utils/mockData";
-// import type { LivestockTypes } from "../utils/mockData";
-// import PageLayout from "../layout/PageLayout";
-// import { MoreVertical } from "lucide-react";
-// import { useNavigate } from "react-router-dom";
-// import FilterModal from "../layout/FilterModal";
-
-// interface Props {
-//   data: LivestockTypes[];
-// }
-
-// const Livestock: React.FC<Props> = () => {
-//   const navigate = useNavigate();
-//   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-//   const [data, _setData] = useState<LivestockTypes[]>(mockData || []);
-//   const [search, setSearch] = useState("");
-//   const [isFilterOpen, setIsFilterOpen] = useState(false);
-//   const [filters, setFilters] = useState({ type: "all", health: "all" });
-
-
-// const filteredData = (data || []).filter((item) => {
-//   const matchesSearch =
-//     item.id.toLowerCase().includes(search.toLowerCase()) ||
-//     item.type.toLowerCase().includes(search.toLowerCase()) ||
-//     item.health.toLowerCase().includes(search.toLowerCase());
-
-//   const matchesType =
-//     filters.type === "all" || item.type.toLowerCase() === filters.type;
-
-//   const matchesHealth =
-//     filters.health === "all" || item.health.toLowerCase() === filters.health;
-
-//   return matchesSearch && matchesType && matchesHealth;
-// });
-
-
-//   const handleDropdownToggle = (id: string) => {
-//     setOpenDropdownId(openDropdownId === id ? null : id);
-//   };
-
-//   const dropdownRef = useRef<HTMLDivElement | null>(null);
-
-//   useEffect(() => {
-//     const handleClickOutside = (event: MouseEvent) => {
-//       if (
-//         dropdownRef.current &&
-//         !dropdownRef.current.contains(event.target as Node)
-//       ) {
-//         setOpenDropdownId(null);
-//       }
-//     };
-//     document.addEventListener("mousedown", handleClickOutside);
-//     return () => {
-//       document.removeEventListener("mousedown", handleClickOutside);
-//     };
-//   }, []);
-
-//   const handleNavigation = (id: string, action: string) => {
-//     navigate(`/livestock/livestockdetails/${id}/${action}`);
-//   };
-
-//   return (
-//     <PageLayout>
-//       <div className="w-full min-h-screen flex flex-col">
-//         {/* Header Section */}
-//         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
-//           <div className="flex-1 min-w-0">
-//             <h3 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
-//               Ogbomosho Dairy Farm
-//             </h3>
-//             <p className="text-sm text-gray-600 mt-1">
-//               Overview and management of all animals in your herd.
-//             </p>
-//           </div>
-
-//           <div className="flex flex-row xs:flex-row gap-2 flex-shrink-0">
-//             <button className="px-3 py-2 border border-[#1D4D4F] rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors whitespace-nowrap">
-//               Export CSV
-//             </button>
-//             <button 
-//               onClick={() => {navigate ('/livestock/addlivestock')}}
-//               className="px-3 py-2 bg-green-600 text-white rounded-lg text-xs sm:text-sm hover:bg-green-700 transition-colors whitespace-nowrap">
-//               Add New Livestock
-//             </button>
-//           </div>
-//         </div>
-
-//         {/* Search + Filter */}
-//       <div className="border border-[#E6E6E6] rounded-lg">
-//         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
-//              <p className="mt-1 text-sm font-medium text-gray-700 px-4 py-3">
-//               Total livestock: {filteredData.length}
-//             </p>
-
-//           <div className="flex gap-2 flex-shrink-0 px-4 py-3">
-//             <div className="flex-1 min-w-0">
-//                 <input
-//                   type="text"
-//                   placeholder="Search by ID, tag, or type..."
-//                   value={search}
-//                   onChange={(e) => setSearch(e.target.value)}
-//                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-//                 />
-//             </div>
-//             <button 
-//                 onClick={() => setIsFilterOpen(true)}
-//                 className="px-3 py-2 border border-[#1D4D4F] rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors whitespace-nowrap">
-//               Filter
-//             </button>
-//             <select className="px-3 py-2 border border-[#1D4D4F] rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent min-w-[140px]">
-//               <option>Recently added</option>
-//               <option>Oldest</option>
-//               <option>Health status</option>
-//             </select>
-//           </div>
-//         </div>
-
-//         {/* Table */}
-//         <div className="w-full overflow-x-auto content-wrapper">
-//           <table className="min-w-full border border-gray-200 rounded-lg shadow-sm bg-white">
-//             <thead className="bg-gray-50">
-//               <tr>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Animal ID</th>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sex</th>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age</th>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Weight (kg)</th>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Health</th>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Activity</th>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Created By</th>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Assigned To</th>
-//                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Last Updated</th>
-//                 <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"></th>
-//               </tr>
-//             </thead>
-//             <tbody className="bg-white divide-y divide-gray-200">
-//               {filteredData.map((item) => (
-//                 <React.Fragment key={item.id}>
-//                   <tr className="hover:bg-gray-50 transition-colors">
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">{item.id}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.type}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.sex}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.age}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.weight}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.health}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.activity}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">{item.createdBy}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500 hidden lg:table-cell">{item.assignedTo}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500 hidden lg:table-cell">{item.lastUpdated}</td>
-//                     <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-center relative">
-//                       <button 
-//                         onClick={() => handleDropdownToggle(item.id)}
-//                         className="inline-flex items-center p-1 hover:bg-gray-200 rounded transition-colors"
-//                       >
-//                         <MoreVertical className="w-4 h-4 text-gray-600" />
-//                       </button>
-
-//                       {openDropdownId === item.id && (
-//                         <>
-//                           {/* Backdrop overlay */}
-//                           <div 
-//                             className="fixed inset-0 z-40"
-//                             onClick={() => setOpenDropdownId(null)}
-//                           />
-                          
-//                           {/* Dropdown container - moved left with left-4 */}
-//                           <div 
-//                             ref={dropdownRef}
-//                             className="absolute z-50 right-10 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
-//                           >
-//                             {/* Dropdown items with left-aligned text */}
-//                             <div className="flex flex-col">
-//                               <button
-//                                 onClick={() => handleNavigation(item.id, "profile")}
-//                                 className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
-//                               >
-//                                 View profile
-//                               </button>
-                              
-//                               <button
-//                                 onClick={() => handleNavigation(item.id, "weight")}
-//                                 className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
-//                               >
-//                                 Request new weight
-//                               </button>
-                              
-//                               <button
-//                                 onClick={() => handleNavigation(item.id, "health")}
-//                                 className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
-//                               >
-//                                 Request health status
-//                               </button>
-                              
-//                               <button
-//                                 onClick={() => handleNavigation(item.id, "treatment")}
-//                                 className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
-//                               >
-//                                 Record treatment
-//                               </button>
-                              
-//                               <button
-//                                 onClick={() => handleNavigation(item.id, "assign")}
-//                                 className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors"
-//                               >
-//                                 Assign other task
-//                               </button>
-//                             </div>
-//                           </div>
-//                         </>
-//                       )}
-//                     </td>
-//                   </tr>
-//                 </React.Fragment>
-//               ))}
-//             </tbody>
-//           </table>
-//         </div>
-//         </div>
-//       </div>
-//         <FilterModal
-//             open={isFilterOpen}
-//             onClose={() => setIsFilterOpen(false)}
-//             onApply={(newFilters) => setFilters(newFilters)}
-//         />
-
-//     </PageLayout>
-//   );
-// };
-
-// export default Livestock;

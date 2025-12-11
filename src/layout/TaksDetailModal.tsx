@@ -11,20 +11,24 @@ import {
 } from "lucide-react";
 import PageLayout from "./PageLayout";
 
-export interface Task  {
-  id: number;
-//   name: string;
+export interface Task {
+  id: string | number;
   description: string;
   assignedTo: string;
-  dueDate: string;
   role: string;
+  dateCreated: string;
   status: string;
   priority: string;
+  dueDate: string;
+  lastUpdated: string;
   reoccurrence: string;
   createdBy: string;
-  dateCreated: string;
-  lastUpdated: string;
-};
+  taskName?: string;
+  livestock?: {
+    tagId: string;
+    type: string;
+  } | null;
+}
 
 interface TaskDetailsModalProps {
   isOpen: boolean;
@@ -141,13 +145,13 @@ const TasksDetailsModal: React.FC<TaskDetailsModalProps> = ({
                 {/* Footer */}
                 <div className="flex justify-between mt-6">
                 <button
-                    onClick={() => onEdit && onEdit(task.id)}
+                    onClick={() => onEdit && typeof task.id === 'number' && onEdit(task.id)}
                     className="flex items-center justify-center w-1/2 mr-2 py-2 border rounded-lg hover:bg-gray-50 text-gray-800"
                 >
                     <Pencil className="w-4 h-4 mr-2" /> Edit task
                 </button>
                 <button
-                    onClick={() => onDelete && onDelete(task.id)}
+                    onClick={() => onDelete && typeof task.id === 'number' && onDelete(task.id)}
                     className="flex items-center justify-center w-1/2 ml-2 py-2 border rounded-lg text-red-600 hover:bg-red-50"
                 >
                     <Trash2 className="w-4 h-4 mr-2" /> Delete task

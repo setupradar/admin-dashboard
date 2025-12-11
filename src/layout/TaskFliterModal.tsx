@@ -10,12 +10,14 @@ interface TaskFilterModalProps {
     startDate: string;
     endDate: string;
   }) => void;
+  teamOptions: string[];
 }
 
 const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
   open,
   onClose,
   onApply,
+  teamOptions,
 }) => {
   const [status, setStatus] = useState("all");
   const [team, setTeam] = useState("all");
@@ -38,20 +40,12 @@ const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
     onClose();
   };
 
-  const statusOptions = ["all", "To-do", "In-progress", "Completed", "Overdue"];
-  const teamOptions = [
-    "all",
-    "John C.",
-    "Mary O.",
-    "Rukky S.",
-    "Dele O.",
-    "Sarah A.",
-  ];
-  const priorityOptions = ["all", "High", "Low", "Medium"];
+  const statusOptions = ["all", "PENDING", "IN_PROGRESS", "COMPLETED", "OVERDUE"];
+  const priorityOptions = ["all", "HIGH", "MEDIUM", "LOW"];
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-6">
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-xl p-6">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-xl p-6 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <h2 className="text-lg font-semibold text-gray-900">Search Filter</h2>
         <p className="text-sm text-gray-500 mb-6">
@@ -61,18 +55,18 @@ const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
         {/* Filter by Status */}
         <div className="mb-6">
           <p className="text-sm font-medium text-gray-700 mb-2">Filter by status</p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hidden">
             {statusOptions.map((opt) => (
               <button
                 key={opt}
                 onClick={() => setStatus(opt)}
-                className={`px-4 py-2 rounded-full border text-sm transition-colors ${
+                className={`px-4 py-2 rounded-full border text-sm transition-colors whitespace-nowrap flex-shrink-0 ${
                   status === opt
                     ? "bg-green-600 text-white border-green-600"
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
                 }`}
               >
-                {opt === "all" ? "All status" : opt}
+                {opt === "all" ? "All status" : opt.replace("_", " ")}
               </button>
             ))}
           </div>
@@ -83,12 +77,12 @@ const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
           <p className="text-sm font-medium text-gray-700 mb-2">
             Filter by assigned to
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hidden">
             {teamOptions.map((opt) => (
               <button
                 key={opt}
                 onClick={() => setTeam(opt)}
-                className={`px-4 py-2 rounded-full border text-sm transition-colors ${
+                className={`px-4 py-2 rounded-full border text-sm transition-colors whitespace-nowrap flex-shrink-0 ${
                   team === opt
                     ? "bg-green-600 text-white border-green-600"
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
@@ -105,12 +99,12 @@ const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
           <p className="text-sm font-medium text-gray-700 mb-2">
             Filter by priority
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hidden">
             {priorityOptions.map((opt) => (
               <button
                 key={opt}
                 onClick={() => setPriority(opt)}
-                className={`px-4 py-2 rounded-full border text-sm transition-colors ${
+                className={`px-4 py-2 rounded-full border text-sm transition-colors whitespace-nowrap flex-shrink-0 ${
                   priority === opt
                     ? "bg-green-600 text-white border-green-600"
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
@@ -121,34 +115,55 @@ const TaskFilterModal: React.FC<TaskFilterModalProps> = ({
             ))}
           </div>
         </div>
-
         {/* Filter by Date */}
         <div className="mb-6">
-          <p className="text-sm font-medium text-gray-700 mb-2">
-            Filter by date
-          </p>
+          <p className="text-sm font-medium text-gray-700 mb-2">Filter by date</p>
           <div className="flex items-center gap-4">
-            <div>
+
+            {/* Start Date */}
+            <div className="flex-1">
               <label className="text-xs text-gray-500">Start date:</label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="border border-gray-300 rounded-md px-3 py-2 text-sm w-full"
+                onFocus={(e) => {
+                  const input = e.target as HTMLInputElement;
+                  input.showPicker?.();
+                }}
+                onClick={(e) => {
+                  const input = e.target as HTMLInputElement;
+                  input.showPicker?.();
+                }}
+                className="border border-gray-300 rounded-md px-3 py-2 text-sm w-full cursor-pointer"
               />
             </div>
+
             <span className="text-gray-500">—</span>
-            <div>
+
+            {/* End Date */}
+            <div className="flex-1">
               <label className="text-xs text-gray-500">End date:</label>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="border border-gray-300 rounded-md px-3 py-2 text-sm w-full"
+                onFocus={(e) => {
+                  const input = e.target as HTMLInputElement;
+                  input.showPicker?.();
+                }}
+                onClick={(e) => {
+                  const input = e.target as HTMLInputElement;
+                  input.showPicker?.();
+                }}
+                className="border border-gray-300 rounded-md px-3 py-2 text-sm w-full cursor-pointer"
               />
             </div>
+
           </div>
         </div>
+
+
 
         {/* Footer */}
         <div className="flex justify-between mt-6 gap-3">
