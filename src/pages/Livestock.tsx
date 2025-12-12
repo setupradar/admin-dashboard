@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import PageLayout from "../layout/PageLayout";
-import { MoreVertical, Plus, Download, Filter, ChevronDown, FilePlus } from "lucide-react";
+import { MoreVertical, Plus, Filter, ChevronDown, FilePlus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import FilterModal from "../layout/FilterModal";
 import { getRequest } from "../utils/request";
@@ -58,11 +58,11 @@ const Livestock: React.FC = () => {
   const [filters, setFilters] = useState({ type: "all", health: "all" });
   const [sortBy, setSortBy] = useState<SortOption>('recently-added');
   const [isSortOpen, setIsSortOpen] = useState(false);
-  
+
   // Loading states
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
-  
+
   // Pagination states
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState<boolean>(true);
@@ -84,19 +84,19 @@ const Livestock: React.FC = () => {
 
     try {
       const response: ApiResponse = await getRequest(`/livestock?page=${page}&limit=${PAGE_SIZE}`);
-      
+
       if (response.success) {
         const newLivestock = response.data.livestock || [];
         const pagination = response.data.pagination;
-        
+
         if (isLoadMore) {
           setLivestockData(prev => [...prev, ...newLivestock]);
         } else {
           setLivestockData(newLivestock);
         }
-        
+
         setTotalLivestock(pagination.total);
-        
+
         // Check if there's more data
         if (page >= pagination.pages || newLivestock.length < PAGE_SIZE) {
           setHasMore(false);
@@ -115,10 +115,10 @@ const Livestock: React.FC = () => {
     }
   }, []);
 
- 
+
   const loadMoreData = useCallback(async (): Promise<void> => {
     if (loadingMore || !hasMore) return;
-    
+
     const nextPage = currentPage + 1;
     await fetchLivestockData(nextPage, true);
     setCurrentPage(nextPage);
@@ -128,8 +128,8 @@ const Livestock: React.FC = () => {
     const scrollContainer = event.currentTarget;
     const scrollPosition = scrollContainer.scrollTop + scrollContainer.clientHeight;
     const totalHeight = scrollContainer.scrollHeight;
-    
-   
+
+
     if (!loadingMore && hasMore && scrollPosition >= totalHeight - 50) {
       loadMoreData();
     }
@@ -138,29 +138,29 @@ const Livestock: React.FC = () => {
   // Sort data based on selected option
   const sortData = useCallback((data: Livestock[], sortOption: SortOption): Livestock[] => {
     const sortedData = [...data];
-    
+
     switch (sortOption) {
       case 'recently-added':
-        return sortedData.sort((a, b) => 
+        return sortedData.sort((a, b) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
-        
+
       case 'ascending':
-        return sortedData.sort((a, b) => 
+        return sortedData.sort((a, b) =>
           a.tagId.localeCompare(b.tagId)
         );
-        
+
       case 'descending':
-        return sortedData.sort((a, b) => 
+        return sortedData.sort((a, b) =>
           b.tagId.localeCompare(a.tagId)
         );
-        
+
       case 'health-status':
         return sortedData.sort((a, b) => {
           const healthOrder = ['HEALTHY', 'RECOVERING', 'SICK', 'CRITICAL', 'IN_TREATEMENT'];
           return healthOrder.indexOf(a.healthStatus) - healthOrder.indexOf(b.healthStatus);
         });
-        
+
       default:
         return sortedData;
     }
@@ -193,7 +193,7 @@ const Livestock: React.FC = () => {
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - birth.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays < 30) {
       return `${diffDays} days`;
     } else if (diffDays < 365) {
@@ -242,7 +242,7 @@ const Livestock: React.FC = () => {
       ) {
         setOpenDropdownId(null);
       }
-      
+
       if (
         sortRef.current &&
         !sortRef.current.contains(event.target as Node)
@@ -250,7 +250,7 @@ const Livestock: React.FC = () => {
         setIsSortOpen(false);
       }
     };
-    
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -294,7 +294,7 @@ const Livestock: React.FC = () => {
               type="button"
               className="border border-[#1D4D4F]  text-black rounded-lg bg-transparent"
             />
-            
+
             <OnboardButton
               click={() => navigate('/livestock/addlivestock')}
               text={
@@ -327,19 +327,19 @@ const Livestock: React.FC = () => {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
               </div>
-                <div>
-                  <OnboardButton
-                    click={() => setIsFilterOpen(true)}
-                    text={
-                      <div className="flex items-center gap-2">
-                        <Filter className="w-4 h-4" />
-                        Filter
-                      </div>
-                    }
-                    type="button"
-                    className="border border-[#1D4D4F] rounded-lg bg-transparent whitespace-nowrap text-sm px-3 py-2 min-w-[80px]"
-                  />
-                </div>
+              <div>
+                <OnboardButton
+                  click={() => setIsFilterOpen(true)}
+                  text={
+                    <div className="flex items-center gap-2">
+                      <Filter className="w-4 h-4" />
+                      Filter
+                    </div>
+                  }
+                  type="button"
+                  className="border border-[#1D4D4F] rounded-lg bg-transparent whitespace-nowrap text-sm px-3 py-2 min-w-[80px]"
+                />
+              </div>
               {/* Sort Dropdown */}
               <div className="relative bg-transparent" ref={sortRef}>
                 <OnboardButton
@@ -353,18 +353,16 @@ const Livestock: React.FC = () => {
                   type="button"
                   className="border border-[#1D4D4F] rounded-lg text-sm px-3 py-2 min-w-[140px] text-left justify-start bg-transparent"
                 />
-                
+
                 {isSortOpen && (
                   <div className="absolute right-0 mt-1 w-full bg-white border border-gray-200 bg-transparent rounded-lg shadow-lg z-50">
                     {(['recently-added', 'ascending', 'descending', 'health-status'] as SortOption[]).map((option) => (
                       <button
                         key={option}
                         onClick={() => handleSortSelect(option)}
-                        className={`w-full bg-transparent px-4 py-2 text-sm text-left ${
-                          sortBy === option ? 'bg-gray-50 text-[#1D4D4F] font-medium' : 'text-gray-700'
-                        } ${option === 'recently-added' ? 'rounded-t-lg' : ''} ${
-                          option === 'health-status' ? 'rounded-b-lg' : ''
-                        }`}
+                        className={`w-full bg-transparent px-4 py-2 text-sm text-left ${sortBy === option ? 'bg-gray-50 text-[#1D4D4F] font-medium' : 'text-gray-700'
+                          } ${option === 'recently-added' ? 'rounded-t-lg' : ''} ${option === 'health-status' ? 'rounded-b-lg' : ''
+                          }`}
                       >
                         {getSortLabel(option)}
                       </button>
@@ -379,9 +377,9 @@ const Livestock: React.FC = () => {
           {loading ? (
             <div className="flex items-center justify-center">
               <SectionLoader />
-            </div> 
+            </div>
           ) : (
-            <div 
+            <div
               ref={scrollRef}
               onScroll={handleScroll}
               className="h-screen overflow-auto content-wrapper"
@@ -412,13 +410,12 @@ const Livestock: React.FC = () => {
                         <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{calculateAge(item.birthDate)}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{item.weight}</td>
                         <td className="px-4 py-3 whitespace-nowrap text-sm">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            item.healthStatus === "HEALTHY" 
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${item.healthStatus === "HEALTHY"
                               ? "bg-green-100 text-green-800"
                               : item.healthStatus === "RECOVERING"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : "bg-red-100 text-red-800"
-                          }`}>
+                                ? "bg-yellow-100 text-yellow-800"
+                                : "bg-red-100 text-red-800"
+                            }`}>
                             {item.healthStatus}
                           </span>
                         </td>
@@ -438,12 +435,12 @@ const Livestock: React.FC = () => {
 
                           {openDropdownId === item.id && (
                             <>
-                              <div 
+                              <div
                                 className="fixed inset-0 z-40"
                                 onClick={() => setOpenDropdownId(null)}
                               />
-                              
-                              <div 
+
+                              <div
                                 ref={dropdownRef}
                                 className="absolute z-50 right-10 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
                               >
@@ -454,28 +451,28 @@ const Livestock: React.FC = () => {
                                   >
                                     View profile
                                   </button>
-                                  
+
                                   <button
                                     onClick={() => handleNavigation(item, "weight")}
                                     className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
                                   >
                                     Request new weight
                                   </button>
-                                  
+
                                   <button
                                     onClick={() => handleNavigation(item, "health")}
                                     className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
                                   >
                                     Request health status
                                   </button>
-                                  
+
                                   <button
                                     onClick={() => handleNavigation(item, "treatment")}
                                     className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
                                   >
                                     Record treatment
                                   </button>
-                                  
+
                                   <button
                                     onClick={() => navigate("/tasks/addtask")}
                                     className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors"
@@ -509,8 +506,8 @@ const Livestock: React.FC = () => {
                   {!loading && filteredData.length === 0 && (
                     <tr>
                       <td colSpan={10} className="px-4 py-8 text-center text-sm text-gray-500">
-                        {search || filters.type !== "all" || filters.health !== "all" 
-                          ? "No livestock found matching your search criteria." 
+                        {search || filters.type !== "all" || filters.health !== "all"
+                          ? "No livestock found matching your search criteria."
                           : "No livestock data available."}
                       </td>
                     </tr>

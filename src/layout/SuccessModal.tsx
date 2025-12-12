@@ -24,7 +24,7 @@ const SuccessModal: FC<SuccessPopupProps> = ({
   onSkip,
 }) => {
   if (!open) return null;
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting] = useState(false);
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-8">
@@ -105,7 +105,7 @@ const SuccessModal: FC<SuccessPopupProps> = ({
           <OnboardButton
             text={submitting ? <ButtonLoader /> : "Create task"}
             type="button"
-             click={() => {
+            click={() => {
               onAddAnother?.();
               onClose();
             }}

@@ -1,6 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import OnboardButton from "../components/OnboardButton";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type FilterModalProps = {
   open: boolean;
@@ -58,17 +57,7 @@ const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply }) => 
   ];
 
   // Scroll functions for horizontal scrolling
-  const scrollLeft = (ref: React.RefObject<HTMLDivElement | null>) => {
-      if (ref.current) {
-        ref.current.scrollBy({ left: -200, behavior: 'smooth' });
-      }
-    };
-  
-  const scrollRight = (ref: React.RefObject<HTMLDivElement | null>) => {
-      if (ref.current) {
-        ref.current.scrollBy({ left: 200, behavior: 'smooth' });
-      }
-    };
+
 
   const formatOptionLabel = (opt: string) => {
     if (opt === "all") return "All";
