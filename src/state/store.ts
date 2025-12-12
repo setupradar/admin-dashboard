@@ -2,24 +2,57 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 // import { getRequest } from "../utils/request";
 
+interface User {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string;
+  role: string;
+  avatar: string | null;
+  location: string | null;
+  isVerified: boolean;
+  createdAt: string;
+  updatedAt: string;
+  companyId: string;
+}
+
+interface LivestockCounts {
+    totalLivestock: number;
+    sickLivestock: number;
+}
+
 interface StorType {
-    user: any;
+    user: User | null;
+    v112d: string | null;
     loggedOut: boolean;
     loading: boolean;
     openNav: boolean;
+    livestockData: LivestockCounts | null;
     error: any;
+    setUser: (user: User) => void;
+    setToken: (v112d: string) => void;
     // authorize: () => void;
     setOpenNav: (e: boolean) => void;
+    logout: () => void;
+    setLivestockData: (data: LivestockCounts) => void;
 }
 
-const store = create<StorType>()(
+const useStore = create<StorType>()(
     persist(
         (set) => ({
             user:null,
+            v112d: null,
             loggedOut: false,
             openNav: false,
             loading: false,
             error: null,
+            livestockData: null,
+            setLivestockData: (data) => set({ livestockData: data }),
+            setUser: (user) => set(() => ({ user })),
+            setToken: (v112d) => {
+                localStorage.setItem("v112d", v112d);
+                set(() => ({ v112d }));
+            }, 
             setOpenNav: (e) => set(() => ({ openNav: e })),
 
             // authorize: () => {
@@ -36,6 +69,11 @@ const store = create<StorType>()(
             //         console.log(err.response.data);
             //     });
             // },
+            logout: () => set(() => ({ 
+                user: null, 
+                v112d: null,
+                loggedOut: true 
+            })),
         }),
         {
             name: "Agritech-store"
@@ -43,4 +81,4 @@ const store = create<StorType>()(
     )
 );
 
-export default store
+export default useStore;
