@@ -1,7 +1,13 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import PageLayout from "../../layout/PageLayout";
 import DatePicker from "../DatePicker";
 import RadioDropdown from "../RadioDropdown";
+import useStore from "../../state/store";
+import OnboardButton from "../OnboardButton";
+import ButtonLoader from "../ButtonLoader";
+import { useLocation, useNavigate } from "react-router-dom";
+import { postRequest } from "../../utils/request";
+import { toast, ToastContainer } from "react-toastify";
 
 // Using interface instead of type
 interface Animal {
@@ -9,12 +15,29 @@ interface Animal {
   name: string;
 }
 
+interface InventoryItem {
+  id: string;
+  type: "MEDICINE" | "FEED" | "EQUIPMENT" | "OTHER";
+  name: string;
+  currentQuantity: number;
+  unit: string;
+  purchasePrice: number;
+  reorderPoint: number;
+  supplier: string;
+  notes: string;
+  mediaUrls: string[];
+  createdAt: string;
+  updatedAt: string;
+  records: any[];
+}
+
 interface RestockInventoryForm {
-  recordType: RecordTypeOption | "";
-  inventoryCategory: InventoryCategory | "";
+  recordType: "ITEM";
+  itemToRestock: string;
+  inventoryCategory: "Medical" | "Feed" | "Equipment" | "";
   relatedItemId: string;
   relatedAnimalId: string;
-  movementType: MovementTypeOption | "";
+  movementType: "";
   quantityReceived: string;
   reorderPoint: string;
   purchasePrice: string;
@@ -39,40 +62,26 @@ const dummyAnimals: Animal[] = [
   { id: "SHP-77", name: "Sheep 77" },
 ];
 
-// const inventoryItemsByCategory: Record<
-//   InventoryCategory,
-//   { id: string; label: string }[]
-// > = {
-//   Medical: [
-//     { id: "MED-001", label: "FMD Vaccine" },
-//     { id: "MED-002", label: "Antibiotic 500mg" },
-//     { id: "MED-003", label: "Dewormer Syrup" },
-//   ],
-//   Feed: [
-//     { id: "FD-001", label: "Maize Meal 50kg" },
-//     { id: "FD-002", label: "Protein Mix 25kg" },
-//     { id: "FD-003", label: "Silage 500kg" },
-//   ],
-//   Equipment: [
-//     { id: "EQ-001", label: "Hand Sprayer" },
-//     { id: "EQ-002", label: "Water Bucket" },
-//     { id: "EQ-003", label: "Feeding Trough" },
-//   ],
-// };
-
-// const recordTypeOptions: RecordTypeOption[] = ["Incoming", "Outgoing", "Adjustment"];
 const inventoryCategoryOptions: InventoryCategory[] = ["Medical", "Feed", "Equipment"];
-// const movementTypeOptions: MovementTypeOption[] = [
-//   "Consumption / Usage",
-//   "Transfer",
-//   "Adjustment / Correction",
-// ];
+
+// Map inventory types to categories
+const getCategoryFromType = (type: string): "Medical" | "Feed" | "Equipment" => {
+  switch (type) {
+    case "FEED": return "Feed";
+    case "MEDICINE": return "Medical";
+    case "EQUIPMENT": return "Equipment";
+    default: return "Medical";
+  }
+};
 
 const RestockInventory: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [purchaseDate, setPurchaseDate] = useState<Date | null>(null);
   const [expiryDate, setExpiryDate] = useState<Date | null>(null);
   const [form, setForm] = useState<RestockInventoryForm>({
-    recordType: "",
+    recordType: "ITEM",
+    itemToRestock: "",
     inventoryCategory: "",
     relatedItemId: "",
     relatedAnimalId: "",
@@ -87,17 +96,37 @@ const RestockInventory: React.FC = () => {
     notes: "",
   });
 
+  const { user } = useStore();
+  const companyId = user?.companyId;
+
+  // Get inventory item from location state
+  const inventoryItem = location.state?.item as InventoryItem | undefined;
+
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // const availableItems = useMemo(() => {
-  //   if (!form.inventoryCategory) return [];
-  //   return inventoryItemsByCategory[form.inventoryCategory];
-  // }, [form.inventoryCategory]);
-
-  const animalOptions = useMemo(() => {
-    return dummyAnimals.map(animal => animal.id);
-  }, []);
+  // Initialize form with inventory item data when component loads
+  useEffect(() => {
+    if (inventoryItem) {
+      // Pre-fill the form with inventory item data
+      const category = getCategoryFromType(inventoryItem.type);
+      
+      setForm(prev => ({
+        ...prev,
+        itemToRestock: inventoryItem.id,
+        inventoryCategory: category,
+        purchasePrice: inventoryItem.purchasePrice.toString(),
+        supplierVendor: inventoryItem.supplier,
+        reorderPoint: inventoryItem.reorderPoint.toString(),
+        notes: inventoryItem.notes || "",
+      }));
+      
+      // Set current date as default purchase date
+      const today = new Date();
+      setPurchaseDate(today);
+      updateForm("purchaseDate", today.toISOString());
+    }
+  }, [inventoryItem]);
 
   const unitLabel = useMemo(() => {
     if (form.inventoryCategory === "Medical") return "mL";
@@ -106,10 +135,19 @@ const RestockInventory: React.FC = () => {
     return "";
   }, [form.inventoryCategory]);
 
+  const animalOptions = useMemo(() => {
+    return dummyAnimals.map(animal => animal.id);
+  }, []);
+
   function updateForm<Key extends keyof RestockInventoryForm>(
     key: Key,
     value: RestockInventoryForm[Key]
   ) {
+    // Prevent changing inventoryCategory if it was set from inventory item
+    if (key === "inventoryCategory" && inventoryItem) {
+      return;
+    }
+    
     setForm((previousForm) => ({ ...previousForm, [key]: value }));
     setFormErrors((previousErrors) => {
       const copy = { ...previousErrors };
@@ -120,20 +158,18 @@ const RestockInventory: React.FC = () => {
 
   function validateForm() {
     const errors: Record<string, string> = {};
-    if (!form.recordType) errors.recordType = "Record type is required";
+    
+    // Only validate fields that are relevant for restocking
     if (!form.inventoryCategory)
       errors.inventoryCategory = "Inventory category is required";
-    if (!form.relatedItemId) errors.relatedItemId = "Select an item";
-    if (!form.movementType) errors.movementType = "Select a movement type";
-    if (!form.quantityReceived || Number.isNaN(Number(form.quantityReceived)))
+    if (!form.quantityReceived || Number.isNaN(Number(form.quantityReceived)) || Number(form.quantityReceived) <= 0)
       errors.quantityReceived = "Enter a valid quantity received";
-    if (!form.reorderPoint || Number.isNaN(Number(form.reorderPoint)))
-      errors.reorderPoint = "Enter a valid re-order point";
-    if (!form.purchasePrice || Number.isNaN(Number(form.purchasePrice)))
+    if (!form.purchasePrice || Number.isNaN(Number(form.purchasePrice)) || Number(form.purchasePrice) <= 0)
       errors.purchasePrice = "Enter a valid purchase price";
     if (!form.supplierVendor) errors.supplierVendor = "Supplier/Vendor is required";
     if (!form.purchaseDate) errors.purchaseDate = "Purchase date is required";
     if (!form.expiryDate) errors.expiryDate = "Expiry date is required";
+    
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   }
@@ -141,29 +177,62 @@ const RestockInventory: React.FC = () => {
   async function handleSubmit(event?: React.FormEvent) {
     if (event) event.preventDefault();
     if (!validateForm()) return;
+    if (!inventoryItem) {
+      alert("No inventory item selected");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 700));
+      // Prepare the request body according to your API requirements
+      const requestBody = {
+        recordType: "ITEM",
+        itemToRestock: form.itemToRestock, // This is the inventory ID
+        quantityReceived: Number(form.quantityReceived),
+        purchasePricePerUnit: Number(form.purchasePrice),
+        supplierName: form.supplierVendor,
+        date: form.purchaseDate,
+        notes: form.notes || undefined,
+        companyId: companyId,
+      };
 
-      alert("Inventory movement recorded");
-      setForm({
-        recordType: "",
-        inventoryCategory: "",
-        relatedItemId: "",
-        relatedAnimalId: "",
-        movementType: "",
-        quantityReceived: "",
-        reorderPoint: "",
-        purchasePrice: "",
-        supplierVendor: "",
-        purchaseDate: "",
-        expiryDate: "",
-        movementDate: "",
-        notes: "",
-      });
-      setPurchaseDate(null);
-      setExpiryDate(null);
+      // Make the API call
+      const response = await postRequest(`inventory/records/${companyId}`, requestBody);
+      
+      if (response.success) {
+        toast.success("Inventory restocked successfully!");
+        
+        // Reset form
+        setForm({
+          recordType: "ITEM",
+          itemToRestock: "",
+          inventoryCategory: "",
+          relatedItemId: "",
+          relatedAnimalId: "",
+          movementType: "",
+          quantityReceived: "",
+          reorderPoint: "",
+          purchasePrice: "",
+          supplierVendor: "",
+          purchaseDate: "",
+          expiryDate: "",
+          movementDate: "",
+          notes: "",
+        });
+        setPurchaseDate(null);
+        setExpiryDate(null);
+        
+        // Navigate back to inventory details page
+        // navigate(`/inventory/inventorydetails/${inventoryItem.id}`, {
+        //   state: { item: inventoryItem }
+        // });
+      } else {
+         toast.error(response.data?.error || "Failed to restock inventory");
+      }
+    } catch (error: any) {
+      console.error("Error restocking inventory:", error);
+      toast.error(error.message || "Failed to restock inventory. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -171,11 +240,12 @@ const RestockInventory: React.FC = () => {
 
   return (
     <PageLayout>
+      <ToastContainer/>
       <div className="w-full p-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-[#1D4D4F]">
+          <h2 className="text-2xl font-semibold text-[#1D4D4F]">
             Restock Inventory
-          </h1>
+          </h2>
           <p className="text-sm text-gray-600 mt-1">
             Add new quantities of feed or medical supplies to your current stock.
           </p>
@@ -195,7 +265,7 @@ const RestockInventory: React.FC = () => {
 
             {/* ✅ SINGLE COLUMN FORM */}
             <div className="md:col-span-2 space-y-4 w-full max-w-3xl">
-              {/* Inventory Category */}
+              {/* Inventory Category - Auto-selected based on passed item type */}
               <div>
                 <RadioDropdown<InventoryCategory>
                   label="Item to restock"
@@ -204,11 +274,17 @@ const RestockInventory: React.FC = () => {
                   value={form.inventoryCategory}
                   change={(value) => updateForm("inventoryCategory", value)}
                   error={formErrors.inventoryCategory}
+                  // disabled={!!inventoryItem} 
                 />
+                {inventoryItem && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Auto-selected from inventory item: <span className="font-medium">{inventoryItem.name}</span>
+                  </p>
+                )}
               </div>
 
               {/* Related Animal */}
-              <div>
+              {/* <div>
                 <RadioDropdown<string>
                   label="Related animals"
                   placeholder="Select active animal IDs"
@@ -217,7 +293,7 @@ const RestockInventory: React.FC = () => {
                   change={(value) => updateForm("relatedAnimalId", value)}
                   error={formErrors.relatedAnimalId}
                 />
-              </div>
+              </div> */}
 
               {/* Quantity Received */}
               <div>
@@ -287,6 +363,11 @@ const RestockInventory: React.FC = () => {
                     NGN
                   </span>
                 </div>
+                {inventoryItem && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Previous purchase price: NGN {inventoryItem.purchasePrice}
+                  </p>
+                )}
                 {formErrors.purchasePrice && (
                   <div className="text-red-600 text-sm mt-1">{formErrors.purchasePrice}</div>
                 )}
@@ -308,6 +389,11 @@ const RestockInventory: React.FC = () => {
                     className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none"
                   />
                 </div>
+                {inventoryItem && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Previous supplier: {inventoryItem.supplier}
+                  </p>
+                )}
                 {formErrors.supplierVendor && (
                   <div className="text-red-600 text-sm mt-1">{formErrors.supplierVendor}</div>
                 )}
@@ -357,45 +443,34 @@ const RestockInventory: React.FC = () => {
                 <label className="block text-sm font-medium mb-1">Logged by</label>
                 <input
                   type="text"
-                  value="System User"
+                  value={user?.fullName}
                   disabled
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-100 text-gray-500 cursor-not-allowed"
                 />
               </div>
-
-              {/* Buttons */}
-              <div className="w-full flex justify-center gap-4 pt-4">
-                <button
-                  type="button"
-                  className="w-1/2 px-6 py-2 border rounded-md text-gray-700"
-                  onClick={() => {
-                    setForm({
-                      recordType: "",
-                      inventoryCategory: "",
-                      relatedItemId: "",
-                      relatedAnimalId: "",
-                      movementType: "",
-                      quantityReceived: "",
-                      reorderPoint: "",
-                      purchasePrice: "",
-                      supplierVendor: "",
-                      purchaseDate: "",
-                      expiryDate: "",
-                      movementDate: "",
-                      notes: "",
-                    });
-                    setPurchaseDate(null);
-                    setExpiryDate(null);
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="w-1/2 px-6 py-2 bg-[#1D4D4F] text-white rounded-md"
-                >
-                  {isSubmitting ? "Recording..." : "Record Movement"}
-                </button>
+              <div className="flex justify-end gap-4 mt-4">
+                  <OnboardButton
+                    click={() => {
+                      // Go back to inventory details if item exists, otherwise to inventory list
+                      if (inventoryItem) {
+                        navigate(`/inventory/inventorydetails/${inventoryItem.id}`, {
+                          state: { item: inventoryItem }
+                        });
+                      } else {
+                        navigate("/inventory");
+                      }
+                    }}
+                    className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
+                    type="button"
+                    text="Back"
+                  />
+                  <OnboardButton
+                    text={isSubmitting ? <ButtonLoader /> : "Restock Inventory"}
+                    type="submit"
+                    click={()=>{}}
+                    disable={isSubmitting || !inventoryItem}
+                    className="flex-1 text-white bg-[#1D4D4F]"
+                  />
               </div>
             </div>
           </div>

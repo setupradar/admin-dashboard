@@ -274,9 +274,9 @@ const Livestock: React.FC = () => {
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
           <div className="flex-1 min-w-0">
-            <h3 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
+            <h2 className="text-2xl sm:text-xl font-bold text-gray-900 truncate">
               Ogbomosho Dairy Farm
-            </h3>
+            </h2>
             <p className="text-sm text-gray-600 mt-1">
               Overview and management of all animals in your herd.
             </p>

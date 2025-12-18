@@ -6,6 +6,12 @@ import {
 import RadioDropdown from "../RadioDropdown";
 import OnboardInput from "../OnboardInput";
 import PageLayout from "../../layout/PageLayout";
+import useStore from "../../state/store";
+import { useNavigate } from "react-router-dom";
+import OnboardButton from "../OnboardButton";
+import ButtonLoader from "../ButtonLoader";
+import { postMultipartRequest } from "../../utils/request";
+import { toast, ToastContainer } from "react-toastify";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -13,8 +19,18 @@ const ACTIVE_BG = "bg-[#1D4D4F] text-white";
 const COMPLETED_BG = "bg-[#E5EFDC] text-[#1D4D4F]";
 const PENDING_BG = "bg-white border border-gray-200 text-gray-700";
 
-const inventoryTypes = ["Feed", "Medical supply", "Equipment", "Others"] as const;
+const inventoryTypes = ["Feed", "Medical supply", "Equipment"] as const;
 type InventoryType = (typeof inventoryTypes)[number];
+
+// Map UI inventory type to API type values
+const mapInventoryTypeToAPI = (type: InventoryType): "FEED" | "MEDICINE" | "EQUIPMENT" => {
+  switch (type) {
+    case "Feed": return "FEED";
+    case "Medical supply": return "MEDICINE";
+    case "Equipment": return "EQUIPMENT";
+    default: return "FEED";
+  }
+};
 
 const equipmentConditions = [
   "Excellent",
@@ -37,7 +53,7 @@ interface InventoryForm {
   expirationDate: string;
   reorderPoint: string;
   
-  // Step 3
+  // Step 3 (Equipment specific - optional)
   condition: string;
   serialNumber: string;
   nextMaintenance: string;
@@ -47,6 +63,10 @@ interface InventoryForm {
 }
 
 const AddNewInventoryItem: React.FC = () => {
+  const navigate = useNavigate();
+  const { user } = useStore();
+  const companyId = user?.companyId;
+  
   const [step, setStep] = useState<Step>(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -78,7 +98,7 @@ const AddNewInventoryItem: React.FC = () => {
     val: InventoryForm[K]
   ) => setForm((prev) => ({ ...prev, [key]: val }));
 
-  // Calculate total cost
+  // Calculate total cost (for display only)
   const totalCost = useMemo(() => {
     const q = parseFloat(form.quantity || "0");
     const p = parseFloat(form.ppu || "0");
@@ -105,10 +125,6 @@ const AddNewInventoryItem: React.FC = () => {
       // expirationDate and reorderPoint are optional
     }
     
-    // if (s === 3) {
-    //   // All fields in step 3 are optional
-    // }
-    
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -126,34 +142,50 @@ const AddNewInventoryItem: React.FC = () => {
       return;
     }
     
+    if (!companyId) {
+      alert("Company ID not found. Please login again.");
+      return;
+    }
+    
     setSubmitting(true);
+
     try {
-      // Simulate request
-      await new Promise((r) => setTimeout(r, 800));
+      const formData = new FormData();
+      formData.append("recordType", "NEW");
+      formData.append("type", mapInventoryTypeToAPI(form.inventoryType as InventoryType));
+      formData.append("name", form.itemName);
+      formData.append("quantity", form.quantity);
+      formData.append("purchasePricePerUnit", form.ppu);
+      formData.append("supplierName", form.supplierName);
+
+      if (form.reorderPoint) formData.append("reorderPoint", form.reorderPoint);
+      formData.append("date", form.purchaseDate);
+      if (form.expirationDate) formData.append("expirationDate", form.expirationDate);
+      // if (form.notes) formData.append("notes", form.notes);
+      if (form.serialNumber) formData.append("serialNumber", form.serialNumber);
+      if (form.condition) formData.append("condition", form.condition);
+      if (form.nextMaintenance) formData.append("nextMaintenance", form.nextMaintenance);
       
-      // Submit payload
-      const payload = {
-        inventoryType: form.inventoryType,
-        itemName: form.itemName,
-        supplierName: form.supplierName,
-        quantity: form.quantity,
-        pricePerUnit: form.ppu,
-        totalPurchaseCost: totalCost,
-        purchaseDate: form.purchaseDate,
-        expirationDate: form.expirationDate,
-        reorderPoint: form.reorderPoint,
-        condition: form.condition,
-        serialNumber: form.serialNumber,
-        nextMaintenance: form.nextMaintenance,
-        attachments: form.files.map((f) => f.name),
-      };
+      // Add media files
+      form.files.forEach((file, index) => {
+        formData.append(`media`, file);
+      });
+
+      // Make the API call
+      const response = await postMultipartRequest(`inventory/records/${companyId}`, formData);
       
-      console.log("Inventory Item Created:", payload);
-      alert("Inventory item created successfully!");
-      handleCancel();
-    } catch (e) {
-      console.error(e);
-      alert("Failed to create item.");
+      if (response.success) {
+        toast.success("Inventory item created successfully!");
+        handleCancel();
+        
+        // Navigate back to inventory list
+        navigate("/inventory");
+      } else {
+        throw new Error(response.message || "Failed to create inventory item");
+      }
+    } catch (error: any) {
+      console.error("Error creating inventory item:", error);
+      toast.error(error.message || "Failed to create inventory item. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -187,7 +219,7 @@ const AddNewInventoryItem: React.FC = () => {
     update('files', form.files.filter((f) => f.name !== fileName));
   };
 
-  // Basic progressive validation for "Next" enabling (optional - you can remove this if using validateStep)
+  // Basic progressive validation for "Next" enabling
   const stepValid = useMemo(() => {
     if (step === 1) return !!form.inventoryType && !!form.itemName && !!form.supplierName;
     if (step === 2) return !!form.quantity && !!form.ppu && !!form.purchaseDate;
@@ -203,12 +235,21 @@ const AddNewInventoryItem: React.FC = () => {
     }`;
   };
 
+  // Get unit label based on inventory type
+  const unitLabel = useMemo(() => {
+    if (form.inventoryType === "Feed") return "kg";
+    if (form.inventoryType === "Medical supply") return "mL";
+    if (form.inventoryType === "Equipment") return "pcs";
+    return "";
+  }, [form.inventoryType]);
+
   return (
     <PageLayout>
+    <ToastContainer />
       <div className="min-h-screen bg-[#F6FBF5] px-6 py-6">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-[#111827]">Add New Inventory Item</h1>
+          <h2 className="text-2xl font-semibold text-[#111827]">Add New Inventory Item</h2>
           <p className="text-gray-600">
             Enter details for a new item to be tracked in your farm&apos;s inventory.
           </p>
@@ -280,12 +321,13 @@ const AddNewInventoryItem: React.FC = () => {
                     options={inventoryTypes}
                     value={form.inventoryType}
                     change={(v) => update('inventoryType', v)}
+                    error={errors.inventoryType}
                   />
 
                   <OnboardInput
                     label="Item name"
                     name="itemName"
-                    placeholder="placeholder"
+                    placeholder="Enter item name"
                     value={form.itemName}
                     change={(e) => update('itemName', e.target.value)}
                     error={errors.itemName}
@@ -294,30 +336,26 @@ const AddNewInventoryItem: React.FC = () => {
                   <OnboardInput
                     label="Supplier name"
                     name="supplierName"
-                    placeholder="placeholder"
+                    placeholder="Enter supplier name"
                     value={form.supplierName}
                     change={(e) => update('supplierName', e.target.value)}
                     error={errors.supplierName}
                   />
 
                   <div className="mt-2 flex justify-between gap-4">
-                    <button
-                      onClick={handleCancel}
-                      className="w-40 rounded-md border border-[#1D4D4F] px-6 py-2 text-sm text-[#1D4D4F]"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      disabled={!stepValid}
-                      onClick={goNext}
-                      className={`w-40 rounded-md px-8 py-2 text-sm font-medium ${
-                        stepValid
-                          ? "bg-[#CFE3BE] text-[#1D4D4F]"
-                          : "bg-gray-200 text-gray-400 cursor-not-allowed"
-                      }`}
-                    >
-                      Next
-                    </button>
+                    <OnboardButton
+                      click={handleCancel}
+                      className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
+                      type="button"
+                      text="Cancel"
+                    />
+                    <OnboardButton
+                      click={goNext}
+                      disable={!stepValid}
+                      className="flex-1 text-[#1D4D4F] bg-[#CFE3BE]"
+                      type="button"
+                      text="Next"
+                    />
                   </div>
                 </div>
               )}
@@ -325,14 +363,29 @@ const AddNewInventoryItem: React.FC = () => {
               {/* STEP 2 */}
               {step === 2 && (
                 <div className="grid gap-6">
-                  <OnboardInput
-                    label="Quantity"
-                    name="quantity"
-                    placeholder="How much item are you adding?"
-                    value={form.quantity}
-                    change={(e) => update('quantity', e.target.value)}
-                    error={errors.quantity}
-                  />
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">
+                      Quantity
+                    </label>
+                    <div className="relative mt-2">
+                      <input
+                        inputMode="decimal"
+                        name="quantity"
+                        placeholder="How much item are you adding?"
+                        value={form.quantity}
+                        onChange={(e) => update('quantity', e.target.value)}
+                        className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none pr-14"
+                      />
+                      {unitLabel && (
+                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-600">
+                          {unitLabel}
+                        </span>
+                      )}
+                    </div>
+                    {errors.quantity && (
+                      <p className="mt-1 text-xs text-red-500">{errors.quantity}</p>
+                    )}
+                  </div>
 
                   <OnboardInput
                     label="Purchase price per unit"
@@ -341,15 +394,7 @@ const AddNewInventoryItem: React.FC = () => {
                     value={form.ppu}
                     change={(e) => update('ppu', e.target.value)}
                     error={errors.ppu}
-                  />
-
-                  <OnboardInput
-                    label="Total purchase cost"
-                    placeholder="0.00"
-                    value={totalCost}
-                    name="totalCost"
-                    change={() => {}}
-                    readOnly
+                    // prefix="NGN"
                   />
 
                   <div>
@@ -369,7 +414,7 @@ const AddNewInventoryItem: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-gray-700">Expiration date</label>
+                    <label className="text-sm font-medium text-gray-700">Expiration date (optional)</label>
                     <div className="relative mt-2">
                       <input
                         type="date"
@@ -381,35 +426,37 @@ const AddNewInventoryItem: React.FC = () => {
                     </div>
                   </div>
 
-                  <OnboardInput
-                    label="Re-order point"
-                    name="reorderPoint"
-                    placeholder="placeholder"
-                    value={form.reorderPoint}
-                    change={(e) => update('reorderPoint', e.target.value)}
-                  />
-                  <p className="text-xs text-red-500">
-                    Triggers low stock alerts when current quantity falls below this number
-                  </p>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Re-order point (optional)</label>
+                    <div className="relative mt-2">
+                      <input
+                        inputMode="decimal"
+                        name="reorderPoint"
+                        placeholder="Enter re-order point"
+                        value={form.reorderPoint}
+                        onChange={(e) => update('reorderPoint', e.target.value)}
+                        className="w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-2 text-sm outline-none"
+                      />
+                    </div>
+                    <p className="mt-1 text-xs text-gray-500">
+                      Triggers low stock alerts when current quantity falls below this number
+                    </p>
+                  </div>
 
                   <div className="mt-2 flex justify-between gap-4">
-                    <button
-                      onClick={goBack}
-                      className="w-40 rounded-md border border-[#1D4D4F] px-6 py-2 text-sm text-[#1D4D4F]"
-                    >
-                      Back
-                    </button>
-                    <button
-                      disabled={!stepValid}
-                      onClick={goNext}
-                      className={`w-40 rounded-md px-8 py-2 text-sm font-medium ${
-                        stepValid
-                          ? "bg-[#CFE3BE] text-[#1D4D4F]"
-                          : "bg-gray-200 text-gray-400 cursor-not-allowed"
-                      }`}
-                    >
-                      Next
-                    </button>
+                    <OnboardButton
+                      click={goBack}
+                      className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
+                      type="button"
+                      text="Back"
+                    />
+                    <OnboardButton
+                      click={goNext}
+                      disable={!stepValid}
+                      className="flex-1 text-[#1D4D4F] bg-[#CFE3BE]"
+                      type="button"
+                      text="Next"
+                    />
                   </div>
                 </div>
               )}
@@ -417,28 +464,33 @@ const AddNewInventoryItem: React.FC = () => {
               {/* STEP 3 */}
               {step === 3 && (
                 <div className="grid gap-6">
-                  <RadioDropdown
-                    label="Condition"
-                    placeholder="Select equipment condition"
-                    options={equipmentConditions}
-                    value={form.condition}
-                    change={(v) => update('condition', v)}
-                  />
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">
+                      Condition (optional)
+                    </label>
+                    <RadioDropdown
+                      label=""
+                      placeholder="Select equipment condition"
+                      options={equipmentConditions}
+                      value={form.condition}
+                      change={(v) => update('condition', v)}
+                    />
+                  </div>
 
                   <div>
                     <label className="text-sm font-medium text-gray-700">
-                      Serial Number <span className="text-gray-400">(optional)</span>
+                      Serial Number (optional)
                     </label>
                     <input
                       value={form.serialNumber}
                       onChange={(e) => update('serialNumber', e.target.value)}
-                      placeholder="placeholder"
+                      placeholder="Enter serial number"
                       className="mt-2 w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-2 text-sm outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-gray-700">Next maintenance date</label>
+                    <label className="text-sm font-medium text-gray-700">Next maintenance date (optional)</label>
                     <div className="relative mt-2">
                       <input
                         type="date"
@@ -450,19 +502,28 @@ const AddNewInventoryItem: React.FC = () => {
                     </div>
                   </div>
 
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Notes (optional)</label>
+                    <textarea
+                      placeholder="Enter any additional notes"
+                      className="mt-2 w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-2 text-sm outline-none"
+                      rows={3}
+                    />
+                  </div>
+
                   <div className="mt-2 flex justify-between gap-4">
-                    <button
-                      onClick={goBack}
-                      className="w-40 rounded-md border border-[#1D4D4F] px-6 py-2 text-sm text-[#1D4D4F]"
-                    >
-                      Back
-                    </button>
-                    <button
-                      onClick={goNext}
-                      className="w-40 rounded-md bg-[#CFE3BE] px-8 py-2 text-sm font-medium text-[#1D4D4F]"
-                    >
-                      Next
-                    </button>
+                    <OnboardButton
+                      click={goBack}
+                      className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
+                      type="button"
+                      text="Back"
+                    />
+                    <OnboardButton
+                      click={goNext}
+                      className="flex-1 text-[#1D4D4F] bg-[#CFE3BE]"
+                      type="button"
+                      text="Next"
+                    />
                   </div>
                 </div>
               )}
@@ -471,7 +532,7 @@ const AddNewInventoryItem: React.FC = () => {
               {step === 4 && (
                 <div className="grid gap-6">
                   <div>
-                    <label className="text-sm font-medium text-gray-700">Upload files</label>
+                    <label className="text-sm font-medium text-gray-700">Upload files (optional)</label>
                     <label className="mt-2 flex w-full cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-gray-300 bg-gray-50 px-6 py-10 text-center">
                       <UploadCloud className="mb-2 h-6 w-6 text-gray-500" />
                       <span className="text-sm text-gray-600">
@@ -496,6 +557,7 @@ const AddNewInventoryItem: React.FC = () => {
                             <button
                               className="text-xs text-red-600"
                               onClick={() => removeFile(f.name)}
+                              type="button"
                             >
                               remove
                             </button>
@@ -505,24 +567,30 @@ const AddNewInventoryItem: React.FC = () => {
                     )}
                   </div>
 
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Logged by</label>
+                    <input
+                      type="text"
+                      value={user?.fullName || "System User"}
+                      disabled
+                      className="mt-2 w-full rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-500 cursor-not-allowed"
+                    />
+                  </div>
+
                   <div className="mt-2 flex justify-between gap-4">
-                    <button
-                      onClick={goBack}
-                      className="w-40 rounded-md border border-[#1D4D4F] px-6 py-2 text-sm text-[#1D4D4F]"
-                    >
-                      Back
-                    </button>
-                    <button
-                      onClick={handleSubmit}
-                      disabled={submitting}
-                      className={`w-40 rounded-md px-8 py-2 text-sm font-medium ${
-                        submitting 
-                          ? "bg-gray-300 text-gray-500 cursor-not-allowed" 
-                          : "bg-[#CFE3BE] text-[#1D4D4F]"
-                      }`}
-                    >
-                      {submitting ? "Creating..." : "Create"}
-                    </button>
+                    <OnboardButton
+                      click={goBack}
+                      className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
+                      type="button"
+                      text="Back"
+                    />
+                    <OnboardButton
+                      click={handleSubmit}
+                      disable={submitting}
+                      className="flex-1 text-[#1D4D4F] bg-[#CFE3BE]"
+                      type="button"
+                      text={submitting ? <ButtonLoader /> : "Create"}
+                    />
                   </div>
                 </div>
               )}

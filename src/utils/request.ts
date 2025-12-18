@@ -12,6 +12,13 @@ const axiosInstance = axios.create({
   },
 });
 
+const axiosMultipartInstance = axios.create({
+  baseURL: BASE_URL,
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("v112d")}`,
+  },
+});
+
 export const getRequest = async (
   url: string,
   params = {},
@@ -50,6 +57,7 @@ export const postRequest = async (url: string, data: any) => {
     return response.data;
   } catch (error: any) {
     if (error.response.data.error === "Unauthorized") {
+
       window.location.replace("/SignIn");
     }
     throw error;
@@ -79,4 +87,45 @@ export const patchRequest = async (url: string, data: any) => {
     throw error;
   }
 };
+
+
+export const postMultipartRequest = async (url: string, formData: FormData) => {
+  try {
+    const response = await axiosMultipartInstance.post(url, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return response.data;
+  } catch (error: any) {
+    if (error.response?.data?.error === "Unauthorized") {
+      window.location.replace("/SignIn");
+    }
+    throw error;
+  }
+};
+
+
+// export const multipartRequest = async (
+//   method: "post" | "put" | "patch",
+//   url: string,
+//   formData: FormData
+// ) => {
+//   try {
+//     const response = await axiosMultipartInstance({
+//       method,
+//       url,
+//       data: formData,
+//       headers: {
+//         "Content-Type": "multipart/form-data",
+//       },
+//     });
+//     return response.data;
+//   } catch (error: any) {
+//     if (error.response?.data?.error === "Unauthorized") {
+//       window.location.replace("/SignIn");
+//     }
+//     throw error;
+//   }
+// };
 

@@ -27,6 +27,7 @@ import ManageFarmTeam from "./components/UserManagementComponent/TeamRoleAndPerm
 import FarmActivity from "./pages/FarmActivity";
 import FarmTeamMemberDetail from "./components/UserManagementComponent/FarmTeamMemberDetail";
 import AccountSettings from "./pages/AccountSettings";
+import LogTransaction from "./components/FinanceComponents/LogTransaction";
 
 
 
@@ -38,10 +39,11 @@ function App() {
         <ToastContainer />
       </div>
       <Routes>
-        <Route path="/" element={<EmailComponent />} />
+        {/* <Route path="/" element={<EmailComponent />} /> */}
         <Route path="/AccountSecurity" element={<AccountSecurity />} />
         <Route path="/Signup" element={<SignUp />} />
-        <Route path="/SignIn" element={<SignIn />} />
+        {/* <Route path="/SignIn" element={<SignIn />} /> */}
+        <Route path="/" element={<SignIn />} />
 
         {/* USERS PAGE */}
         <Route path="/dashboard" element={<Dashboard/>} />
@@ -53,13 +55,14 @@ function App() {
         <Route path="/inventory" element={<Inventory />} />
         <Route path="/inventory/addinventory" element={<AddNewInventoryItem />} />
         <Route path="/inventory/inventorymovement" element={<InventoryMovement />} />
-        <Route path="/inventory/restockinventory" element={<RestockInventory />} />
-        <Route path="/inventory/inventorydetails" element={<InventoryDetails />} />
+        <Route path="/inventory/restockinventory" element={<RestockInventory  />} />
+        <Route path="/inventory/inventorydetails/:id" element={<InventoryDetails />} />
         <Route path="/reports" element={<Report />} />
         <Route path="/finance" element={<Finance />} />
+        <Route path="/finance/log-transaction" element={<LogTransaction />} />
         <Route path="/health/overall" element={<OverallHealthRecord />} />
         <Route path="/health/veterinary" element={<VetService />} />
-        <Route path="/user-management/team-members" element={<FarmTeamMember data={[]} />} />
+        <Route path="/user-management/team-members" element={<FarmTeamMember/>} />
         <Route path="/user-management/team-members/:id" element={<FarmTeamMemberDetail  />} />
         <Route path="/user-management/farm-activity" element={<FarmActivity  data={[]}  />} />
         <Route path="/user-management/team-members/roleandpermission" element={<ManageFarmTeam/>} /> 

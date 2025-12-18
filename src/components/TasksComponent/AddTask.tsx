@@ -12,6 +12,7 @@ import SuccessModal from "../../layout/SuccessModal";
 import { getRequest, postRequest } from "../../utils/request";
 import { toast, ToastContainer } from "react-toastify";
 import ButtonLoader from "../ButtonLoader";
+import useStore from "../../state/store";
 
 // Interface for user from API
 interface User {
@@ -64,6 +65,10 @@ const AddTask: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [openModal, setOpenModal] = useState(false);
+
+  const {user} = useStore();
+  
+  const companyId = user?.companyId;
   
   // Form state
   const [formData, setFormData] = useState<FormData>({
@@ -189,7 +194,7 @@ const AddTask: React.FC = () => {
     };
 
     try {
-      const response = await postRequest("/tasks", taskData);
+      const response = await postRequest(`/tasks/${companyId}`, taskData);
       
       if (response.success) {
         toast.success("Task created successfully!");
@@ -218,7 +223,7 @@ const AddTask: React.FC = () => {
       <div className="w-full px-6 py-6">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-[#111827]">Add new farm task</h1>
+          <h2 className="text-2xl font-semibold text-[#111827]">Add new farm task</h2>
           <p className="text-gray-600">Define a new activity for your farm team.</p>
         </div>
 
@@ -345,15 +350,31 @@ const AddTask: React.FC = () => {
                       Due date *
                     </label>
                     <div className="relative mt-2">
-                      <input
+                       <input
+                          type="date"
+                          value={formData.dueDate}
+                           onChange={(e) => updateFormData("dueDate", e.target.value)}
+                          onFocus={(e) => {
+                            const input = e.target as HTMLInputElement;
+                            input.showPicker?.();
+                          }}
+                          onClick={(e) => {
+                            const input = e.target as HTMLInputElement;
+                            input.showPicker?.();
+                          }}
+                         className={`w-full rounded-md border px-4 py-2 pr-10 text-sm outline-none ${
+                          errors.dueDate ? "border-red-500 bg-red-50" : "border-gray-200 bg-gray-100"
+                           }`}
+                        />
+                      {/* <input
                         type="date"
                         value={formData.dueDate}
                         onChange={(e) => updateFormData("dueDate", e.target.value)}
-                        min={new Date().toISOString().split('T')[0]} // Prevent past dates
+                        min={new Date().toISOString().split('T')[0]}
                         className={`w-full rounded-md border px-4 py-2 pr-10 text-sm outline-none ${
                           errors.dueDate ? "border-red-500 bg-red-50" : "border-gray-200 bg-gray-100"
                         }`}
-                      />
+                      /> */}
                       <CalendarDays className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
                     </div>
                     {errors.dueDate && <p className="mt-1 text-xs text-red-500">{errors.dueDate}</p>}
@@ -485,323 +506,3 @@ const AddTask: React.FC = () => {
 };
 
 export default AddTask;
-
-
-
-
-
-
-
-
-// // AddTask.tsx
-// import React, { useState } from "react";
-// import {
-//   ChevronDown,
-//   ChevronUp,
-//   CalendarDays,
-//   CheckCircle2,
-//   Circle,
-// } from "lucide-react";
-// import PageLayout from "../../layout/PageLayout";
-// import OnboardButton from "../OnboardButton";
-// import SuccessModal from "../../layout/SuccessModal";
-
-// type Step = 1 | 2;
-
-// const assignees = ["placeholder", "Aisha Bello", "John Chukwuma", "Mary Obinnaya"];
-// const priorityOptions = ["High", "Low", "Critical"] as const;
-
-// const AddTask: React.FC = () => {
-//   const [step, setStep] = useState<Step>(1);
-
-//   // Step 1 fields
-//   const [taskName, setTaskName] = useState("");
-//   const [errors, setErrors] = useState<Record<string, string>>({});
-//   const [taskDescription, setTaskDescription] = useState("");
-//   const [assignedTo, setAssignedTo] = useState(assignees[0]);
-//   const [dueDate, setDueDate] = useState("");
-//   const [priority, setPriority] = useState<string>("");
-//   const [openModal, setOpenModal] = useState(false);
-//   const [formData, setFormData] = useState<FormData>({
-//       name: "",
-//       description: "",
-//       priority: "",
-//       duedate: "",
-//       assignetToId: "",
-//     });
-
-//   // Step 2 fields
-//   const [showRecurrenceList, setShowRecurrenceList] = useState(true);
-//   const [recurrence, setRecurrence] = useState<
-//     "Never" | "Daily" | "Weekly" | "Monthly" | "Annually" | "Custom" | ""
-//   >("");
-
-//   const goNext = () => setStep(2);
-//   const goBack = () => setStep(1);
-
-//     const ACTIVE_BG = "bg-[#E5EFDC] text-[#1d4d4f]";
-//     const COMPLETED_BG = "bg-[#1d4d4f] text-white";
-//     const PENDING_BG = "bg-white border border-gray-200 text-gray-700";
-
-//         const resetForm = () => {
-//         setFormData({
-//           name: "",
-//           description: "",
-//           priority: "",
-//           duedate: "",
-//           assignetToId: "",
-//         });
-//         setStep(1);
-//         setErrors({});
-//         setOpenModal(false);
-//       };
-//     const onSubmit = () => {
-//         setOpenModal(true);
-//     };
-
-//   return (
-//     <PageLayout>
-//       <div className="w-full px-6 py-6">
-//         {/* Header */}
-//         <div className="mb-6">
-//           <h1 className="text-2xl font-semibold text-[#111827]">Add new farm task</h1>
-//           <p className="text-gray-600">Define a new activity for your farm team.</p>
-//         </div>
-
-//         <div className="flex gap-2 mb-6">
-//             {[
-//                 "Core details",
-//                 " Rescheduling & recurrence",
-//                 ].map((label, idx) => {
-//                 const tabIndex = idx + 1;
-//                 const isActive = step === tabIndex;
-//                 const isCompleted = step > tabIndex;
-//                 return (
-//                     <div
-//                     key={label}
-//                     onClick={() => {
-//                         if (isCompleted || isActive) setStep(tabIndex as Step);
-//                     }}
-//                     className={`px-4 py-2 rounded-md text-sm cursor-pointer select-none ${
-//                         isActive ? ACTIVE_BG : isCompleted ? COMPLETED_BG : PENDING_BG
-//                     }`}
-//                     >
-//                     {label}
-//                     </div>
-//                 );
-//             })}
-//         </div>
-
-//         {/* Card */}
-//         <div className="rounded-lg border border-gray-200 bg-white p-6">
-//           <div className="grid gap-8 md:grid-cols-3">
-//             {/* Left column title/desc */}
-//             <div>
-//               {step === 1 ? (
-//                 <>
-//                   <h3 className="font-semibold text-[#1D4D4F]">Task information</h3>
-//                   <p className="mt-2 text-sm text-gray-500">
-//                     Provide the essential details for this task.
-//                   </p>
-//                 </>
-//               ) : (
-//                 <>
-//                   <h3 className="font-semibold text-[#1D4D4F]">Schedule & recurrence</h3>
-//                   <p className="mt-2 text-sm text-gray-500">Set up recurring tasks</p>
-//                 </>
-//               )}
-//             </div>
-
-//             {/* Right column form */}
-//             <div className="md:col-span-2">
-//               {step === 1 ? (
-//                 <div className="grid gap-5">
-//                   {/* Task name */}
-//                   <div>
-//                     <label className="text-sm font-medium text-gray-700">
-//                       Task name
-//                     </label>
-//                     <input
-//                       value={taskName}
-//                       onChange={(e) => setTaskName(e.target.value)}
-//                       placeholder="placeholder"
-//                       className="mt-2 w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-2 text-sm outline-none"
-//                     />
-//                   </div>
-
-//                   {/* Task description */}
-//                   <div>
-//                     <label className="text-sm font-medium text-gray-700">
-//                       Task description
-//                     </label>
-//                     <textarea
-//                       value={taskDescription}
-//                       onChange={(e) => setTaskDescription(e.target.value)}
-//                       placeholder="placeholder"
-//                       rows={4}
-//                       className="mt-2 w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-2 text-sm outline-none"
-//                     />
-//                   </div>
-
-//                   {/* Assigned to */}
-//                   <div>
-//                     <label className="text-sm font-medium text-gray-700">
-//                       Assigned to
-//                     </label>
-//                     <div className="relative mt-2">
-//                       <select
-//                         value={assignedTo}
-//                         onChange={(e) => setAssignedTo(e.target.value)}
-//                         className="w-full appearance-none rounded-md border border-gray-200 bg-gray-100 px-4 py-2 pr-10 text-sm outline-none"
-//                       >
-//                         {assignees.map((a) => (
-//                           <option key={a} value={a}>
-//                             {a}
-//                           </option>
-//                         ))}
-//                       </select>
-//                       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-//                     </div>
-//                   </div>
-
-//                   {/* Due date */}
-//                   <div>
-//                     <label className="text-sm font-medium text-gray-700">
-//                       Due date
-//                     </label>
-//                     <div className="relative mt-2">
-//                       <input
-//                         type="date"
-//                         value={dueDate}
-//                         onChange={(e) => setDueDate(e.target.value)}
-//                         placeholder="When should this task be completed?"
-//                         className="w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-2 pr-10 text-sm outline-none"
-//                       />
-//                       <CalendarDays className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-//                     </div>
-//                   </div>
-
-//                   {/* Priority level (High, Low, Critical) */}
-//                   <div>
-//                     <label className="text-sm font-medium text-gray-700">
-//                       Priority level
-//                     </label>
-//                     <div className="relative mt-2">
-//                       <select
-//                         value={priority}
-//                         onChange={(e) => setPriority(e.target.value)}
-//                         className="w-full appearance-none rounded-md border border-gray-200 bg-gray-100 px-4 py-2 pr-10 text-sm outline-none"
-//                       >
-//                         <option value="" disabled>
-//                           How critical is this task?
-//                         </option>
-//                         {priorityOptions.map((priority) => (
-//                           <option key={priority} value={priority}>
-//                             {priority}
-//                           </option>
-//                         ))}
-//                       </select>
-//                       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-//                     </div>
-//                   </div>
-//                   <div className="flex justify-end gap-4 mt-4">
-//                     <OnboardButton
-//                       text="Cancel"
-//                       click={resetForm}
-//                       className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
-//                     />
-                                              
-//                     <OnboardButton
-//                       text="Next"
-//                       click={goNext}
-//                       className="flex-1 text-white bg-[#1D4D4F]"
-//                     />
-//                   </div>
-//                 </div>
-//               ) : (
-//                 /* STEP 2 */
-//                 <div className="grid gap-5">
-//                   {/* Recurrence dropdown / list */}
-//                   <div>
-//                     <label className="text-sm font-medium text-gray-700">
-//                       Recurrence
-//                     </label>
-
-//                     {/* Collapsed/expanded header */}
-//                     <button
-//                       type="button"
-//                       onClick={() => setShowRecurrenceList((s) => !s)}
-//                       className="mt-2 flex w-full items-center justify-between rounded-md border border-gray-200 bg-gray-100 px-4 py-2 text-left text-sm"
-//                     >
-//                       <span className="truncate">
-//                         {recurrence || ""}
-//                         {!recurrence && ""}
-//                       </span>
-//                       {showRecurrenceList ? (
-//                         <ChevronUp className="h-4 w-4 text-gray-600" />
-//                       ) : (
-//                         <ChevronDown className="h-4 w-4 text-gray-600" />
-//                       )}
-//                     </button>
-
-//                     {/* List */}
-//                     {showRecurrenceList && (
-//                       <div className="mt-3 rounded-lg border border-gray-200">
-//                         {(
-//                           ["Never", "Daily", "Weekly", "Monthly", "Annually",] as const
-//                         ).map((opt, i, arr) => (
-//                           <button
-//                             key={opt}
-//                             type="button"
-//                             onClick={() => setRecurrence(opt)}
-//                             className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm ${
-//                               i < arr.length - 1 ? "border-b border-gray-200" : ""
-//                             } hover:bg-gray-50`}
-//                           >
-//                             <span>{opt}</span>
-//                             {recurrence === opt ? (
-//                               <CheckCircle2 className="h-4 w-4 text-[#6FB24C]" />
-//                             ) : (
-//                               <Circle className="h-4 w-4 text-gray-400" />
-//                             )}
-//                           </button>
-//                         ))}
-//                       </div>
-//                     )}
-//                   </div>
-
-//                   {/* Step 2 actions */}
-//                   <div  className="flex justify-end gap-4 mt-4">
-//                     <OnboardButton
-//                       click={goBack}
-//                       className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
-//                       type="button"
-//                       text="Cancel"
-//                     />
-//                     <OnboardButton
-//                       text="Create task"
-//                       type="button"
-//                       click={onSubmit} 
-//                       className="flex-1 text-white bg-[#1D4D4F]"
-//                     />
-//                   </div>
-//                 </div>
-//               )}
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//         <SuccessModal
-//             open={openModal}
-//             title="Great Job, Aisha!"
-//             // farmTag={}
-//             onClose={() => setOpenModal(false)}
-//             onViewList={() => console.log("View livestock list")}
-//             onAddAnother={() => console.log("Reset form to add another")}
-//             onSkip={() => console.log("Skip to dashboard")}
-//         />
-//     </PageLayout>
-//   );
-// };
-
-// export default AddTask;

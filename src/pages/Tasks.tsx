@@ -176,7 +176,7 @@ const TaskManagement = () => {
       priority: apiTask.priority,
       dueDate: formatDate(apiTask.dueDate),
       lastUpdated: apiTask.updatedAt ? formatDateTime(apiTask.updatedAt) : "Nil",
-      reoccurrence: "None", // API doesn't provide this
+      reoccurrence: "None",
       createdBy: apiTask.assignedBy?.fullName || "Unknown",
       taskName: apiTask.name,
       livestock: apiTask.livestock ? {
@@ -265,9 +265,9 @@ const TaskManagement = () => {
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">
+            <h2 className="text-2xl font-semibold text-gray-900">
               Task management
-            </h1>
+            </h2>
             <p className="text-gray-500 text-sm">
               Manage and track all farm-wide activities and assignments.
             </p>
@@ -452,33 +452,33 @@ const TaskManagement = () => {
                                 View task details
                               </button>
                               
-                              <button
+                              {/* <button
                                 onClick={() => handleNavigation(task.id, "notification")}
                                 className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
                               >
                                 Resend notification
-                              </button>
+                              </button> */}
                               
-                              <button
+                              {/* <button
                                 onClick={() => handleNavigation(task.id, "health")}
                                 className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
                               >
                                 Edit task
-                              </button>
+                              </button> */}
                               
                               <button
-                                onClick={() => handleNavigation(task.id, "treatment")}
+                                onClick={() => navigate('/tasks/addtask')}
                                 className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
                               >
                                 Reassign task
                               </button>
                               
-                              <button
+                              {/* <button
                                 onClick={() => handleNavigation(task.id, "assign")}
                                 className="w-full px-4 py-3 text-red-700 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors"
                               >
                                 Delete task
-                              </button>
+                              </button> */}
                             </div>
                           </div>
                         </>

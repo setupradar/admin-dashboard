@@ -67,6 +67,8 @@ export default function Dashboard() {
   const PAGE_SIZE = 10;
   const navigate = useNavigate();
 
+  // const companyId =  user?.companyId
+
   useEffect(() => {
     // Also check localStorage as backup
     const storedToken = localStorage.getItem("v112d");
@@ -226,9 +228,9 @@ export default function Dashboard() {
           {/* Header */}
           <div className="flex justify-between items-start mb-6">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-2xl font-bold text-gray-900">
                 Welcome, {user?.fullName}!
-              </h1>
+              </h2>
               <p className="text-gray-600">
                 Complete your farm setup and enjoy smarter farm management.
               </p>
@@ -531,7 +533,7 @@ export default function Dashboard() {
                       <div className="w-10 h-10 bg-[#F1F1F1] rounded-full flex items-center justify-center">
                         <img src={cow} alt="Cow" className="w-5 h-5" />
                       </div>
-                      <div>
+                      <div onClick={() => navigate('/livestock/addlivestock')}>
                         <h3 className="font-semibold text-black text-sm">Add new livestock</h3>
                         <p className="text-gray-500 text-xs mt-1">Manually or scan livestock ID</p>
                       </div>
@@ -544,7 +546,7 @@ export default function Dashboard() {
                       <div className="w-10 h-10 bg-[#F1F1F1] rounded-full flex items-center justify-center">
                         <UserPlus className="w-5 h-5 text-black" />
                       </div>
-                      <div>
+                      <div onClick={()=> navigate("/user-management/team-members/roleandpermission")}>
                         <h3 className="font-semibold text-black text-sm">Assign farm role</h3>
                         <p className="text-gray-500 text-xs mt-1">Farm Keepers/co-workers</p>
                       </div>
@@ -557,7 +559,7 @@ export default function Dashboard() {
                       <div className="w-10 h-10 bg-[#F1F1F1] rounded-full flex items-center justify-center">
                         <img src={asanaoutline} alt="Asana" className="w-5 h-5" />
                       </div>
-                      <div>
+                      <div >
                         <h3 className="font-semibold text-black text-sm">Explore</h3>
                         <p className="text-gray-500 text-xs mt-1">Rural development insights</p>
                       </div>
