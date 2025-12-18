@@ -226,7 +226,7 @@ const Sidebar = () => {
   }
 
   return (
-    <div className="sidebar-container border-r border-gray-200">
+    <div className="sidebar-container border-r border-gray-200 content-wrapper">
       <div
         className={`sidebar bg-white sm:bg-blueGradient px-3 py-4 h-screen fixed lg:relative top-0 w-screen sm:w-[15rem] lg:w-full duration-500 z-30 overflow-y-auto ${
           openNav ? "left-0" : "-left-[50rem] lg:left-0"

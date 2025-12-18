@@ -22,6 +22,7 @@ export type ChartSeries = {
   /** When bar: whether to stack; use same stackId to stack multiple bars */
   stackId?: string;
   stroke?: string;
+  strokeWidth?: number; 
 };
 
 export type InventoryChartProps = {

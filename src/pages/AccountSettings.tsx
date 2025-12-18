@@ -47,7 +47,7 @@ const AccountSettings: React.FC = () => {
         <PageLayout>
             <div className="p-6 bg-white rounded-lg shadow-sm">
                 {/* Header */}
-                <h1 className="text-2xl font-semibold mb-6 text-[#000000]">Account Settings</h1>
+                <h2 className="text-2xl font-semibold mb-6 text-[#000000]">Account Settings</h2>
                 <p className="text-sm text-gray-500 -mt-4 mb-6">Manage your account, farm configurations, and preferences.</p>
 
                 {/* Tabs Section */}

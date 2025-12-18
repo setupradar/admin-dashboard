@@ -3,11 +3,13 @@ import OnboardButton from "../components/OnboardButton";
 import lefttopimage from "../assets/leftdesign.png";
 import righttopimage from "../assets/rightdesign.png";
 import ButtonLoader from "../components/ButtonLoader";
+import { useNavigate } from "react-router-dom";
 
 type SuccessPopupProps = {
   open: boolean;
   title: string;
   farmTag?: string;
+  message?: string;
   onClose: () => void;
   onViewList?: () => void;
   onAddAnother?: () => void;
@@ -24,6 +26,7 @@ const SuccessModal: FC<SuccessPopupProps> = ({
   onSkip,
 }) => {
   if (!open) return null;
+  const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
 
   return (
@@ -66,12 +69,12 @@ const SuccessModal: FC<SuccessPopupProps> = ({
         <h3 className="text-lg font-semibold text-[#1D4D4F]">{title}</h3>
         <p className="text-gray-600 mt-2">
           {farmTag
-            ? `${farmTag} has been added to your herd!`
+            ? `${farmTag}`
             : "Your animal has been added to your herd!"}
         </p>
 
         {/* Action Buttons */}
-        <div className="flex justify-center gap-4 mt-6">
+        {/* <div className="flex justify-center gap-4 mt-6">
           <button
             onClick={() => {
               onViewList?.();
@@ -90,20 +93,17 @@ const SuccessModal: FC<SuccessPopupProps> = ({
             }}
             className="px-6 py-2 rounded-md bg-[#1d4d4f] text-white"
           />
-        </div>
+        </div> */}
 
         <div className="flex justify-end gap-4 mt-4">
           <OnboardButton
-            click={() => {
-              onAddAnother?.();
-              onClose();
-            }}
+            click={() => navigate("/tasks")}
             className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
             type="button"
-            text="View Livestock List"
+            text="View Task List"
           />
           <OnboardButton
-            text={submitting ? <ButtonLoader /> : "Create task"}
+            text={submitting ? <ButtonLoader /> : "Create Another task"}
             type="button"
              click={() => {
               onAddAnother?.();

@@ -220,7 +220,7 @@ const AddLivestock: React.FC = () => {
         {/* Header */}
         <div className="flex items-start justify-between mb-6">
           <div>
-            <h1 className="text-lg font-semibold">Add new livestock to your farm</h1>
+            <h2 className="text-2xl font-semibold">Add new livestock to your farm</h2>
             <p className="text-gray-600 mt-1">
               Enter detailed information for each new animal joining your herd.
             </p>

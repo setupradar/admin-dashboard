@@ -1,37 +1,224 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FarmMemberData } from "../utils/mockData";
-import type { FarmMemberType } from "../utils/mockData";
 import PageLayout from "../layout/PageLayout";
 import { MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import FilterModal from "../layout/FilterModal";
+import { getRequest, delRequest } from "../utils/request";
+import { toast, ToastContainer } from "react-toastify";
 
-interface Props {
-  data: FarmMemberType[];
+// Define interface for API response user
+interface ApiUser {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  companyName: string;
+  role: string;
+  isVerified: boolean;
+  avatar: string | null;
+  location: string;
+  createdAt: string;
+  updatedAt: string;
+  lastLogin: string;
+  companyId: string;
 }
 
-const FarmTeamMember: React.FC<Props> = () => {
+interface UsersResponse {
+  success: boolean;
+  message: string;
+  data: {
+    users: ApiUser[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      pages: number;
+    };
+  };
+}
+
+// Interface for the displayed user data
+interface DisplayUser {
+  id: string;
+  name: string;
+  email: string;
+  phoneNumber: string;
+  role: string;
+  status: string;
+  lastActive: string;
+  image: string;
+  location: string;
+  companyName: string;
+}
+
+const FarmTeamMember: React.FC = () => {
   const navigate = useNavigate();
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-  const [data, _setData] = useState<FarmMemberType[]>(FarmMemberData || []);
   const [search, setSearch] = useState("");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [_filters, setFilters] = useState({ type: "all", health: "all" });
+  const [users, setUsers] = useState<DisplayUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [totalUsers, setTotalUsers] = useState(0);
+  const [selectedRole, setSelectedRole] = useState<string>("all");
+  const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
 
-  const filteredData = (data || []).filter((item) => {
-    const matchesSearch =
-      item.name.toLowerCase().includes(search.toLowerCase()) ||
-      item.status.toLowerCase().includes(search.toLowerCase()) ||
-      item.role.toLowerCase().includes(search.toLowerCase());
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
 
-    return matchesSearch;
-  });
+  // Fetch users on component mount
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      console.log("Fetching users...");
+      const response = await getRequest('users') as UsersResponse;
+      console.log("Fetched users response:", response);
+      
+      if (response.success) {
+        console.log("Users data:", response.data.users);
+        console.log("Number of users:", response.data.users.length);
+        // Convert API users to display format
+        const displayUsers = response.data.users.map(convertToDisplayUser);
+        setUsers(displayUsers);
+        setTotalUsers(response.data.pagination.total);
+      } else {
+        const errorMsg = response.message || "Failed to fetch users";
+        setError(errorMsg);
+        toast.error(errorMsg);
+      }
+    } catch (err: any) {
+      console.error("Error fetching users:", err);
+      const errorMsg = err.message || "An error occurred while fetching users";
+      setError(errorMsg);
+      toast.error(errorMsg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle user deletion
+  const handleDeleteUser = async (userId: string) => {
+    if (!window.confirm("Are you sure you want to remove this user?")) {
+      return;
+    }
+
+    try {
+      setDeletingUserId(userId);
+      console.log(`Deleting user with ID: ${userId}`);
+      
+      const response = await delRequest(`users/${userId}`);
+      console.log("Delete response:", response);
+      
+      if (response.success) {
+        // Remove user from state
+        setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
+        setTotalUsers(prev => prev - 1);
+        toast.success("User removed successfully!");
+        
+        // Close dropdown if open
+        setOpenDropdownId(null);
+      } else {
+        const errorMsg = response.message || "Failed to remove user";
+        toast.error(errorMsg);
+      }
+    } catch (err: any) {
+      console.error("Error deleting user:", err);
+      const errorMsg = err.message || "An error occurred while removing user";
+      toast.error(errorMsg);
+    } finally {
+      setDeletingUserId(null);
+    }
+  };
+
+  // Convert API user to display format
+  const convertToDisplayUser = (user: ApiUser): DisplayUser => {
+    // Determine status based on lastLogin and isVerified
+    let lastLoginDate;
+    try {
+      lastLoginDate = new Date(user.lastLogin);
+      if (isNaN(lastLoginDate.getTime())) {
+        // If lastLogin is invalid, use current date
+        lastLoginDate = new Date();
+      }
+    } catch {
+      lastLoginDate = new Date();
+    }
+    
+    const now = new Date();
+    const daysSinceLastLogin = Math.floor((now.getTime() - lastLoginDate.getTime()) / (1000 * 60 * 60 * 24));
+    
+    let status: string;
+    if (user.isVerified) {
+      status = daysSinceLastLogin <= 7 ? "Active" : "Not active";
+    } else {
+      status = "Inactive";
+    }
+    
+    // Format last active date
+    const lastActive = lastLoginDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    // Get role display name
+    const roleDisplayMap: Record<string, string> = {
+      'COWORKER': 'Coworker',
+      'FARM_KEEPER': 'Farm Keeper',
+      'ADMIN': 'Admin',
+      'VET': 'Veterinarian',
+      'MANAGER': 'Manager',
+      'WORKER': 'Worker' // Adding WORKER if it exists
+    };
+
+    // Use default image if no avatar
+    const defaultImage = "https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80";
+
+    return {
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      phoneNumber: user.phone,
+      role: roleDisplayMap[user.role] || user.role,
+      status: status,
+      lastActive: lastActive,
+      image: user.avatar || defaultImage,
+      location: user.location,
+      companyName: user.companyName
+    };
+  };
+
+  // Filter and search users
+  const filteredUsers = React.useMemo(() => {
+    if (!users.length) return [];
+
+    return users.filter((item) => {
+      // Search filter
+      const matchesSearch = 
+        item.name.toLowerCase().includes(search.toLowerCase()) ||
+        item.email.toLowerCase().includes(search.toLowerCase()) ||
+        item.phoneNumber.toLowerCase().includes(search.toLowerCase());
+      
+      // Role filter
+      const matchesRole = selectedRole === "all" || 
+        item.role.toLowerCase() === selectedRole.toLowerCase();
+      
+      // Status filter
+      const matchesStatus = selectedStatus === "all" || 
+        item.status.toLowerCase() === selectedStatus.toLowerCase();
+      
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+  }, [users, search, selectedRole, selectedStatus]);
 
   const handleDropdownToggle = (id: string) => {
     setOpenDropdownId(openDropdownId === id ? null : id);
   };
-
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -52,9 +239,37 @@ const FarmTeamMember: React.FC<Props> = () => {
     navigate(`/livestock/livestockdetails/${id}/${action}`);
   };
 
+  // Loading state
+  if (loading) {
+    return (
+      <PageLayout>
+        <ToastContainer />
+        <div className="w-full h-screen flex flex-col">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
+            <div className="flex-1 min-w-0">
+              <h3 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
+                User management: Your farm team
+              </h3>
+              <p className="text-sm text-gray-600 mt-1">
+                Manage access and roles for all individuals working on your farm.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center justify-center py-20">
+            <div className="text-center">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mb-4"></div>
+              <p className="text-gray-600">Loading users...</p>
+            </div>
+          </div>
+        </div>
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout>
-      <div className="w-full min-h-screen flex flex-col">
+      <ToastContainer />
+      <div className="w-full h-screen flex flex-col">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
           <div className="flex-1 min-w-0">
@@ -82,10 +297,10 @@ const FarmTeamMember: React.FC<Props> = () => {
         </div>
 
         {/* Search + Filter */}
-        <div className="border border-[#E6E6E6] rounded-lg">
+        <div className="border border-[#E6E6E6] rounded-lg flex flex-col flex-1">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
             <p className="mt-1 text-sm font-medium text-gray-700 px-4 py-3">
-              Total team members: {filteredData.length}
+              Total team members: {filteredUsers.length} 
             </p>
 
             <div className="flex gap-2 flex-shrink-0 px-4 py-3">
@@ -100,173 +315,195 @@ const FarmTeamMember: React.FC<Props> = () => {
               </div>
               <select
                 name="Sort by role"
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value)}
                 className="px-3 py-2 border border-[#1D4D4F] rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent min-w-[140px]"
               >
-                <option>Farm Keeper</option>
-                <option>Coworker</option>
+                <option value="all">All Roles</option>
+                <option value="farm keeper">Farm Keeper</option>
+                <option value="coworker">Coworker</option>
+                <option value="admin">Admin</option>
+                <option value="veterinarian">Veterinarian</option>
+                <option value="manager">Manager</option>
               </select>
               <select
                 name="Sort by status"
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
                 className="px-3 py-2 border border-[#1D4D4F] rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent min-w-[140px]"
               >
-                <option>Not active</option>
-                <option>Active</option>
-                <option>Inactive</option>
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="not active">Not active</option>
+                <option value="inactive">Inactive</option>
               </select>
             </div>
           </div>
 
-          {/* Table */}
-          <div className="w-full overflow-x-auto content-wrapper">
-            <table className="min-w-full border border-gray-200 rounded-lg shadow-sm bg-white">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Name
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Role
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Phone number
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Last active
-                  </th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"></th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {filteredData.map((item) => (
-                  <React.Fragment key={item.id}>
-                    <tr className="hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="flex items-center gap-3">
-                          {/* Circular Image */}
-                          <div className="flex-shrink-0">
-                            <img
-                              src={item.image}
-                              alt={item.name}
-                              className="w-10 h-10 rounded-full object-cover"
-                            />
-                          </div>
-                          {/* Name and Email */}
-                          <div className="flex flex-col">
-                            <span className="text-sm font-medium text-gray-900">
-                              {item.name}
-                            </span>
-                            <span className="text-xs text-gray-500">
-                              {item.email}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
-                        {item.role}
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
-                        {item.phoneNumber}
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            item.status === "Active"
-                              ? "bg-green-100 text-green-800"
-                              : "bg-red-100 text-red-800"
-                          }`}
-                        >
-                          {item.status}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
-                        {item.lastActive}
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-center relative">
-                        <button
-                          onClick={() => handleDropdownToggle(item.id)}
-                          className="inline-flex items-center p-1 hover:bg-gray-200 rounded transition-colors"
-                        >
-                          <MoreVertical className="w-4 h-4 text-gray-600" />
-                        </button>
-
-                        {openDropdownId === item.id && (
-                          <>
-                            {/* Backdrop overlay */}
-                            <div
-                              className="fixed inset-0 z-40"
-                              onClick={() => setOpenDropdownId(null)}
-                            />
-
-                            {/* Dropdown container */}
-                            <div
-                              ref={dropdownRef}
-                              className="absolute z-50 right-10 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
-                            >
-                              {/* Dropdown items with left-aligned text */}
+          {/* Table Container with fixed height */}
+          <div className="flex-1 min-h-0 relative">
+            {filteredUsers.length === 0 ? (
+              <div className="flex items-center justify-center h-full">
+                <div className="text-center">
+                  <p className="text-gray-600">No users found</p>
+                  {search && (
+                    <button 
+                      onClick={() => setSearch("")}
+                      className="mt-2 text-green-600 hover:text-green-700 text-sm"
+                    >
+                      Clear search
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="h-full overflow-auto">
+                <table className="min-w-full border border-gray-200 rounded-lg shadow-sm bg-white">
+                  <thead className="bg-gray-50 sticky top-0 z-10">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Name
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Role
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Phone number
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Status
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Last active
+                      </th>
+                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {filteredUsers.map((item) => (
+                      <React.Fragment key={item.id}>
+                        <tr className="hover:bg-gray-50 transition-colors">
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="flex items-center gap-3">
+                              {/* Circular Image */}
+                              <div className="flex-shrink-0">
+                                <img
+                                  src={item.image}
+                                  alt={item.name}
+                                  className="w-10 h-10 rounded-full object-cover"
+                                />
+                              </div>
+                              {/* Name and Email */}
                               <div className="flex flex-col">
-                                <button
-                                  onClick={() =>
-                                    handleNavigation(item.id, "weight")
-                                  }
-                                  className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
-                                >
-                                  Resend mail
-                                </button>
-
-                                <button
-                                  onClick={() =>
-                                    navigate(`/user-management/team-members/${item.id}`)
-                                  }
-                                  className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
-                                >
-                                  View details
-                                </button>
-
-                                <button
-                                  onClick={() =>
-                                    handleNavigation(item.id, "health")
-                                  }
-                                  className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
-                                >
-                                  Disable
-                                </button>
-
-                                <button
-                                  onClick={() =>
-                                    handleNavigation(item.id, "treatment")
-                                  }
-                                  className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
-                                >
-                                  Assign task
-                                </button>
-
-                                <button
-                                  onClick={() =>
-                                    handleNavigation(item.id, "assign")
-                                  }
-                                  className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-red-700 transition-colors"
-                                >
-                                  Remove
-                                </button>
+                                <span className="text-sm font-medium text-gray-900">
+                                  {item.name}
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  {item.email}
+                                </span>
                               </div>
                             </div>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  </React.Fragment>
-                ))}
-              </tbody>
-            </table>
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                            {item.role}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                            {item.phoneNumber}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                item.status === "Active"
+                                  ? "bg-green-100 text-green-800"
+                                  : item.status === "Not active"
+                                  ? "bg-yellow-100 text-yellow-800"
+                                  : "bg-red-100 text-red-800"
+                              }`}
+                            >
+                              {item.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                            {item.lastActive}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-center relative">
+                            <button
+                              onClick={() => handleDropdownToggle(item.id)}
+                              className="inline-flex items-center p-1 hover:bg-gray-200 rounded transition-colors"
+                              disabled={deletingUserId === item.id}
+                            >
+                              <MoreVertical className="w-4 h-4 text-gray-600" />
+                            </button>
+
+                            {openDropdownId === item.id && (
+                              <>
+                                {/* Backdrop overlay */}
+                                <div
+                                  className="fixed inset-0 z-40"
+                                  onClick={() => setOpenDropdownId(null)}
+                                />
+                                <div
+                                  ref={dropdownRef}
+                                  className="absolute z-50 right-10 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
+                                >
+                                  <div className="flex flex-col">
+                                    <button
+                                      onClick={() => {
+                                        navigate(`/user-management/team-members/${item.id}`);
+                                        setOpenDropdownId(null);
+                                      }}
+                                      className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
+                                    >
+                                      View details
+                                    </button>
+
+                                    <button
+                                      onClick={() => {
+                                        navigate(`/user-management/team-members/${item.id}/assign-task`);
+                                        setOpenDropdownId(null);
+                                      }}
+                                      className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
+                                    >
+                                      Assign task
+                                    </button>
+
+                                    <button
+                                      onClick={() => {
+                                        handleDeleteUser(item.id);
+                                        setOpenDropdownId(null);
+                                      }}
+                                      disabled={deletingUserId === item.id}
+                                      className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-red-700 transition-colors flex items-center gap-2"
+                                    >
+                                      {deletingUserId === item.id ? (
+                                        <>
+                                          <div className="h-2 w-2 animate-spin rounded-full border border-red-700 border-t-transparent"></div>
+                                          Removing...
+                                        </>
+                                      ) : (
+                                        "Remove"
+                                      )}
+                                    </button>
+                                  </div>
+                                </div>
+                              </>
+                            )}
+                          </td>
+                        </tr>
+                      </React.Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
         <FilterModal
           open={isFilterOpen}
           onClose={() => setIsFilterOpen(false)}
-          onApply={(newFilters) => setFilters(newFilters)}
+          onApply={(newFilters) => {}}
         />
       </div>
     </PageLayout>

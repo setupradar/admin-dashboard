@@ -330,7 +330,7 @@ const LivestockDetails: React.FC = () => {
     return (
       <PageLayout>
         <div className="p-6">
-          <h1 className="text-lg font-bold">Animal not found</h1>
+          <h2 className="text-2xl font-bold">Animal not found</h2>
         </div>
       </PageLayout>
     );
