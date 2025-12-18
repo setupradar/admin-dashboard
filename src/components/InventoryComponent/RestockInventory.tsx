@@ -48,12 +48,12 @@ interface RestockInventoryForm {
   notes: string;
 }
 
-type RecordTypeOption = "Incoming" | "Outgoing" | "Adjustment";
+// type RecordTypeOption = "Incoming" | "Outgoing" | "Adjustment";
 type InventoryCategory = "Medical" | "Feed" | "Equipment";
-type MovementTypeOption =
-  | "Consumption / Usage"
-  | "Transfer"
-  | "Adjustment / Correction";
+// type MovementTypeOption =
+//   | "Consumption / Usage"
+//   | "Transfer"
+//   | "Adjustment / Correction";
 
 const dummyAnimals: Animal[] = [
   { id: "ATAF-121", name: "Ataf 121" },
@@ -110,7 +110,7 @@ const RestockInventory: React.FC = () => {
     if (inventoryItem) {
       // Pre-fill the form with inventory item data
       const category = getCategoryFromType(inventoryItem.type);
-      
+
       setForm(prev => ({
         ...prev,
         itemToRestock: inventoryItem.id,
@@ -120,7 +120,7 @@ const RestockInventory: React.FC = () => {
         reorderPoint: inventoryItem.reorderPoint.toString(),
         notes: inventoryItem.notes || "",
       }));
-      
+
       // Set current date as default purchase date
       const today = new Date();
       setPurchaseDate(today);
@@ -135,9 +135,9 @@ const RestockInventory: React.FC = () => {
     return "";
   }, [form.inventoryCategory]);
 
-  const animalOptions = useMemo(() => {
-    return dummyAnimals.map(animal => animal.id);
-  }, []);
+  // const animalOptions = useMemo(() => {
+  //   return dummyAnimals.map(animal => animal.id);
+  // }, []);
 
   function updateForm<Key extends keyof RestockInventoryForm>(
     key: Key,
@@ -147,7 +147,7 @@ const RestockInventory: React.FC = () => {
     if (key === "inventoryCategory" && inventoryItem) {
       return;
     }
-    
+
     setForm((previousForm) => ({ ...previousForm, [key]: value }));
     setFormErrors((previousErrors) => {
       const copy = { ...previousErrors };
@@ -158,7 +158,7 @@ const RestockInventory: React.FC = () => {
 
   function validateForm() {
     const errors: Record<string, string> = {};
-    
+
     // Only validate fields that are relevant for restocking
     if (!form.inventoryCategory)
       errors.inventoryCategory = "Inventory category is required";
@@ -169,7 +169,7 @@ const RestockInventory: React.FC = () => {
     if (!form.supplierVendor) errors.supplierVendor = "Supplier/Vendor is required";
     if (!form.purchaseDate) errors.purchaseDate = "Purchase date is required";
     if (!form.expiryDate) errors.expiryDate = "Expiry date is required";
-    
+
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   }
@@ -199,10 +199,10 @@ const RestockInventory: React.FC = () => {
 
       // Make the API call
       const response = await postRequest(`inventory/records/${companyId}`, requestBody);
-      
+
       if (response.success) {
         toast.success("Inventory restocked successfully!");
-        
+
         // Reset form
         setForm({
           recordType: "ITEM",
@@ -222,13 +222,13 @@ const RestockInventory: React.FC = () => {
         });
         setPurchaseDate(null);
         setExpiryDate(null);
-        
+
         // Navigate back to inventory details page
         // navigate(`/inventory/inventorydetails/${inventoryItem.id}`, {
         //   state: { item: inventoryItem }
         // });
       } else {
-         toast.error(response.data?.error || "Failed to restock inventory");
+        toast.error(response.data?.error || "Failed to restock inventory");
       }
     } catch (error: any) {
       console.error("Error restocking inventory:", error);
@@ -240,7 +240,7 @@ const RestockInventory: React.FC = () => {
 
   return (
     <PageLayout>
-      <ToastContainer/>
+      <ToastContainer />
       <div className="w-full p-6">
         <div className="mb-6">
           <h2 className="text-2xl font-semibold text-[#1D4D4F]">
@@ -274,7 +274,7 @@ const RestockInventory: React.FC = () => {
                   value={form.inventoryCategory}
                   change={(value) => updateForm("inventoryCategory", value)}
                   error={formErrors.inventoryCategory}
-                  // disabled={!!inventoryItem} 
+                // disabled={!!inventoryItem} 
                 />
                 {inventoryItem && (
                   <p className="text-xs text-gray-500 mt-1">
@@ -322,7 +322,7 @@ const RestockInventory: React.FC = () => {
               {/* Re-order Point */}
               <div>
                 <label className="block text-sm font-medium text-gray-700">
-                  Re-order point 
+                  Re-order point
                 </label>
                 <div className="relative mt-2">
                   <input
@@ -347,7 +347,7 @@ const RestockInventory: React.FC = () => {
               {/* Purchase Price */}
               <div>
                 <label className="block text-sm font-medium text-gray-700">
-                  Purchase Price 
+                  Purchase Price
                 </label>
                 <div className="relative mt-2">
                   <input
@@ -449,28 +449,28 @@ const RestockInventory: React.FC = () => {
                 />
               </div>
               <div className="flex justify-end gap-4 mt-4">
-                  <OnboardButton
-                    click={() => {
-                      // Go back to inventory details if item exists, otherwise to inventory list
-                      if (inventoryItem) {
-                        navigate(`/inventory/inventorydetails/${inventoryItem.id}`, {
-                          state: { item: inventoryItem }
-                        });
-                      } else {
-                        navigate("/inventory");
-                      }
-                    }}
-                    className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
-                    type="button"
-                    text="Back"
-                  />
-                  <OnboardButton
-                    text={isSubmitting ? <ButtonLoader /> : "Restock Inventory"}
-                    type="submit"
-                    click={()=>{}}
-                    disable={isSubmitting || !inventoryItem}
-                    className="flex-1 text-white bg-[#1D4D4F]"
-                  />
+                <OnboardButton
+                  click={() => {
+                    // Go back to inventory details if item exists, otherwise to inventory list
+                    if (inventoryItem) {
+                      navigate(`/inventory/inventorydetails/${inventoryItem.id}`, {
+                        state: { item: inventoryItem }
+                      });
+                    } else {
+                      navigate("/inventory");
+                    }
+                  }}
+                  className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
+                  type="button"
+                  text="Back"
+                />
+                <OnboardButton
+                  text={isSubmitting ? <ButtonLoader /> : "Restock Inventory"}
+                  type="submit"
+                  click={() => { }}
+                  disable={isSubmitting || !inventoryItem}
+                  className="flex-1 text-white bg-[#1D4D4F]"
+                />
               </div>
             </div>
           </div>
