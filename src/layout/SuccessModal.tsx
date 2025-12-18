@@ -21,13 +21,13 @@ const SuccessModal: FC<SuccessPopupProps> = ({
   title,
   farmTag,
   onClose,
-  onViewList,
+  // onViewList,
   onAddAnother,
   onSkip,
 }) => {
   if (!open) return null;
   const navigate = useNavigate();
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting] = useState(false);
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-8">

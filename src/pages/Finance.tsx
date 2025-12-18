@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, ChevronDown, CirclePlus, MoreVertical, PlusCircle } from "lucide-react";
+import { Calendar, ChevronDown, CirclePlus } from "lucide-react";
 import { StatCard } from "../components/StatCard";
 import PageLayout from "../layout/PageLayout";
 import InventoryChart, { type ChartSeries } from "../Charts/InventoryChart";
@@ -30,7 +30,7 @@ interface ApiResponse {
   };
 }
 
-const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const currency = (n: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 })
@@ -91,15 +91,15 @@ const Finance: React.FC = () => {
       const monthIncome = transactions
         .filter(t => t.type === "INCOME" && new Date(t.date).getMonth() === index)
         .reduce((sum, t) => sum + t.amount, 0);
-      
+
       // Calculate expenses for this month (use absolute value)
       const monthExpenses = transactions
         .filter(t => t.type === "EXPENSE" && new Date(t.date).getMonth() === index)
         .reduce((sum, t) => sum + Math.abs(t.amount), 0);
-      
+
       // Calculate profit for this month
       const monthProfit = monthIncome - monthExpenses;
-      
+
       return {
         month,
         income: monthIncome,
@@ -114,14 +114,14 @@ const Finance: React.FC = () => {
     const incomeTx = transactions.filter(t => t.type === "INCOME");
     const total = incomeTx.reduce((sum, t) => sum + t.amount, 0);
     if (total === 0) return [];
-    
+
     const grouped: { [key: string]: number } = {};
     incomeTx.forEach(t => grouped[t.title] = (grouped[t.title] || 0) + t.amount);
     return Object.entries(grouped)
-      .map(([label, value]) => ({ 
-        label, 
+      .map(([label, value]) => ({
+        label,
         value: Math.round((value / total) * 100),
-        amount: value 
+        amount: value
       }))
       .sort((a, b) => b.value - a.value); // Sort by percentage descending
   }, [transactions]);
@@ -130,19 +130,19 @@ const Finance: React.FC = () => {
     const expenseTx = transactions.filter(t => t.type === "EXPENSE");
     const total = expenseTx.reduce((sum, t) => sum + Math.abs(t.amount), 0);
     if (total === 0) return [];
-    
+
     const grouped: { [key: string]: number } = {};
     expenseTx.forEach(t => grouped[t.title] = (grouped[t.title] || 0) + Math.abs(t.amount));
     return Object.entries(grouped)
-      .map(([label, value]) => ({ 
-        label, 
+      .map(([label, value]) => ({
+        label,
         value: Math.round((value / total) * 100),
-        amount: value 
+        amount: value
       }))
       .sort((a, b) => b.value - a.value); // Sort by percentage descending
   }, [transactions]);
 
-  const handleDropdownToggle = (id: string) => setOpenDropdownId(openDropdownId === id ? null : id);
+
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -190,11 +190,10 @@ const Finance: React.FC = () => {
               <button
                 key={index}
                 onClick={() => setActiveTab(index)}
-                className={`relative -mb-px pb-3 text-sm mr-6 ${
-                  activeTab === index
+                className={`relative -mb-px pb-3 text-sm mr-6 ${activeTab === index
                     ? "text-[#0f3b37] font-medium after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-full after:bg-[#0f3b37]"
                     : "text-gray-600 hover:text-gray-800"
-                }`}
+                  }`}
               >
                 {index === "Performance" && "Performance Trend"}
                 {index === "Transaction" && "Transaction Details"}
@@ -239,23 +238,23 @@ const Finance: React.FC = () => {
                 data={trendData}
                 xKey="month"
                 series={[
-                  { 
-                    key: "income", 
-                    label: "Income", 
+                  {
+                    key: "income",
+                    label: "Income",
                     type: "line",
                     stroke: "#17962C",
                     strokeWidth: 2
                   },
-                  { 
-                    key: "expenses", 
-                    label: "Expenses", 
+                  {
+                    key: "expenses",
+                    label: "Expenses",
                     type: "line",
                     stroke: "#E33629",
                     strokeWidth: 2
                   },
-                  { 
-                    key: "profit", 
-                    label: "Net Profit", 
+                  {
+                    key: "profit",
+                    label: "Net Profit",
                     type: "line",
                     stroke: "#1D4D4F",
                     strokeWidth: 2
@@ -287,9 +286,9 @@ const Finance: React.FC = () => {
                       <div className="flex-1 relative">
                         <div className="flex items-center gap-2">
                           <div className="flex-1 bg-gray-200 h-3 rounded-full overflow-hidden">
-                            <div 
-                              className="bg-[#17962C] h-3 rounded-full transition-all duration-500" 
-                              style={{ width: `${item.value}%` }} 
+                            <div
+                              className="bg-[#17962C] h-3 rounded-full transition-all duration-500"
+                              style={{ width: `${item.value}%` }}
                             />
                           </div>
                           <div className="w-16 text-right">
@@ -323,9 +322,9 @@ const Finance: React.FC = () => {
                       <div className="flex-1 relative">
                         <div className="flex items-center gap-2">
                           <div className="flex-1 bg-gray-200 h-3 rounded-full overflow-hidden">
-                            <div 
-                              className="bg-[#E33629] h-3 rounded-full transition-all duration-500" 
-                              style={{ width: `${item.value}%` }} 
+                            <div
+                              className="bg-[#E33629] h-3 rounded-full transition-all duration-500"
+                              style={{ width: `${item.value}%` }}
                             />
                           </div>
                           <div className="w-16 text-right">

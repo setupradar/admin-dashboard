@@ -4,8 +4,6 @@ import {
   PlusCircle,
   ChevronDown,
   Search,
-  Filter as FilterIcon,
-  MoreVertical,
   EyeIcon,
 } from "lucide-react";
 import InventoryChart from "../Charts/InventoryChart";
@@ -63,8 +61,7 @@ const currency = (n: number) =>
     .format(n)
     .replace("NGN", "NGN ");
 
-const makeMonths = (labels: string[], min = 10, max = 260) =>
-  labels.map((m, i) => ({ month: m, qty: Math.round(min + ((i + 3) * 37) % (max - min)) }));
+
 
 const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const quarterLabels = ["Jan - Mar", "Apr - Jun", "Jul - Sep", "Oct - Dec"];
@@ -141,44 +138,44 @@ const Inventory: React.FC = () => {
   // Calculate all summary statistics
   const calculateSummaries = useMemo(() => {
     // Total inventory value (sum of purchasePrice * currentQuantity for all types)
-    const totalInventoryValue = allItems.reduce((sum, item) => 
+    const totalInventoryValue = allItems.reduce((sum, item) =>
       sum + (item.currentQuantity * item.purchasePrice), 0
     );
 
     // Low stock alert (all types where currentQuantity <= reorderPoint)
-    const lowStockCount = allItems.filter(item => 
+    const lowStockCount = allItems.filter(item =>
       item.currentQuantity <= item.reorderPoint
     ).length;
 
     // Equipment due maintenance (EQUIPMENT type where currentQuantity <= reorderPoint)
-    const equipmentMaintenanceCount = allItems.filter(item => 
+    const equipmentMaintenanceCount = allItems.filter(item =>
       item.type === "EQUIPMENT" && item.currentQuantity <= item.reorderPoint
     ).length;
 
     // Feed-specific calculations
     const feedItems = allItems.filter(item => item.type === "FEED");
-    const feedTotalValue = feedItems.reduce((sum, item) => 
+    const feedTotalValue = feedItems.reduce((sum, item) =>
       sum + (item.currentQuantity * item.purchasePrice), 0
     );
-    const feedLowStockCount = feedItems.filter(item => 
+    const feedLowStockCount = feedItems.filter(item =>
       item.currentQuantity <= item.reorderPoint
     ).length;
-    const feedTotalQuantity = feedItems.reduce((sum, item) => 
+    const feedTotalQuantity = feedItems.reduce((sum, item) =>
       sum + item.currentQuantity, 0
     );
 
     // Medical-specific calculations
     const medicalItems = allItems.filter(item => item.type === "MEDICINE");
-    const medicalTotalValue = medicalItems.reduce((sum, item) => 
+    const medicalTotalValue = medicalItems.reduce((sum, item) =>
       sum + (item.currentQuantity * item.purchasePrice), 0
     );
-    const medicalLowStockCount = medicalItems.filter(item => 
+    const medicalLowStockCount = medicalItems.filter(item =>
       item.currentQuantity <= item.reorderPoint
     ).length;
 
     // Equipment-specific calculations
     const equipmentItems = allItems.filter(item => item.type === "EQUIPMENT");
-    const equipmentTotalValue = equipmentItems.reduce((sum, item) => 
+    const equipmentTotalValue = equipmentItems.reduce((sum, item) =>
       sum + (item.currentQuantity * item.purchasePrice), 0
     );
 
@@ -231,8 +228,8 @@ const Inventory: React.FC = () => {
   // Infinite scroll handler
   const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
-    if (!loadingMore && currentPage < totalPages && 
-        el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
+    if (!loadingMore && currentPage < totalPages &&
+      el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
       loadMoreItems();
     }
   };
@@ -250,7 +247,7 @@ const Inventory: React.FC = () => {
 
     // Convert to chart format (limit to first 12 items)
     const chartItems = Object.entries(groupedData).slice(0, 12);
-    
+
     if (tab === "feed" || tab === "medical") {
       return monthLabels.map((month, index) => {
         const item = chartItems[index];
@@ -260,11 +257,11 @@ const Inventory: React.FC = () => {
         };
       });
     }
-    
+
     // Equipment tab uses maintenance events (static for now)
-    return quarterLabels.map((q, i) => ({ 
-      month: q, 
-      events: [45, 15, 12, 20][i] 
+    return quarterLabels.map((q, i) => ({
+      month: q,
+      events: [45, 15, 12, 20][i]
     }));
   }, [tab, filteredByTab]);
 
@@ -272,55 +269,55 @@ const Inventory: React.FC = () => {
   const tabSummary = useMemo(() => {
     if (tab === "feed") {
       return [
-        { 
-          title: "Total feed stock", 
-          value: currency(calculateSummaries.feed.totalValue), 
-          desc: "Current estimated value of all feed." 
+        {
+          title: "Total feed stock",
+          value: currency(calculateSummaries.feed.totalValue),
+          desc: "Current estimated value of all feed."
         },
-        { 
-          title: "Feed item low stock alert", 
-          value: `${calculateSummaries.feed.lowStockCount} items`, 
-          desc: "Supplies below reorder point." 
+        {
+          title: "Feed item low stock alert",
+          value: `${calculateSummaries.feed.lowStockCount} items`,
+          desc: "Supplies below reorder point."
         },
-        { 
-          title: "Feed consumed", 
-          value: `${calculateSummaries.feed.totalQuantity.toFixed(1)} ${filteredByTab[0]?.unit || 'kg'}`, 
-          desc: "Total feed quantity in stock" 
+        {
+          title: "Feed consumed",
+          value: `${calculateSummaries.feed.totalQuantity.toFixed(1)} ${filteredByTab[0]?.unit || 'kg'}`,
+          desc: "Total feed quantity in stock"
         },
       ];
     }
-    
+
     if (tab === "medical") {
       return [
-        { 
-          title: "Total medical supplies value", 
-          value: currency(calculateSummaries.medical.totalValue), 
-          desc: "Current estimated value of all medical supply" 
+        {
+          title: "Total medical supplies value",
+          value: currency(calculateSummaries.medical.totalValue),
+          desc: "Current estimated value of all medical supply"
         },
-        { 
-          title: "Supplies low stock alert", 
-          value: `${calculateSummaries.medical.lowStockCount} items`, 
-          desc: "Supplies below reorder point." 
+        {
+          title: "Supplies low stock alert",
+          value: `${calculateSummaries.medical.lowStockCount} items`,
+          desc: "Supplies below reorder point."
         },
-        { 
-          title: "Supplies expiring soon", 
-          value: "2 items", 
-          desc: "Medications nearing expiration." 
+        {
+          title: "Supplies expiring soon",
+          value: "2 items",
+          desc: "Medications nearing expiration."
         },
       ];
     }
-    
+
     // Equipment tab
     return [
-      { 
-        title: "Total equipment value", 
-        value: currency(calculateSummaries.equipment.totalValue), 
-        desc: "Current estimated value of all equipment" 
+      {
+        title: "Total equipment value",
+        value: currency(calculateSummaries.equipment.totalValue),
+        desc: "Current estimated value of all equipment"
       },
-      { 
-        title: "Equipment due maintenance", 
-        value: calculateSummaries.overall.equipmentMaintenanceCount, 
-        desc: "Equipment requiring servicing." 
+      {
+        title: "Equipment due maintenance",
+        value: calculateSummaries.overall.equipmentMaintenanceCount,
+        desc: "Equipment requiring servicing."
       },
     ];
   }, [tab, calculateSummaries, filteredByTab]);
@@ -485,11 +482,10 @@ const Inventory: React.FC = () => {
             <button
               key={index}
               onClick={() => setTab(index)}
-              className={`relative -mb-px pb-3 text-sm ${
-                tab === index
+              className={`relative -mb-px pb-3 text-sm ${tab === index
                   ? "text-[#0f3b37] font-medium after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-full after:bg-[#0f3b37]"
                   : "text-gray-600 hover:text-gray-800"
-              }`}
+                }`}
             >
               {index === "feed" && "Feed inventory"}
               {index === "medical" && "Medical supplies inventory"}
@@ -547,8 +543,8 @@ const Inventory: React.FC = () => {
                   tab === "equipment"
                     ? "Search by equipment name"
                     : tab === "medical"
-                    ? "Search by item name, supplier, status"
-                    : "Search by feed type, supplier, status"
+                      ? "Search by item name, supplier, status"
+                      : "Search by feed type, supplier, status"
                 }
                 className="w-full text-sm outline-none"
               />
@@ -609,7 +605,7 @@ const Inventory: React.FC = () => {
                 {filteredItems.map((item) => {
                   const status = getStatus(item.currentQuantity, item.reorderPoint);
                   const estimatedValue = currency(item.currentQuantity * item.purchasePrice);
-                  
+
                   return (
                     <tr key={item.id} className="border-t border-[#E6E6E6] hover:bg-gray-50">
                       <td className="px-4 py-3">{item.name}</td>
@@ -626,7 +622,7 @@ const Inventory: React.FC = () => {
                       </td>
                       <td className="px-4 py-3">{estimatedValue}</td>
                       <td className="px-4 py-3 text-right">
-                        <button 
+                        <button
                           onClick={() => navigate(`/inventory/inventorydetails/${item.id}`, {
                             state: { item }
                           })}
