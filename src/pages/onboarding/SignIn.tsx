@@ -176,7 +176,7 @@ const SignIn = () => {
                 }
               />
               <div
-                className="absolute right-3 top-9 cursor-pointer text-black"
+                className="absolute right-3 top-13 cursor-pointer text-black"
                 onClick={() => setShowPassword(!showPassword)}
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}

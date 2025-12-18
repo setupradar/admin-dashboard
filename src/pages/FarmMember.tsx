@@ -63,9 +63,9 @@ const DeleteConfirmationModal: React.FC<{
   if (!isOpen) return null;
 
   return (
-    <>
+    <PageLayout>
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-8">
         {/* Modal */}
         <div className="bg-white rounded-xl shadow-lg w-full max-w-md">
           {/* Header */}
@@ -135,7 +135,7 @@ const DeleteConfirmationModal: React.FC<{
           </div>
         </div>
       </div>
-    </>
+    </PageLayout>
   );
 };
 

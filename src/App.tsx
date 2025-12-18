@@ -39,10 +39,11 @@ function App() {
         <ToastContainer />
       </div>
       <Routes>
-        <Route path="/" element={<EmailComponent />} />
+        {/* <Route path="/" element={<EmailComponent />} /> */}
         <Route path="/AccountSecurity" element={<AccountSecurity />} />
         <Route path="/Signup" element={<SignUp />} />
-        <Route path="/SignIn" element={<SignIn />} />
+        {/* <Route path="/SignIn" element={<SignIn />} /> */}
+        <Route path="/" element={<SignIn />} />
 
         {/* USERS PAGE */}
         <Route path="/dashboard" element={<Dashboard/>} />
