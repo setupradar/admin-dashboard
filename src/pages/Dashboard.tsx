@@ -11,7 +11,7 @@ import PageLoader from "../components/PageLoader";
 import SectionLoader from "../components/SectionLoader";
 import { getCurrentDateFormatted } from "../utils/dateFormat";
 import useStore from "../state/store";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 // Type definitions
 interface LivestockCounts {
@@ -54,7 +54,7 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState<boolean>(!livestockData);
   const [livestock, setLivestock] = useState<Livestock[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
-  const {user, v112d} = useStore();
+  const { user, v112d } = useStore();
   const [loadingLivestock, setLoadingLivestock] = useState<boolean>(true);
   const [loadingTasks, setLoadingTasks] = useState<boolean>(true);
   const [livestockPage, setLivestockPage] = useState<number>(1);
@@ -106,13 +106,13 @@ export default function Dashboard() {
       const response = await getRequest(`/livestock?page=${page}&limit=${PAGE_SIZE}`);
       if (response.success) {
         const newLivestock = response.data.livestock || [];
-        
+
         if (isLoadMore) {
           setLivestock(prev => [...prev, ...newLivestock]);
         } else {
           setLivestock(newLivestock);
         }
-        
+
         // Check if there's more data
         if (newLivestock.length < PAGE_SIZE) {
           setHasMoreLivestock(false);
@@ -141,13 +141,13 @@ export default function Dashboard() {
       const response = await getRequest(`/tasks/assigned/all?page=${page}&limit=${PAGE_SIZE}`);
       if (response.success) {
         const newTasks = response.data.tasks || [];
-        
+
         if (isLoadMore) {
           setTasks(prev => [...prev, ...newTasks]);
         } else {
           setTasks(newTasks);
         }
-        
+
         // Check if there's more data
         if (newTasks.length < PAGE_SIZE) {
           setHasMoreTasks(false);
@@ -167,7 +167,7 @@ export default function Dashboard() {
   // Manual load more handlers
   const handleLoadMoreLivestock = useCallback(async (): Promise<void> => {
     if (loadingMoreLivestock || !hasMoreLivestock) return;
-    
+
     const nextPage = livestockPage + 1;
     await fetchLivestockData(nextPage, true);
     setLivestockPage(nextPage);
@@ -175,7 +175,7 @@ export default function Dashboard() {
 
   const handleLoadMoreTasks = useCallback(async (): Promise<void> => {
     if (loadingMoreTasks || !hasMoreTasks) return;
-    
+
     const nextPage = tasksPage + 1;
     await fetchTasksData(nextPage, true);
     setTasksPage(nextPage);
@@ -183,8 +183,8 @@ export default function Dashboard() {
 
   // Separate useEffect hooks for each data type
   useEffect(() => {
-  
-      fetchLivestockCounts(true);
+
+    fetchLivestockCounts(true);
 
     // else {
     //   const interval = setInterval(fetchLivestockCounts, 30000);
@@ -260,12 +260,12 @@ export default function Dashboard() {
                       {livestockData?.totalLivestock ?? 0}
                     </h2>
                     <p className="text-sm text-gray-500 flex items-center mt-2 gap-1">
-                      <img src={badgepic} alt="Badge" className="w-8 h-4" /> 
+                      <img src={badgepic} alt="Badge" className="w-8 h-4" />
                       Add animals to view
                     </p>
                   </div>
-                  
-                  <div 
+
+                  <div
                     className="bg-[#F1F1F1] px-4 py-3 mt-2 rounded-b-xl cursor-pointer"
                     onClick={() => console.log('performance report')}
                   >
@@ -291,12 +291,12 @@ export default function Dashboard() {
                       {livestockData?.sickLivestock ?? 0}
                     </h2>
                     <p className="text-sm text-gray-500 flex items-center mt-2 gap-1">
-                      <img src={badgepic} alt="Badge" className="w-8 h-4" /> 
+                      <img src={badgepic} alt="Badge" className="w-8 h-4" />
                       No upcoming treatment
                     </p>
                   </div>
-                  
-                  <div 
+
+                  <div
                     className="bg-[#F1F1F1] px-4 py-3 mt-2 rounded-b-xl cursor-pointer"
                     onClick={() => console.log('health report')}
                   >
@@ -320,12 +320,12 @@ export default function Dashboard() {
                     </div>
                     <h2 className="text-2xl font-bold mt-2 text-black">0</h2>
                     <p className="text-sm text-gray-500 flex items-center mt-2 gap-1">
-                      <img src={badgepic} alt="Badge" className="w-8 h-4" /> 
+                      <img src={badgepic} alt="Badge" className="w-8 h-4" />
                       No record sales
                     </p>
                   </div>
-                  
-                  <div 
+
+                  <div
                     className="bg-[#F1F1F1] px-4 py-3 mt-2 rounded-b-xl cursor-pointer"
                     onClick={() => console.log('finances')}
                   >
@@ -352,9 +352,9 @@ export default function Dashboard() {
                 </div>
 
                 {loadingLivestock ? (
-                    <div className="flex items-center justify-center">
-                        <SectionLoader />
-                    </div>  
+                  <div className="flex items-center justify-center">
+                    <SectionLoader />
+                  </div>
                 ) : livestock.length > 0 ? (
                   <>
                     <div className="max-h-[440px] overflow-auto border-t border-[#E6E6E6] content-wrapper">
@@ -375,11 +375,10 @@ export default function Dashboard() {
                               <td className="px-4 py-3 capitalize">{animal.type}</td>
                               <td className="px-4 py-3 capitalize">{animal.breed}</td>
                               <td
-                                className={`px-4 py-3 font-semibold ${
-                                  animal.healthStatus === "SICK"
+                                className={`px-4 py-3 font-semibold ${animal.healthStatus === "SICK"
                                     ? "text-red-500"
                                     : "text-green-600"
-                                }`}
+                                  }`}
                               >
                                 {animal.healthStatus}
                               </td>
@@ -431,16 +430,16 @@ export default function Dashboard() {
                   <h2 className="font-semibold text-gray-800">Recent activity</h2>
                   <div className="flex flex-row justify-center items-center gap-3" onClick={() => console.log('farm activities')}>
                     <p className="text-sm text-gray-600 font-semibold cursor-pointer">
-                      View farm activities 
+                      View farm activities
                     </p>
                     <ChevronRight className="text-black" />
                   </div>
                 </div>
 
                 {loadingTasks ? (
-                    <div className="flex items-center justify-center">
-                        <SectionLoader />
-                    </div>  
+                  <div className="flex items-center justify-center">
+                    <SectionLoader />
+                  </div>
                 ) : tasks.length > 0 ? (
                   <>
                     <div className="max-h-[440px] overflow-auto border-t border-[#E6E6E6] content-wrapper">

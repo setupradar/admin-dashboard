@@ -71,7 +71,7 @@ interface ActivityTimelineItem {
     severity?: string;
     prognosis?: string;
     observations?: string;
-    
+
     // For TREATMENT_ADMINISTERED and PRESCRIBED_TREATMENT
     treatmentType?: string;
     medicationName?: string;
@@ -81,14 +81,14 @@ interface ActivityTimelineItem {
     cause?: string;
     administeredBy?: string;
     nextDueDate?: string;
-    
+
     // For VACCINATION
     vaccineType?: string;
-    
+
     // For SICKNESS_REPORTED
     symptoms?: string;
     suspectedCause?: string;
-    
+
     // For OFFTAKE
     type?: string; // e.g., "SALE"
     destination?: string;
@@ -170,7 +170,7 @@ const LivestockDetails: React.FC = () => {
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - birth.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays < 30) {
       return `${diffDays} days`;
     } else if (diffDays < 365) {
@@ -215,7 +215,7 @@ const LivestockDetails: React.FC = () => {
 
   // Filter activity timeline by type
   const getHealthHistoryItems = () => {
-    return activityTimeline.filter(item => 
+    return activityTimeline.filter(item =>
       ['DIAGNOSIS', 'TREATMENT_ADMINISTERED', 'VACCINATION', 'PRESCRIBED_TREATMENT', 'SICKNESS_REPORTED'].includes(item.type)
     );
   };
@@ -226,7 +226,7 @@ const LivestockDetails: React.FC = () => {
 
   // Get event type display text based on details
   const getEventType = (type: string, details: any): string => {
-    switch(type) {
+    switch (type) {
       case 'DIAGNOSIS':
         return details?.diagnosis || 'Diagnosis';
       case 'TREATMENT_ADMINISTERED':
@@ -247,8 +247,8 @@ const LivestockDetails: React.FC = () => {
   // Get description based on type and details
   const getDescription = (type: string, description: string, details: any): string => {
     if (description) return description;
-    
-    switch(type) {
+
+    switch (type) {
       case 'DIAGNOSIS':
         return details?.observations || 'No description';
       case 'TREATMENT_ADMINISTERED':
@@ -356,7 +356,7 @@ const LivestockDetails: React.FC = () => {
               text="Back"
               className=" border border-[#1D4D4F] bg-transparent text-[#000]"
             />
-                            
+
             <OnboardButton
               click={() => navigate('/livestock/addlivestock')}
               text="Add Livestock"
@@ -402,11 +402,10 @@ const LivestockDetails: React.FC = () => {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`pb-2 text-sm whitespace-nowrap ${
-                      activeTab === tab.id
+                    className={`pb-2 text-sm whitespace-nowrap ${activeTab === tab.id
                         ? "text-green-600 border-b-2 border-green-600 font-medium"
                         : "text-gray-500 hover:text-gray-700"
-                    }`}
+                      }`}
                   >
                     {tab.label}
                   </button>
@@ -423,9 +422,8 @@ const LivestockDetails: React.FC = () => {
                     <p className="text-sm text-gray-500">Current weight (kg)</p>
                     <div className="flex items-end gap-2 mt-6">
                       <p className="text-3xl font-bold">{animal.weight.toFixed(2)}</p>
-                      <span className={`px-2 py-0.5 text-xs rounded ${
-                        animal.weight < 300 ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'
-                      }`}>
+                      <span className={`px-2 py-0.5 text-xs rounded ${animal.weight < 300 ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'
+                        }`}>
                         {animal.weight < 300 ? 'Underweight' : 'Normal'}
                       </span>
                     </div>
@@ -435,26 +433,25 @@ const LivestockDetails: React.FC = () => {
                   </div>
                   <div className="p-4 border border-[#E6E6E6] rounded-lg bg-white shadow-sm">
                     <p className="text-sm text-gray-500">Health status</p>
-                    <p className={`text-lg font-medium mt-6 ${
-                      animal.healthStatus === "SICK" ? "text-red-600" : "text-green-600"
-                    }`}>
+                    <p className={`text-lg font-medium mt-6 ${animal.healthStatus === "SICK" ? "text-red-600" : "text-green-600"
+                      }`}>
                       {getHealthStatusText(animal)}
                     </p>
                     <p className="text-xs text-gray-500">
-                      {animal.isTreatment 
+                      {animal.isTreatment
                         ? `Under treatment - Last treated: ${formatDate(animal.updatedAt)}`
                         : `Last checked: ${formatDate(animal.updatedAt)}`
                       }
                     </p>
                   </div>
-                  
+
                   {/* Upcoming Vaccinations */}
                   {animal.vaccinationRecords.length > 0 && (
                     <div className="border border-[#E6E6E6] rounded-lg bg-white shadow-sm md:col-span-2">
                       <div className="border-b border-[#E6E6E6] p-2">
                         <h3 className="font-medium mb-2">Upcoming Vaccinations</h3>
                       </div>
-                      {animal.vaccinationRecords.map((vaccine, index) => (
+                      {animal.vaccinationRecords.map((vaccine) => (
                         <div key={vaccine.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 gap-4 border-b border-[#E6E6E6] last:border-b-0">
                           <div className="space-y-3">
                             <p className="font-medium">{vaccine.vaccineType}</p>
@@ -476,7 +473,7 @@ const LivestockDetails: React.FC = () => {
                       <div className="border-b border-[#E6E6E6] p-2">
                         <h3 className="font-medium mb-2">Current Treatments</h3>
                       </div>
-                      {animal.treatments.map((treatment, index) => (
+                      {animal.treatments.map((treatment) => (
                         <div key={treatment.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 gap-4 border-b border-[#E6E6E6] last:border-b-0">
                           <div className="space-y-3">
                             <p className="font-medium">{treatment.treatmentType}</p>
@@ -651,7 +648,7 @@ const LivestockDetails: React.FC = () => {
                             {getAdministeredBy(item.type, item.details, item.recordedBy)}
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-700">
-                            {item.details?.nextDueDate 
+                            {item.details?.nextDueDate
                               ? formatTableDate(item.details.nextDueDate)
                               : 'N/A'
                             }

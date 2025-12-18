@@ -105,7 +105,7 @@ const SuccessModal: FC<SuccessPopupProps> = ({
           <OnboardButton
             text={submitting ? <ButtonLoader /> : "Create Another task"}
             type="button"
-             click={() => {
+            click={() => {
               onAddAnother?.();
               onClose();
             }}
