@@ -45,19 +45,19 @@ interface InventoryForm {
   inventoryType: InventoryType | "";
   itemName: string;
   supplierName: string;
-  
+
   // Step 2
   quantity: string;
   ppu: string;
   purchaseDate: string;
   expirationDate: string;
   reorderPoint: string;
-  
+
   // Step 3 (Equipment specific - optional)
   condition: string;
   serialNumber: string;
   nextMaintenance: string;
-  
+
   // Step 4
   files: File[];
 }
@@ -66,7 +66,7 @@ const AddNewInventoryItem: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useStore();
   const companyId = user?.companyId;
-  
+
   const [step, setStep] = useState<Step>(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -99,23 +99,23 @@ const AddNewInventoryItem: React.FC = () => {
   ) => setForm((prev) => ({ ...prev, [key]: val }));
 
   // Calculate total cost (for display only)
-  const totalCost = useMemo(() => {
-    const q = parseFloat(form.quantity || "0");
-    const p = parseFloat(form.ppu || "0");
-    if (Number.isNaN(q) || Number.isNaN(p)) return "";
-    const v = (q * p).toFixed(2);
-    return v === "0.00" ? "" : v;
-  }, [form.quantity, form.ppu]);
+  // const totalCost = useMemo(() => {
+  //   const q = parseFloat(form.quantity || "0");
+  //   const p = parseFloat(form.ppu || "0");
+  //   if (Number.isNaN(q) || Number.isNaN(p)) return "";
+  //   const v = (q * p).toFixed(2);
+  //   return v === "0.00" ? "" : v;
+  // }, [form.quantity, form.ppu]);
 
   const validateStep = (s: Step) => {
     const e: Record<string, string> = {};
-    
+
     if (s === 1) {
       if (!form.inventoryType) e.inventoryType = "Inventory type is required";
       if (!form.itemName.trim()) e.itemName = "Item name is required";
       if (!form.supplierName.trim()) e.supplierName = "Supplier name is required";
     }
-    
+
     if (s === 2) {
       if (!form.quantity || Number(form.quantity) <= 0)
         e.quantity = "Enter a valid quantity";
@@ -124,7 +124,7 @@ const AddNewInventoryItem: React.FC = () => {
       if (!form.purchaseDate) e.purchaseDate = "Purchase date is required";
       // expirationDate and reorderPoint are optional
     }
-    
+
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -141,12 +141,12 @@ const AddNewInventoryItem: React.FC = () => {
       setStep(3);
       return;
     }
-    
+
     if (!companyId) {
       alert("Company ID not found. Please login again.");
       return;
     }
-    
+
     setSubmitting(true);
 
     try {
@@ -165,19 +165,19 @@ const AddNewInventoryItem: React.FC = () => {
       if (form.serialNumber) formData.append("serialNumber", form.serialNumber);
       if (form.condition) formData.append("condition", form.condition);
       if (form.nextMaintenance) formData.append("nextMaintenance", form.nextMaintenance);
-      
+
       // Add media files
-      form.files.forEach((file, index) => {
+      form.files.forEach((file) => {
         formData.append(`media`, file);
       });
 
       // Make the API call
       const response = await postMultipartRequest(`inventory/records/${companyId}`, formData);
-      
+
       if (response.success) {
         toast.success("Inventory item created successfully!");
         handleCancel();
-        
+
         // Navigate back to inventory list
         navigate("/inventory");
       } else {
@@ -230,9 +230,8 @@ const AddNewInventoryItem: React.FC = () => {
   const tabClasses = (tab: Step) => {
     const isActive = step === tab;
     const isCompleted = step > tab;
-    return `px-4 py-2 rounded-md text-sm cursor-pointer select-none ${
-      isActive ? ACTIVE_BG : isCompleted ? COMPLETED_BG : PENDING_BG
-    }`;
+    return `px-4 py-2 rounded-md text-sm cursor-pointer select-none ${isActive ? ACTIVE_BG : isCompleted ? COMPLETED_BG : PENDING_BG
+      }`;
   };
 
   // Get unit label based on inventory type
@@ -245,7 +244,7 @@ const AddNewInventoryItem: React.FC = () => {
 
   return (
     <PageLayout>
-    <ToastContainer />
+      <ToastContainer />
       <div className="min-h-screen bg-[#F6FBF5] px-6 py-6">
         {/* Header */}
         <div className="mb-6">
@@ -394,7 +393,7 @@ const AddNewInventoryItem: React.FC = () => {
                     value={form.ppu}
                     change={(e) => update('ppu', e.target.value)}
                     error={errors.ppu}
-                    // prefix="NGN"
+                  // prefix="NGN"
                   />
 
                   <div>
