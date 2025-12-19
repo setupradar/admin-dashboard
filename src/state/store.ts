@@ -9,6 +9,7 @@ interface User {
   phone: string;
   role: string;
   avatar: string | null;
+  companyName: string;
   location: string | null;
   isVerified: boolean;
   createdAt: string;

@@ -28,6 +28,7 @@ import FarmActivity from "./pages/FarmActivity";
 import FarmTeamMemberDetail from "./components/UserManagementComponent/FarmTeamMemberDetail";
 import AccountSettings from "./pages/AccountSettings";
 import LogTransaction from "./components/FinanceComponents/LogTransaction";
+import HelpSupport from "./pages/Help";
 
 
 
@@ -59,12 +60,13 @@ function App() {
         <Route path="/inventory/inventorydetails/:id" element={<InventoryDetails />} />
         <Route path="/reports" element={<Report />} />
         <Route path="/finance" element={<Finance />} />
+        <Route path="/help" element={<HelpSupport />} />
         <Route path="/finance/log-transaction" element={<LogTransaction />} />
         <Route path="/health/overall" element={<OverallHealthRecord />} />
         <Route path="/health/veterinary" element={<VetService />} />
         <Route path="/user-management/team-members" element={<FarmTeamMember/>} />
         <Route path="/user-management/team-members/:id" element={<FarmTeamMemberDetail  />} />
-        <Route path="/user-management/farm-activity" element={<FarmActivity  data={[]}  />} />
+        <Route path="/user-management/farm-activity" element={<FarmActivity/>} />
         <Route path="/user-management/team-members/roleandpermission" element={<ManageFarmTeam/>} /> 
         <Route path="/AccountSettings" element={<AccountSettings/>} /> 
       
