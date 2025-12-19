@@ -64,7 +64,7 @@ function App() {
         <Route path="/health/veterinary" element={<VetService />} />
         <Route path="/user-management/team-members" element={<FarmTeamMember />} />
         <Route path="/user-management/team-members/:id" element={<FarmTeamMemberDetail />} />
-        <Route path="/user-management/farm-activity" element={<FarmActivity data={[]} />} />
+        <Route path="/user-management/farm-activity" element={<FarmActivity />} />
         <Route path="/user-management/team-members/roleandpermission" element={<ManageFarmTeam />} />
         <Route path="/AccountSettings" element={<AccountSettings />} />
 
