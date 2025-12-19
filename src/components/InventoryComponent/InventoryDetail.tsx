@@ -2,28 +2,28 @@ import React, { useEffect, useRef, useState } from "react";
 import { Download, ChevronDown, PlusCircle } from "lucide-react";
 import InventoryChart from "../../Charts/InventoryChart";
 import PageLayout from "../../layout/PageLayout";
-import { useNavigate, useLocation } from "react-router-dom"; 
+import { useNavigate, useLocation } from "react-router-dom";
 
 
 
 const InventoryDetails: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation(); 
+  const location = useLocation();
   const [openDropdownId, setOpenDropdownId] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const recordBtnRef = useRef<HTMLButtonElement | null>(null);
-  
-interface ActivityLogItem {
-  type: string;
-  reason: string;
-  related: string;
-  qtyUsed: number;
-  newLevel: number;
-  loggedBy: string;
-  role: string;
-  date: string;
-  time: string;
-}
+
+  interface ActivityLogItem {
+    type: string;
+    reason: string;
+    related: string;
+    qtyUsed: number;
+    newLevel: number;
+    loggedBy: string;
+    role: string;
+    date: string;
+    time: string;
+  }
 
   const item = location.state?.item || null;
   console.log("item is ", item)
@@ -73,11 +73,11 @@ interface ActivityLogItem {
       .replace("NGN", "NGN ");
 
   const estimatedValue = item.currentQuantity * item.purchasePrice;
-  
+
   const status = getStatus(item.currentQuantity, item.reorderPoint);
 
   const getTypeLabel = (type: string): string => {
-    switch(type) {
+    switch (type) {
       case "FEED": return "Feed";
       case "MEDICINE": return "Medical Supply";
       case "EQUIPMENT": return "Equipment";
@@ -86,18 +86,18 @@ interface ActivityLogItem {
   };
 
 
-  const activityLog:ActivityLogItem[] = item.records && item.records.length > 0 
+  const activityLog: ActivityLogItem[] = item.records && item.records.length > 0
     ? item.records.map((record: any) => ({
-        type: record.type || "Movement",
-        reason: record.reason || "Inventory adjustment",
-        related: record.relatedTo || "nil",
-        qtyUsed: record.quantity || 0,
-        newLevel: record.newQuantity || 0,
-        loggedBy: record.createdBy || "System",
-        role: record.role || "User",
-        date: formatDate(record.createdAt),
-        time: formatTime(record.createdAt),
-      }))
+      type: record.type || "Movement",
+      reason: record.reason || "Inventory adjustment",
+      related: record.relatedTo || "nil",
+      qtyUsed: record.quantity || 0,
+      newLevel: record.newQuantity || 0,
+      loggedBy: record.createdBy || "System",
+      role: record.role || "User",
+      date: formatDate(record.createdAt),
+      time: formatTime(record.createdAt),
+    }))
     : [
       {
         type: "Consumption",
@@ -136,16 +136,16 @@ interface ActivityLogItem {
 
   // Use actual chart data from records if available, otherwise use dummy data
   const chartData = item.records && item.records.length > 0
-    ? processRecordsForChart(item.records)
+    ? processRecordsForChart()
     : [
-        { quarter: "Jan - Mar", quantity: 42 },
-        { quarter: "Apr - Jun", quantity: 18 },
-        { quarter: "Jul - Sep", quantity: 10 },
-        { quarter: "Oct - Dec", quantity: 8 },
-      ];
+      { quarter: "Jan - Mar", quantity: 42 },
+      { quarter: "Apr - Jun", quantity: 18 },
+      { quarter: "Jul - Sep", quantity: 10 },
+      { quarter: "Oct - Dec", quantity: 8 },
+    ];
 
   // Helper function to process records for chart
-  function processRecordsForChart(records: any[]) {
+  function processRecordsForChart() {
     // Group records by month/quarter and calculate totals
     // This is a simple implementation - adjust based on your actual data structure
     return [
@@ -202,7 +202,7 @@ interface ActivityLogItem {
               <Download className="h-4 w-4" />
               Export CSV
             </button>
-            
+
             <div className="relative">
               <button
                 ref={recordBtnRef}

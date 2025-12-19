@@ -146,8 +146,8 @@ const FarmTeamMember: React.FC = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [users, setUsers] = useState<DisplayUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [totalUsers, setTotalUsers] = useState(0);
+  const [, setError] = useState<string | null>(null);
+  const [, setTotalUsers] = useState(0);
   const [selectedRole, setSelectedRole] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   
@@ -615,7 +615,7 @@ const FarmTeamMember: React.FC = () => {
         <FilterModal
           open={isFilterOpen}
           onClose={() => setIsFilterOpen(false)}
-          onApply={(newFilters) => {}}
+          onApply={() => {}}
         />
       </div>
     </PageLayout>
