@@ -162,7 +162,7 @@ const OverallHealthRecord: React.FC = () => {
   // const navigate = useNavigate();
   const { user } = useStore();
   const companyId = user?.companyId;
-  
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<SickAnimal | null>(null);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
@@ -182,13 +182,13 @@ const OverallHealthRecord: React.FC = () => {
   // Fetch farm details data
   const fetchFarmDetails = async () => {
     if (!companyId) return;
-    
+
     setLoading(true);
     try {
       const response = await getRequest(`users/vet/farms/${companyId}/`) as FarmDetailsResponse;
       if (response.success) {
         setFarmData(response.data);
-        
+
         // Generate sickness trend data from statistics
         if (response.data.statistics) {
           const stats = response.data.statistics;
@@ -213,9 +213,9 @@ const OverallHealthRecord: React.FC = () => {
   };
 
   // Fetch sickness records with pagination
-   const fetchSicknessRecords = async (page: number = 1, append: boolean = false) => {
+  const fetchSicknessRecords = async (page: number = 1, append: boolean = false) => {
     if (!companyId || isLoadingMore) return
-    
+
     if (page === 1) {
       if (!append) setLoading(true);
     } else {
@@ -249,11 +249,11 @@ const OverallHealthRecord: React.FC = () => {
 
         if (append) {
           // setSickAnimals(prev => [...prev, ...newSickAnimals]);
-        setSickAnimals(prev => {
-          const existingIds = new Set(prev.map(animal => animal.id));
-          const uniqueNewAnimals = newSickAnimals.filter(animal => !existingIds.has(animal.id));
-          return [...prev, ...uniqueNewAnimals];
-        });
+          setSickAnimals(prev => {
+            const existingIds = new Set(prev.map(animal => animal.id));
+            const uniqueNewAnimals = newSickAnimals.filter(animal => !existingIds.has(animal.id));
+            return [...prev, ...uniqueNewAnimals];
+          });
         } else {
           setSickAnimals(newSickAnimals);
         }
@@ -291,7 +291,7 @@ const OverallHealthRecord: React.FC = () => {
   // Calculate sick animals count from health breakdown
   const getSickAnimalsCount = (): number => {
     if (!farmData?.statistics?.livestock?.healthBreakdown) return 0;
-    
+
     const sickStatuses = ["CRITICAL", "SICK", "IN_TREATMENT", "RECOVERING"];
     return farmData.statistics.livestock.healthBreakdown
       .filter(item => sickStatuses.includes(item.healthStatus))
@@ -307,9 +307,9 @@ const OverallHealthRecord: React.FC = () => {
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     const element = e.currentTarget;
     const threshold = 100; // pixels from bottom to trigger load
-    
+
     const isNearBottom = element.scrollHeight - element.scrollTop <= element.clientHeight + threshold;
-    
+
     if (isNearBottom && !loadingMore && currentPage < totalPages) {
       fetchSicknessRecords(currentPage + 1, true);
     }
@@ -351,7 +351,7 @@ const OverallHealthRecord: React.FC = () => {
 
     const deathCauses = farmData.statistics.offtake.deathCauses;
     const totalDeaths = deathCauses.reduce((sum, cause) => sum + cause.count, 0);
-    
+
     return deathCauses.map((cause, index) => {
       const percentage = Math.round((cause.count / totalDeaths) * 100);
       const colors = ["#0f766e", "#537F3D", "#D4A71C", "#8B1E21", "#9CA3AF"];
@@ -412,15 +412,15 @@ const OverallHealthRecord: React.FC = () => {
             value={getSickAnimalsCount().toString()}
             caption={`Total: ${farmData?.statistics?.livestock?.total || 0} animals`}
           />
-          <StatCard 
-            title="Total treatments administered" 
-            value={farmData?.statistics?.medical?.totalTreatments?.toString() || "0"} 
-            caption={`Success rate: ${farmData?.statistics?.medical?.treatmentSuccessRate || 0}%`} 
+          <StatCard
+            title="Total treatments administered"
+            value={farmData?.statistics?.medical?.totalTreatments?.toString() || "0"}
+            caption={`Success rate: ${farmData?.statistics?.medical?.treatmentSuccessRate || 0}%`}
           />
-          <StatCard 
-            title="Mortality rate" 
-            value={getMortalityRate()} 
-            caption={`Total deaths: ${farmData?.statistics?.offtake?.totalDeaths || 0}`} 
+          <StatCard
+            title="Mortality rate"
+            value={getMortalityRate()}
+            caption={`Total deaths: ${farmData?.statistics?.offtake?.totalDeaths || 0}`}
           />
         </div>
 
@@ -518,12 +518,12 @@ const OverallHealthRecord: React.FC = () => {
                 <div>
                   <p className="text-sm font-medium text-gray-800">Due date</p>
                   <p className="text-sm text-gray-600">
-                    {farmData?.upcomingVaccinations?.[0]?.nextDueDate 
+                    {farmData?.upcomingVaccinations?.[0]?.nextDueDate
                       ? new Date(farmData.upcomingVaccinations[0].nextDueDate).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric"
-                        })
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric"
+                      })
                       : "N/A"}
                   </p>
                 </div>
@@ -556,7 +556,7 @@ const OverallHealthRecord: React.FC = () => {
             </span>
           </div>
 
-          <div 
+          <div
             ref={scrollRef}
             onScroll={handleScroll}
             className="overflow-x-auto max-h-[500px] content-wrapper"
@@ -584,13 +584,12 @@ const OverallHealthRecord: React.FC = () => {
                     <td className="px-4 py-3">{a.symptoms}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`px-2 py-1 text-xs rounded-md ${
-                          a.status === "Critical condition"
+                        className={`px-2 py-1 text-xs rounded-md ${a.status === "Critical condition"
                             ? "bg-red-100 text-red-700"
                             : a.status.includes("Requires") || a.status === "Sick"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-green-100 text-green-700"
-                        }`}
+                              ? "bg-yellow-100 text-yellow-700"
+                              : "bg-green-100 text-green-700"
+                          }`}
                       >
                         {a.status}
                       </span>
@@ -598,23 +597,23 @@ const OverallHealthRecord: React.FC = () => {
                     <td className="px-4 py-3">{a.lastUpdated}</td>
                     <td className="px-4 py-3">{a.assignedTo}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-center relative">
-                      <button 
+                      <button
                         onClick={() => handleDropdownToggle(a.id.toString())}
                         className="inline-flex items-center p-1 hover:bg-gray-200 rounded transition-colors"
                       >
                         <MoreVertical className="w-4 h-4 text-gray-600" />
                       </button>
-                    
+
                       {openDropdownId === a.id.toString() && (
                         <>
                           {/* Backdrop overlay */}
-                          <div 
+                          <div
                             className="fixed inset-0 z-40"
                             onClick={() => setOpenDropdownId(null)}
                           />
-                          
+
                           {/* Dropdown container */}
-                          <div 
+                          <div
                             ref={dropdownRef}
                             className="absolute z-50 right-10 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
                           >
@@ -632,7 +631,7 @@ const OverallHealthRecord: React.FC = () => {
                               >
                                 Message vet
                               </button> */}
-                              
+
                               <button
                                 onClick={() => {
                                   setSelectedTask(a);
@@ -643,7 +642,7 @@ const OverallHealthRecord: React.FC = () => {
                               >
                                 Request report
                               </button>
-                              
+
                               {/* <button
                                 onClick={() => handleNavigation(a.id.toString(), "treatment")}
                                 className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-red-700 transition-colors border-b border-gray-100"

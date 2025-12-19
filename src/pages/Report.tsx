@@ -9,7 +9,7 @@ import { getRequest } from "../utils/request";
 import SectionLoader from "../components/SectionLoader";
 
 const months = [
-  "Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
 type TabKey = "Executive" | "Trends" | "Contributing" | "Rural";
@@ -162,7 +162,7 @@ const Report: React.FC = () => {
       // 1. Fetch inventory data (all pages)
       const inventoryItems = await fetchAllPages(`inventory/items?totalpage`);
       console.log('inventory Items', inventoryItems);
-      
+
       // Calculate inventory summaries
       const inventorySummary = {
         feed: { total: 0, count: 0 },
@@ -177,7 +177,7 @@ const Report: React.FC = () => {
         // Calculate total expense (purchasePrice * currentQuantity)
         const itemExpense = item.purchasePrice * item.currentQuantity;
         overallExpenses += itemExpense;
-        
+
         // Add to total production (sum of all currentQuantity)
         totalProduction += item.currentQuantity;
 
@@ -206,7 +206,7 @@ const Report: React.FC = () => {
       // 3. Fetch farm details - use the correct endpoint
       const farmDetailsResponse = await getRequest(`users/vet/farms/${companyId}/`);
       console.log('farmDetails Response', farmDetailsResponse);
-      
+
       let healthIndex = 0;
       let deathCauses: Array<{ cause: string; count: number }> = [];
       let mortalityRate = 0;
@@ -215,32 +215,32 @@ const Report: React.FC = () => {
 
       if (farmDetailsResponse.success && farmDetailsResponse.data) {
         const farmData = farmDetailsResponse.data;
-        
+
         // Get health index from farm details
         healthIndex = farmData.healthIndex?.overall || 0;
-        
+
         // Get statistics from farm details
         statistics = farmData.statistics;
-        
+
         // Calculate death causes from recentDeaths
         if (farmData.recentDeaths && farmData.recentDeaths.length > 0) {
           const causeCounts: Record<string, number> = {};
-          
+
           farmData.recentDeaths.forEach((death: { cause: string; date: string }) => {
             if (death.cause) {
               causeCounts[death.cause] = (causeCounts[death.cause] || 0) + 1;
             }
           });
-          
+
           // Convert to array and sort by count
           deathCauses = Object.entries(causeCounts)
             .map(([cause, count]) => ({ cause, count }))
             .sort((a, b) => b.count - a.count);
         }
-        
+
         // Get total reported cases from medical statistics
         totalReportedCases = farmData.statistics?.medical?.totalCases || deathCauses.reduce((sum, cause) => sum + cause.count, 0);
-        
+
         // Calculate mortality rate from offtake statistics
         if (farmData.statistics?.offtake && farmData.statistics.livestock?.total > 0) {
           const totalDeaths = farmData.statistics.offtake.totalDeaths || 0;
@@ -279,10 +279,10 @@ const Report: React.FC = () => {
 
   // Calculate production yield percentages
   const calculateProductionPercentages = () => {
-    const total = reportData.inventorySummary.feed.total + 
-                  reportData.inventorySummary.medicine.total + 
-                  reportData.inventorySummary.equipment.total;
-    
+    const total = reportData.inventorySummary.feed.total +
+      reportData.inventorySummary.medicine.total +
+      reportData.inventorySummary.equipment.total;
+
     if (total === 0) return { feed: 0, medicine: 0, equipment: 0 };
 
     return {
@@ -306,7 +306,7 @@ const Report: React.FC = () => {
         transport: 6,
       };
     }
-    
+
     // Fallback to inventory-based calculation
     const total = reportData.overallExpenses;
     if (total === 0) return { feed: 48, veterinary: 36, infrastructure: 4, labor: 6, transport: 6 };
@@ -335,7 +335,7 @@ const Report: React.FC = () => {
         };
       });
     }
-    
+
     // Fallback to using health index
     return months.map((month, index) => ({
       month,
@@ -359,7 +359,7 @@ const Report: React.FC = () => {
         };
       });
     }
-    
+
     // Fallback calculation
     return months.map((month, _index) => ({
       month,
@@ -425,11 +425,10 @@ const Report: React.FC = () => {
             <button
               key={index}
               onClick={() => setActiveTab(index)}
-              className={`relative -mb-px pb-3 text-sm ${
-                activeTab === index
+              className={`relative -mb-px pb-3 text-sm ${activeTab === index
                   ? "text-[#0f3b37] font-medium after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-full after:bg-[#0f3b37]"
                   : "text-gray-600 hover:text-gray-800"
-              }`}
+                }`}
             >
               {index === "Executive" && "Executive summary"}
               {index === "Trends" && "Performance trends"}
@@ -440,188 +439,188 @@ const Report: React.FC = () => {
         </div>
 
         <div className="mt-6">
-            {loading ? (
-                <div className="min-h-[40vh] flex items-center justify-center">
-                <SectionLoader />
-                </div>
-        ) : (
-        <>
-        {/* Executive summary */}
-        {activeTab === "Executive" && (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <StatCard
-              title="Overall farm Expenses"
-              value={formatCurrency(reportData.overallExpenses)}
-              caption="Total inventory value"
-            />
-            <StatCard
-              title="Total livestock population"
-              value={reportData.totalLivestock.toString()}
-              caption={`${reportData.statistics?.livestock?.sick || 0} sick animals`}
-            />
-            <StatCard
-              title="Overall health index"
-              value={`${Math.round(reportData.healthIndex)}%`}
-              caption={`Status: ${reportData.healthIndex >= 70 ? 'Good' : reportData.healthIndex >= 50 ? 'Fair' : 'Poor'}`}
-            />
-            <StatCard
-              title="Total production output"
-              value={`${Math.round(reportData.totalProduction)} units`}
-              caption="Combined inventory quantity"
-            />
-          </div>
-        )}
-
-        {/* Performance trends */}
-        {activeTab === "Trends" && (
-          <div className="space-y-6">
-            {/* Chart 1: Livestock population dynamics (stacked bars) */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <div className="mb-3 text-sm font-medium text-gray-800">
-                Livestock population dynamics
-              </div>
-              <InventoryChart
-                data={populationDynamics}
-                xKey="month"
-                series={
-                  [
-                    { key: "births", label: "New births" },
-                    { key: "acquisitions", label: "Acquisitions" },
-                    { key: "sales", label: "Sales" },
-                    { key: "deaths", label: "Deaths" },
-                  ] as ChartSeries[]
-                }
-                height={280}
-                legend
-                grid
-                yAxisLabel="Number of animals"
-              />
-              <div className="mt-2 text-center text-xs text-gray-500">
-                Time (months)
-              </div>
+          {loading ? (
+            <div className="min-h-[40vh] flex items-center justify-center">
+              <SectionLoader />
             </div>
-
-            {/* Chart 2: Key health indicator (line or bar) */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <div className="mb-3 text-sm font-medium text-gray-800">
-                Key health indicator
-              </div>
-              <InventoryChart
-                data={healthIndicator}
-                xKey="month"
-                series={[{ key: "score", label: "Health Score", type: "bar", stackId: "b" }]}
-                height={260}
-                grid
-                legend={false}
-                yAxisLabel="Health Score (%)"
-              />
-              <div className="mt-2 text-center text-xs text-gray-500">
-                Time (months)
-              </div>
-            </div>
-
-            {/* Bars: Production yield trend */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <div className="mb-3 text-sm font-medium text-gray-800">
-                Production yield trend
-              </div>
-              <ProgressRow 
-                label="Feed Production" 
-                percent={productionPercentages.feed} 
-                rightNote={`${reportData.inventorySummary.feed.total.toFixed(1)} units`}
-              />
-              <ProgressRow
-                label="Medical Production"
-                percent={productionPercentages.medicine}
-                barClass="bg-[#537F3D]"
-                rightNote={`${reportData.inventorySummary.medicine.total.toFixed(1)} units`}
-              />
-              <ProgressRow
-                label="Equipment"
-                percent={productionPercentages.equipment}
-                barClass="bg-[#D4A71C]"
-                rightNote={`${reportData.inventorySummary.equipment.total.toFixed(1)} units`}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Top contributing factor */}
-        {activeTab === "Contributing" && (
-          <div className="space-y-6">
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <div className="mb-1 flex items-center justify-between text-sm font-medium text-gray-800">
-                <span>Expenses Categories</span>
-                <span className="text-xs font-normal text-gray-500">
-                  Total amount spent: <b>{formatCurrency(reportData.overallExpenses)}</b>
-                </span>
-              </div>
-              <ProgressRow label="Feed" percent={expensePercentages.feed} />
-              <ProgressRow
-                label="Veterinary"
-                percent={expensePercentages.veterinary}
-                barClass="bg-[#537F3D]"
-              />
-              <ProgressRow label="Infrastructure" percent={expensePercentages.infrastructure} barClass="bg-[#D4A71C]" />
-              <ProgressRow label="Labor" percent={expensePercentages.labor} barClass="bg-[#8B1E21]" />
-              <ProgressRow label="Transport" percent={expensePercentages.transport} barClass="bg-[#30492B]" />
-            </div>
-
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <div className="mb-1 flex items-center justify-between text-sm font-medium text-gray-800">
-                <span>Most common diseases</span>
-                <span className="text-xs font-normal text-gray-500">
-                  Total reported cases: <b>{reportData.totalReportedCases} cases</b>
-                </span>
-              </div>
-              {reportData.deathCauses.length > 0 ? (
-                reportData.deathCauses.map((cause, index) => {
-                  const percentage = reportData.totalReportedCases > 0 
-                    ? Math.round((cause.count / reportData.totalReportedCases) * 100)
-                    : 0;
-                  
-                  const barClasses = [
-                    "bg-[#1D4D4F]",
-                    "bg-[#537F3D]",
-                    "bg-[#D4A71C]",
-                    "bg-[#8B1E21]",
-                    "bg-[#30492B]",
-                  ];
-                  
-                  return (
-                    <ProgressRow 
-                      key={cause.cause}
-                      label={cause.cause}
-                      percent={percentage}
-                      barClass={barClasses[index % barClasses.length]}
-                      rightNote={`${cause.count} cases`}
-                    />
-                  );
-                })
-              ) : (
-                <div className="py-4 text-center text-gray-500">
-                  No disease data available
+          ) : (
+            <>
+              {/* Executive summary */}
+              {activeTab === "Executive" && (
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <StatCard
+                    title="Overall farm Expenses"
+                    value={formatCurrency(reportData.overallExpenses)}
+                    caption="Total inventory value"
+                  />
+                  <StatCard
+                    title="Total livestock population"
+                    value={reportData.totalLivestock.toString()}
+                    caption={`${reportData.statistics?.livestock?.sick || 0} sick animals`}
+                  />
+                  <StatCard
+                    title="Overall health index"
+                    value={`${Math.round(reportData.healthIndex)}%`}
+                    caption={`Status: ${reportData.healthIndex >= 70 ? 'Good' : reportData.healthIndex >= 50 ? 'Fair' : 'Poor'}`}
+                  />
+                  <StatCard
+                    title="Total production output"
+                    value={`${Math.round(reportData.totalProduction)} units`}
+                    caption="Combined inventory quantity"
+                  />
                 </div>
               )}
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                <p className="text-sm text-gray-700">
-                  Mortality Rate: <span className="font-semibold">{reportData.mortalityRate.toFixed(1)}%</span>
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* Rural management summary (placeholder styling to match set) */}
-        {activeTab === "Rural" && (
-          <div className="rounded-xl border border-gray-200 bg-white p-8">
-            <div className="text-sm text-gray-700">
-              Coming soon...
-            </div>
-          </div>
-        )}
-        </>
-        )}
+              {/* Performance trends */}
+              {activeTab === "Trends" && (
+                <div className="space-y-6">
+                  {/* Chart 1: Livestock population dynamics (stacked bars) */}
+                  <div className="rounded-xl border border-gray-200 bg-white p-5">
+                    <div className="mb-3 text-sm font-medium text-gray-800">
+                      Livestock population dynamics
+                    </div>
+                    <InventoryChart
+                      data={populationDynamics}
+                      xKey="month"
+                      series={
+                        [
+                          { key: "births", label: "New births" },
+                          { key: "acquisitions", label: "Acquisitions" },
+                          { key: "sales", label: "Sales" },
+                          { key: "deaths", label: "Deaths" },
+                        ] as ChartSeries[]
+                      }
+                      height={280}
+                      legend
+                      grid
+                      yAxisLabel="Number of animals"
+                    />
+                    <div className="mt-2 text-center text-xs text-gray-500">
+                      Time (months)
+                    </div>
+                  </div>
+
+                  {/* Chart 2: Key health indicator (line or bar) */}
+                  <div className="rounded-xl border border-gray-200 bg-white p-5">
+                    <div className="mb-3 text-sm font-medium text-gray-800">
+                      Key health indicator
+                    </div>
+                    <InventoryChart
+                      data={healthIndicator}
+                      xKey="month"
+                      series={[{ key: "score", label: "Health Score", type: "bar", stackId: "b" }]}
+                      height={260}
+                      grid
+                      legend={false}
+                      yAxisLabel="Health Score (%)"
+                    />
+                    <div className="mt-2 text-center text-xs text-gray-500">
+                      Time (months)
+                    </div>
+                  </div>
+
+                  {/* Bars: Production yield trend */}
+                  <div className="rounded-xl border border-gray-200 bg-white p-5">
+                    <div className="mb-3 text-sm font-medium text-gray-800">
+                      Production yield trend
+                    </div>
+                    <ProgressRow
+                      label="Feed Production"
+                      percent={productionPercentages.feed}
+                      rightNote={`${reportData.inventorySummary.feed.total.toFixed(1)} units`}
+                    />
+                    <ProgressRow
+                      label="Medical Production"
+                      percent={productionPercentages.medicine}
+                      barClass="bg-[#537F3D]"
+                      rightNote={`${reportData.inventorySummary.medicine.total.toFixed(1)} units`}
+                    />
+                    <ProgressRow
+                      label="Equipment"
+                      percent={productionPercentages.equipment}
+                      barClass="bg-[#D4A71C]"
+                      rightNote={`${reportData.inventorySummary.equipment.total.toFixed(1)} units`}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Top contributing factor */}
+              {activeTab === "Contributing" && (
+                <div className="space-y-6">
+                  <div className="rounded-xl border border-gray-200 bg-white p-5">
+                    <div className="mb-1 flex items-center justify-between text-sm font-medium text-gray-800">
+                      <span>Expenses Categories</span>
+                      <span className="text-xs font-normal text-gray-500">
+                        Total amount spent: <b>{formatCurrency(reportData.overallExpenses)}</b>
+                      </span>
+                    </div>
+                    <ProgressRow label="Feed" percent={expensePercentages.feed} />
+                    <ProgressRow
+                      label="Veterinary"
+                      percent={expensePercentages.veterinary}
+                      barClass="bg-[#537F3D]"
+                    />
+                    <ProgressRow label="Infrastructure" percent={expensePercentages.infrastructure} barClass="bg-[#D4A71C]" />
+                    <ProgressRow label="Labor" percent={expensePercentages.labor} barClass="bg-[#8B1E21]" />
+                    <ProgressRow label="Transport" percent={expensePercentages.transport} barClass="bg-[#30492B]" />
+                  </div>
+
+                  <div className="rounded-xl border border-gray-200 bg-white p-5">
+                    <div className="mb-1 flex items-center justify-between text-sm font-medium text-gray-800">
+                      <span>Most common diseases</span>
+                      <span className="text-xs font-normal text-gray-500">
+                        Total reported cases: <b>{reportData.totalReportedCases} cases</b>
+                      </span>
+                    </div>
+                    {reportData.deathCauses.length > 0 ? (
+                      reportData.deathCauses.map((cause, index) => {
+                        const percentage = reportData.totalReportedCases > 0
+                          ? Math.round((cause.count / reportData.totalReportedCases) * 100)
+                          : 0;
+
+                        const barClasses = [
+                          "bg-[#1D4D4F]",
+                          "bg-[#537F3D]",
+                          "bg-[#D4A71C]",
+                          "bg-[#8B1E21]",
+                          "bg-[#30492B]",
+                        ];
+
+                        return (
+                          <ProgressRow
+                            key={cause.cause}
+                            label={cause.cause}
+                            percent={percentage}
+                            barClass={barClasses[index % barClasses.length]}
+                            rightNote={`${cause.count} cases`}
+                          />
+                        );
+                      })
+                    ) : (
+                      <div className="py-4 text-center text-gray-500">
+                        No disease data available
+                      </div>
+                    )}
+                    <div className="mt-4 pt-4 border-t border-gray-200">
+                      <p className="text-sm text-gray-700">
+                        Mortality Rate: <span className="font-semibold">{reportData.mortalityRate.toFixed(1)}%</span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Rural management summary (placeholder styling to match set) */}
+              {activeTab === "Rural" && (
+                <div className="rounded-xl border border-gray-200 bg-white p-8">
+                  <div className="text-sm text-gray-700">
+                    Coming soon...
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </PageLayout>

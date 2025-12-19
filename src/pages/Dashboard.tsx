@@ -5,6 +5,7 @@ import cowoutline from '../assets/cowcross.png';
 import cow from '../assets/justcow.png';
 import invoiceoutline from '../assets/invoiceoutline.png';
 import asanaoutline from '../assets/basil_asana-outline.png';
+
 import { useCallback, useEffect, useState } from "react";
 import { getRequest } from "../utils/request";
 import PageLoader from "../components/PageLoader";
@@ -376,8 +377,8 @@ export default function Dashboard() {
                               <td className="px-4 py-3 capitalize">{animal.breed}</td>
                               <td
                                 className={`px-4 py-3 font-semibold ${animal.healthStatus === "SICK"
-                                    ? "text-red-500"
-                                    : "text-green-600"
+                                  ? "text-red-500"
+                                  : "text-green-600"
                                   }`}
                               >
                                 {animal.healthStatus}
@@ -546,7 +547,7 @@ export default function Dashboard() {
                       <div className="w-10 h-10 bg-[#F1F1F1] rounded-full flex items-center justify-center">
                         <UserPlus className="w-5 h-5 text-black" />
                       </div>
-                      <div onClick={()=> navigate("/user-management/team-members/roleandpermission")}>
+                      <div onClick={() => navigate("/user-management/team-members/roleandpermission")}>
                         <h3 className="font-semibold text-black text-sm">Assign farm role</h3>
                         <p className="text-gray-500 text-xs mt-1">Farm Keepers/co-workers</p>
                       </div>
