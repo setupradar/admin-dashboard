@@ -2,7 +2,7 @@ import axios from "axios";
 
 export const BASE_URL = import.meta.env.VITE_BASE_URL;
 
-// Create base instance without headers (will be configured dynamically)
+
 const createAxiosInstance = () => {
   const token = localStorage.getItem("v112d");
   
