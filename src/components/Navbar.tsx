@@ -12,10 +12,10 @@ import {
   FinanceIcon,
   HealthIcon,
   UserIcon,
-  HelpIcon,
   SettingsIcon,
   OverallHealthIcon,
   VeterinaryIcon,
+  HelpIcon,
 } from "./Sidebar"; 
 
 export default function Navbar() {

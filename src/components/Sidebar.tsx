@@ -309,7 +309,7 @@ const Sidebar = () => {
 
         <Linker
           path={pathName}
-          route="/Help"
+          route="/help"
           text="Help & support"
           icon={ <HelpIcon /> }
         />
