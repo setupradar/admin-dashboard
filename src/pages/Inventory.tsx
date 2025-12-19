@@ -61,7 +61,8 @@ const currency = (n: number) =>
     .format(n)
     .replace("NGN", "NGN ");
 
-
+// const makeMonths = (labels: string[], min = 10, max = 260) =>
+//   labels.map((m, i) => ({ month: m, qty: Math.round(min + ((i + 3) * 37) % (max - min)) }));
 
 const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const quarterLabels = ["Jan - Mar", "Apr - Jun", "Jul - Sep", "Oct - Dec"];
@@ -89,7 +90,7 @@ const Inventory: React.FC = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
+  const [_totalItems, setTotalItems] = useState(0);
   const [openDropdownId, setOpenDropdownId] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);

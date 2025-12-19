@@ -10,10 +10,10 @@ import { postRequest } from "../../utils/request";
 import { toast, ToastContainer } from "react-toastify";
 
 // Using interface instead of type
-interface Animal {
-  id: string;
-  name: string;
-}
+// interface Animal {
+//   id: string;
+//   name: string;
+// }
 
 interface InventoryItem {
   id: string;
@@ -55,12 +55,12 @@ type InventoryCategory = "Medical" | "Feed" | "Equipment";
 //   | "Transfer"
 //   | "Adjustment / Correction";
 
-const dummyAnimals: Animal[] = [
-  { id: "ATAF-121", name: "Ataf 121" },
-  { id: "ATAF-148", name: "Ataf 148" },
-  { id: "GOT-201", name: "Goat 201" },
-  { id: "SHP-77", name: "Sheep 77" },
-];
+// const dummyAnimals: Animal[] = [
+//   { id: "ATAF-121", name: "Ataf 121" },
+//   { id: "ATAF-148", name: "Ataf 148" },
+//   { id: "GOT-201", name: "Goat 201" },
+//   { id: "SHP-77", name: "Sheep 77" },
+// ];
 
 const inventoryCategoryOptions: InventoryCategory[] = ["Medical", "Feed", "Equipment"];
 

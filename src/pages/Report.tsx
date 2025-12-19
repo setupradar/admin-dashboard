@@ -31,14 +31,17 @@ interface InventoryItem {
   records: any[];
 }
 
+// interface LivestockCounts {
+//   totalLivestock: number;
+//   sickLivestock: number;
+// }
 
-
-interface HealthIndex {
-  overall: number;
-  status: string;
-  breakdown: Record<string, number>;
-  components: Array<{ name: string; value: number }>;
-}
+// interface HealthIndex {
+//   overall: number;
+//   status: string;
+//   breakdown: Record<string, number>;
+//   components: Array<{ name: string; value: number }>;
+// }
 
 interface OfftakeStats {
   totalDeaths: number;
@@ -60,7 +63,23 @@ interface Statistics {
   };
 }
 
-
+// interface FarmDetailsResponse {
+//   company: {
+//     id: string;
+//     fullName: string;
+//     email: string;
+//     phone: string;
+//     companyName: string;
+//     location: string;
+//   };
+//   healthIndex: HealthIndex;
+//   statistics: Statistics;
+//   recentDeaths: Array<{ cause: string; date: string }>;
+//   recentSickness: Array<any>;
+//   upcomingVaccinations: Array<any>;
+//   staff: Array<any>;
+//   activeTasks: Array<any>;
+// }
 
 interface ReportData {
   overallExpenses: number;
@@ -304,7 +323,7 @@ const Report: React.FC = () => {
   // Generate chart data from statistics
   const generateHealthIndicatorData = () => {
     if (reportData.statistics?.medical && reportData.statistics.livestock) {
-      return months.map((month, index) => {
+      return months.map((month, _index) => {
         // Use recovery rate or calculate from sick/total
         const recoveryRate = reportData.statistics!.medical.recoveryRate || 0;
         const baseScore = Math.max(0, Math.min(100, recoveryRate * 100));
@@ -328,7 +347,7 @@ const Report: React.FC = () => {
   const generatePopulationDynamicsData = () => {
     if (reportData.statistics?.offtake) {
       const offtake = reportData.statistics.offtake;
-      return months.map((month, index) => {
+      return months.map((month, _index) => {
         const baseSales = offtake.totalSales / 12;
         const baseDeaths = offtake.totalDeaths / 12;
         return {
@@ -342,7 +361,7 @@ const Report: React.FC = () => {
     }
 
     // Fallback calculation
-    return months.map((month, index) => ({
+    return months.map((month, _index) => ({
       month,
       births: Math.round(reportData.totalLivestock * 0.05 * (0.8 + Math.random() * 0.4)),
       acquisitions: Math.round(reportData.totalLivestock * 0.03 * (0.8 + Math.random() * 0.4)),

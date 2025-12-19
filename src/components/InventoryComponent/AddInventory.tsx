@@ -167,7 +167,7 @@ const AddNewInventoryItem: React.FC = () => {
       if (form.nextMaintenance) formData.append("nextMaintenance", form.nextMaintenance);
 
       // Add media files
-      form.files.forEach((file) => {
+      form.files.forEach((file, _index) => {
         formData.append(`media`, file);
       });
 

@@ -146,8 +146,8 @@ const FarmTeamMember: React.FC = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [users, setUsers] = useState<DisplayUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [, setError] = useState<string | null>(null);
-  const [, setTotalUsers] = useState(0);
+  const [_error, setError] = useState<string | null>(null);
+  const [_totalUsers, setTotalUsers] = useState(0);
   const [selectedRole, setSelectedRole] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   

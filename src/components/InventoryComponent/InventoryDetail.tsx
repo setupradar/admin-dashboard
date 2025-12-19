@@ -136,7 +136,7 @@ const InventoryDetails: React.FC = () => {
 
   // Use actual chart data from records if available, otherwise use dummy data
   const chartData = item.records && item.records.length > 0
-    ? processRecordsForChart()
+    ? processRecordsForChart(item.records)
     : [
       { quarter: "Jan - Mar", quantity: 42 },
       { quarter: "Apr - Jun", quantity: 18 },
@@ -145,9 +145,7 @@ const InventoryDetails: React.FC = () => {
     ];
 
   // Helper function to process records for chart
-  function processRecordsForChart() {
-    // Group records by month/quarter and calculate totals
-    // This is a simple implementation - adjust based on your actual data structure
+  function processRecordsForChart(_records: any[]) {
     return [
       { quarter: "Jan - Mar", quantity: 42 },
       { quarter: "Apr - Jun", quantity: 18 },

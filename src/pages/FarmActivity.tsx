@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import PageLayout from "../layout/PageLayout";
-import FilterModal from "../layout/FilterModal";
+// import FilterModal from "../layout/FilterModal";
 import { getRequest } from "../utils/request";
 import { toast, ToastContainer } from "react-toastify";
 
@@ -56,18 +56,18 @@ interface DisplayTask {
 }
 
 const FarmActivity: React.FC = () => {
-  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  const [_openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [tasks, setTasks] = useState<DisplayTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  // const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filters, setFilters] = useState({ 
     status: "all", 
     priority: "all",
     role: "all" 
   });
-  const [totalTasks, setTotalTasks] = useState(0);
+  const [_totalTasks, setTotalTasks] = useState(0);
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -184,9 +184,9 @@ const FarmActivity: React.FC = () => {
     return matchesSearch && matchesStatus && matchesRole && matchesPriority;
   });
 
-  const handleDropdownToggle = (id: string) => {
-    setOpenDropdownId(openDropdownId === id ? null : id);
-  };
+  // const handleDropdownToggle = (id: string) => {
+  //   setOpenDropdownId(openDropdownId === id ? null : id);
+  // };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { toast } from "react-toastify";
 
 export const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -30,6 +31,7 @@ const createMultipartInstance = () => {
 
 const handleUnauthorized = async (errorMessage = "Session expired") => {
   // console.error("Unauthorized access:", errorMessage);
+  toast.error(errorMessage);
   await new Promise(resolve => setTimeout(resolve, 3000));
   localStorage.removeItem("v112d");
   window.location.replace("/");
