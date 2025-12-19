@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import InventoryChart, { type ChartSeries } from "../Charts/InventoryChart";
 import { Calendar, Info, MoreVertical, Tag, User } from "lucide-react";
 import { StatCard } from "../components/StatCard";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import RequestReportModal from "../layout/RequestProgressModal";
 import { getRequest } from "../utils/request";
 import useStore from "../state/store";
@@ -159,7 +159,7 @@ const diseaseBreakdown = [
 ];
 
 const OverallHealthRecord: React.FC = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const { user } = useStore();
   const companyId = user?.companyId;
   
@@ -192,7 +192,7 @@ const OverallHealthRecord: React.FC = () => {
         // Generate sickness trend data from statistics
         if (response.data.statistics) {
           const stats = response.data.statistics;
-          const trend = months.map((month, index) => {
+          const trend = months.map((month, _index) => {
             // Distribute sickness and mortality data across months
             const baseSickness = stats.medical.totalSicknessCases / 12;
             const baseMortality = stats.offtake.totalDeaths / 12;
@@ -339,9 +339,9 @@ const OverallHealthRecord: React.FC = () => {
     };
   }, []);
 
-  const handleNavigation = (id: string, action: string) => {
-    navigate(`/livestock/livestockdetails/${id}/${action}`);
-  };
+  // const handleNavigation = (id: string, action: string) => {
+  //   navigate(`/livestock/livestockdetails/${id}/${action}`);
+  // };
 
   // Calculate disease breakdown from death causes
   const calculateDiseaseBreakdown = () => {

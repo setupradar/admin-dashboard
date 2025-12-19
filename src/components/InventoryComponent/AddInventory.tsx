@@ -99,13 +99,13 @@ const AddNewInventoryItem: React.FC = () => {
   ) => setForm((prev) => ({ ...prev, [key]: val }));
 
   // Calculate total cost (for display only)
-  const totalCost = useMemo(() => {
-    const q = parseFloat(form.quantity || "0");
-    const p = parseFloat(form.ppu || "0");
-    if (Number.isNaN(q) || Number.isNaN(p)) return "";
-    const v = (q * p).toFixed(2);
-    return v === "0.00" ? "" : v;
-  }, [form.quantity, form.ppu]);
+  // const totalCost = useMemo(() => {
+  //   const q = parseFloat(form.quantity || "0");
+  //   const p = parseFloat(form.ppu || "0");
+  //   if (Number.isNaN(q) || Number.isNaN(p)) return "";
+  //   const v = (q * p).toFixed(2);
+  //   return v === "0.00" ? "" : v;
+  // }, [form.quantity, form.ppu]);
 
   const validateStep = (s: Step) => {
     const e: Record<string, string> = {};
@@ -167,7 +167,7 @@ const AddNewInventoryItem: React.FC = () => {
       if (form.nextMaintenance) formData.append("nextMaintenance", form.nextMaintenance);
       
       // Add media files
-      form.files.forEach((file, index) => {
+      form.files.forEach((file, _index) => {
         formData.append(`media`, file);
       });
 

@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 // import { lazy, Suspense } from 'react';
 import { ToastContainer } from "react-toastify";
 import SignIn from "./pages/onboarding/SignIn";
-import EmailComponent from "./components/AuthComponent/EmailPackage";
+// import EmailComponent from "./components/AuthComponent/EmailPackage";
 import AccountSecurity from "./components/AuthComponent/AccountSecurity";
 import SignUp from "./pages/onboarding/SignUp";
 import Dashboard from "./pages/Dashboard";

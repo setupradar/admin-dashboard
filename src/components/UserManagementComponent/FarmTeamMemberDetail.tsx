@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import PageLayout from "../../layout/PageLayout";
-import OnboardButton from "../OnboardButton";
+// import OnboardButton from "../OnboardButton";
 import InventoryChart from "../../Charts/InventoryChart";
-import { getRequest, delRequest } from "../../utils/request";
+import { getRequest } from "../../utils/request";
 import { toast, ToastContainer } from "react-toastify";
 import useStore from "../../state/store";
 
@@ -381,9 +381,9 @@ const FarmTeamMemberDetail: React.FC = () => {
     )?.count || 0;
 
     // Get animals in treatment count (healthStatus = "IN_TREATMENT")
-    const inTreatmentCount = stats.livestock.healthBreakdown?.find(
-      item => item.healthStatus === "IN_TREATMENT"
-    )?.count || 0;
+    // const inTreatmentCount = stats.livestock.healthBreakdown?.find(
+    //   item => item.healthStatus === "IN_TREATMENT"
+    // )?.count || 0;
 
     return {
       totalRecords: stats.livestock.total || 0, 
@@ -469,10 +469,10 @@ const FarmTeamMemberDetail: React.FC = () => {
   };
 
   // Get farm ID for display
-  const getFarmIdForDisplay = () => {
-    if (!teamMember) return "N/A";
-    return teamMember.id;
-  };
+  // const getFarmIdForDisplay = () => {
+  //   if (!teamMember) return "N/A";
+  //   return teamMember.id;
+  // };
 
   const overviewStats = calculateOverviewStats();
   const financeTotals = calculateFinanceTotals();

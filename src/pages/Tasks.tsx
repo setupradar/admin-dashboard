@@ -240,9 +240,9 @@ const TaskManagement = () => {
     };
   }, []);
 
-  const handleNavigation = (id: string, action: string) => {
-    navigate(`/livestock/livestockdetails/${id}/${action}`);
-  };
+  // const handleNavigation = (id: string, action: string) => {
+  //   navigate(`/livestock/livestockdetails/${id}/${action}`);
+  // };
 
   const handleViewDetails = (task: ApiTask) => {
     setSelectedTask(convertToTaskModalFormat(task));

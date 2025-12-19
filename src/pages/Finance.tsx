@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, ChevronDown, CirclePlus, MoreVertical, PlusCircle } from "lucide-react";
+import { Calendar, ChevronDown, CirclePlus, } from "lucide-react";
 import { StatCard } from "../components/StatCard";
 import PageLayout from "../layout/PageLayout";
-import InventoryChart, { type ChartSeries } from "../Charts/InventoryChart";
+import InventoryChart from "../Charts/InventoryChart";
 import { useNavigate } from "react-router-dom";
 import { getRequest } from "../utils/request";
 import SectionLoader from "../components/SectionLoader";
@@ -43,7 +43,7 @@ const Finance: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabKey>("Performance");
   const [search, setSearch] = useState("");
-  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  const [_openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [rangeLabel, setRangeLabel] = useState("12 months");
 
@@ -142,7 +142,7 @@ const Finance: React.FC = () => {
       .sort((a, b) => b.value - a.value); // Sort by percentage descending
   }, [transactions]);
 
-  const handleDropdownToggle = (id: string) => setOpenDropdownId(openDropdownId === id ? null : id);
+  // const handleDropdownToggle = (id: string) => setOpenDropdownId(openDropdownId === id ? null : id);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

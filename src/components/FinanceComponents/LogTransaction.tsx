@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import PageLayout from "../../layout/PageLayout";
 import OnboardButton from "../OnboardButton";
-import SuccessModal from "../../layout/SuccessModal";
+// import SuccessModal from "../../layout/SuccessModal";
 import { postMultipartRequest } from "../../utils/request";
 import { toast, ToastContainer } from "react-toastify";
 import ButtonLoader from "../ButtonLoader";
@@ -33,7 +33,7 @@ const LogTransaction: React.FC = () => {
   const [step, setStep] = useState<Step>(1);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [openModal, setOpenModal] = useState(false);
+  // const [openModal, setOpenModal] = useState(false);
   const [showTransactionTypeList, setShowTransactionTypeList] = useState(false);
   
   const { user } = useStore();
@@ -129,7 +129,7 @@ const LogTransaction: React.FC = () => {
     });
     setStep(1);
     setErrors({});
-    setOpenModal(false);
+    // setOpenModal(false);
     setShowTransactionTypeList(false);
   };
 
@@ -170,7 +170,7 @@ const LogTransaction: React.FC = () => {
       formData.append("partyName", form.partyName);
       
       // Add media files
-      form.files.forEach((file, index) => {
+      form.files.forEach((file, _index) => {
         formData.append(`media`, file);
       });
 
@@ -188,7 +188,7 @@ const LogTransaction: React.FC = () => {
       
       if (response.success) {
         toast.success("Transaction recorded successfully!");
-        setOpenModal(true);
+        // setOpenModal(true);
       } else {
         toast.error(response.message || "Failed to record transaction");
       }

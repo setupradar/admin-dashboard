@@ -145,7 +145,7 @@ interface ActivityLogItem {
       ];
 
   // Helper function to process records for chart
-  function processRecordsForChart(records: any[]) {
+  function processRecordsForChart(_records: any[]) {
     // Group records by month/quarter and calculate totals
     // This is a simple implementation - adjust based on your actual data structure
     return [
