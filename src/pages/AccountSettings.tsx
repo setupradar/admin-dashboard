@@ -135,8 +135,7 @@ const AccountSettings: React.FC = () => {
         try {
             const formData = new FormData();
             formData.append('file', file);
-            
-            // You'll need to implement your image upload endpoint
+        
             // const response = await postRequest('/upload/avatar', formData, true);
             // if (response.success) {
             //     setAvatarPreview(response.data.url);

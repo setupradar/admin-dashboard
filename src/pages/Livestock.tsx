@@ -263,7 +263,12 @@ const Livestock: React.FC = () => {
   }, [fetchLivestockData]);
 
   const handleNavigation = (livestock: Livestock, action: string) => {
-    navigate(`/livestock/livestockdetails/${livestock.id}/${action}`, {
+    navigate(`/livestock/${livestock.id}/${action}`, {
+      state: { livestockData: livestock }
+    });
+  };
+  const handleProfileNavigation = (livestock: Livestock) => {
+    navigate(`/livestock/${livestock.id}/`, {
       state: { livestockData: livestock }
     });
   };
@@ -446,7 +451,7 @@ const Livestock: React.FC = () => {
                               >
                                 <div className="flex flex-col">
                                   <button
-                                    onClick={() => handleNavigation(item, "profile")}
+                                    onClick={() => handleProfileNavigation(item)}
                                     className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
                                   >
                                     View profile

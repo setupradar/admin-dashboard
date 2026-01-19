@@ -38,7 +38,7 @@ const OnboardInput: React.FC<inputType> = ({
         required
         className={`${
           showBor ? "border-0" : "border-0"
-        } border-inputColor bg-[#f1f1f1] rounded-md p-4 outline-none w-full text-sm text-[#000000] autofill:bg-[#f1f1f1] autofill:text-[#000000]`}
+        } border-inputColor bg-[#f1f1f1] rounded-md p-4 outline-none w-full text-sm text-black autofill:bg-[#f1f1f1] autofill:text-black`}
       />
 
       {error && <div className="text-red-600 text-sm">{error}</div>}

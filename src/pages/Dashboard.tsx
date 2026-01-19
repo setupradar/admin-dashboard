@@ -220,7 +220,7 @@ export default function Dashboard() {
     });
   };
 
-  if (isLoading) return <PageLoader />;
+  // if (isLoading) return <PageLoader />;
 
   return (
     <PageLayout>
@@ -249,8 +249,8 @@ export default function Dashboard() {
               {/* Stats Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Total livestock */}
-                <div className="bg-white shadow rounded-xl overflow-hidden">
-                  <div className="p-4">
+                <div className="bg-white shadow rounded-xl overflow-hidden flex flex-col">
+                  <div className="p-4 flex-grow">
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-medium text-gray-500">
                         Total livestock
@@ -260,15 +260,15 @@ export default function Dashboard() {
                     <h2 className="text-2xl font-bold mt-2 text-black">
                       {livestockData?.totalLivestock ?? 0}
                     </h2>
-                    <p className="text-sm text-gray-500 flex items-center mt-2 gap-1">
+                    <p className="text-xs text-gray-500 flex items-center mt-2 gap-1">
                       <img src={badgepic} alt="Badge" className="w-8 h-4" />
                       Add animals to view
                     </p>
                   </div>
 
                   <div
-                    className="bg-[#F1F1F1] px-4 py-3 mt-2 rounded-b-xl cursor-pointer"
-                    onClick={() => console.log('performance report')}
+                    className="bg-[#F1F1F1] px-4 py-3 rounded-b-xl cursor-pointer"
+                    onClick={() => navigate('/reports')}
                   >
                     <div className="flex justify-between items-center">
                       <p className="text-sm text-black font-semibold hover:underline">
@@ -280,8 +280,8 @@ export default function Dashboard() {
                 </div>
 
                 {/* Track health */}
-                <div className="bg-white shadow rounded-xl overflow-hidden">
-                  <div className="p-4">
+                <div className="bg-white shadow rounded-xl overflow-hidden flex flex-col">
+                  <div className="p-4  flex-grow">
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-medium text-gray-500">
                         Track health
@@ -298,8 +298,8 @@ export default function Dashboard() {
                   </div>
 
                   <div
-                    className="bg-[#F1F1F1] px-4 py-3 mt-2 rounded-b-xl cursor-pointer"
-                    onClick={() => console.log('health report')}
+                    className="bg-[#F1F1F1] px-4 py-3 rounded-b-xl cursor-pointer"
+                    onClick={() => navigate('/health/overall')}
                   >
                     <div className="flex justify-between items-center">
                       <p className="text-sm text-black font-semibold hover:underline">
@@ -311,8 +311,8 @@ export default function Dashboard() {
                 </div>
 
                 {/* Total sales */}
-                <div className="bg-white shadow rounded-xl overflow-hidden">
-                  <div className="p-4">
+                <div className="bg-white shadow rounded-xl overflow-hidden flex flex-col">
+                  <div className="p-4 flex-grow">
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-medium text-gray-500">
                         Total sales
@@ -327,8 +327,8 @@ export default function Dashboard() {
                   </div>
 
                   <div
-                    className="bg-[#F1F1F1] px-4 py-3 mt-2 rounded-b-xl cursor-pointer"
-                    onClick={() => console.log('finances')}
+                    className="bg-[#F1F1F1] px-4 py-3 rounded-b-xl cursor-pointer"
+                    onClick={() => navigate('/finance')}
                   >
                     <div className="flex justify-between items-center">
                       <p className="text-sm text-black font-semibold hover:underline">

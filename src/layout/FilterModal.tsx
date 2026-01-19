@@ -20,7 +20,8 @@ const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply }) => 
   const handleClear = () => {
     setSelectedType("all");
     setSelectedHealth("all");
-    onClose();
+    onApply({ type: selectedType, health: selectedHealth });
+    // onClose();
   };
 
   const handleApply = () => {
