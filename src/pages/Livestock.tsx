@@ -3,11 +3,13 @@ import PageLayout from "../layout/PageLayout";
 import { MoreVertical, Plus, Filter, ChevronDown, FilePlus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import FilterModal from "../layout/FilterModal";
-import { getRequest } from "../utils/request";
+import { getRequest, postRequest } from "../utils/request";
 import SectionLoader from "../components/SectionLoader";
 import OnboardButton from "../components/OnboardButton";
+import { createSlug } from "../utils/slug";
+import { toast, ToastContainer } from "react-toastify";
+import { createCSVExportHandler, type CSVHeader } from "../utils/csvExport";
 
-// Interface based on your API response
 interface Livestock {
   id: string;
   tagId: string;
@@ -46,8 +48,10 @@ interface ApiResponse {
   };
 }
 
-// Sort options type
 type SortOption = 'recently-added' | 'ascending' | 'descending' | 'health-status';
+
+
+
 
 const Livestock: React.FC = () => {
   const navigate = useNavigate();
@@ -71,10 +75,69 @@ const Livestock: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const sortRef = useRef<HTMLDivElement | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   const PAGE_SIZE = 10;
 
-  // Fetch livestock data 
+
+const livestockCSVHeaders: CSVHeader[] = [
+  { key: 'tagId', label: 'Tag ID' },
+  { key: 'type', label: 'Type' },
+  { key: 'breed', label: 'Breed' },
+  { key: 'gender', label: 'Gender' },
+  { key: 'birthDate', label: 'Birth Date' },
+  { key: 'age', label: 'Age' }, 
+  { key: 'healthStatus', label: 'Health Status' },
+  { key: 'weight', label: 'Weight (kg)' },
+  { key: 'livestockSource', label: 'Source' },
+  { key: 'livestockPurpose', label: 'Purpose' },
+  { key: 'isSick', label: 'Is Sick' },
+  { key: 'isTreatment', label: 'In Treatment' },
+  { key: 'addedBy.fullName', label: 'Added By' },
+  { key: 'addedBy.email', label: 'Added By Email' },
+  { key: 'createdAt', label: 'Date Added' },
+  { key: 'updatedAt', label: 'Last Updated' }
+];
+
+const handleCSVExport = createCSVExportHandler(livestockData, {
+  filename: 'livestock_records',
+  headers: livestockCSVHeaders,
+  transformData: (data) => {
+    return data.map(item => ({
+      ...item,
+      birthDate: formatDate(item.birthDate),
+      createdAt: formatDate(item.createdAt),
+      updatedAt: formatDate(item.updatedAt),
+      age: calculateAge(item.birthDate),
+      isSick: item.isSick ? 'Yes' : 'No',
+      isTreatment: item.isTreatment ? 'Yes' : 'No',
+      'addedBy.fullName': item.addedBy.fullName,
+      'addedBy.email': item.addedBy.email
+    }));
+  },
+  onSuccess: (filename, recordCount) => {
+    toast.success(`Exported ${recordCount} records to ${filename}.csv`);
+  },
+  onError: (error) => {
+    toast.error(`Failed to export CSV: ${error.message}`);
+  }
+});
+
+const handleExportClick = async () => {
+  if (livestockData.length === 0) {
+    toast.error('No data available to export');
+    return;
+  }
+  
+  setIsExporting(true);
+  try {
+    await handleCSVExport();
+  } finally {
+    setIsExporting(false);
+  }
+};
+
+
   const fetchLivestockData = useCallback(async (page: number = 1, isLoadMore: boolean = false): Promise<void> => {
     if (isLoadMore) {
       setLoadingMore(true);
@@ -84,6 +147,7 @@ const Livestock: React.FC = () => {
 
     try {
       const response: ApiResponse = await getRequest(`/livestock?page=${page}&limit=${PAGE_SIZE}`);
+      console.log("Livestock data fetched:", response);
 
       if (response.success) {
         const newLivestock = response.data.livestock || [];
@@ -97,7 +161,6 @@ const Livestock: React.FC = () => {
 
         setTotalLivestock(pagination.total);
 
-        // Check if there's more data
         if (page >= pagination.pages || newLivestock.length < PAGE_SIZE) {
           setHasMore(false);
         } else {
@@ -135,7 +198,7 @@ const Livestock: React.FC = () => {
     }
   }, [loadingMore, hasMore, loadMoreData]);
 
-  // Sort data based on selected option
+
   const sortData = useCallback((data: Livestock[], sortOption: SortOption): Livestock[] => {
     const sortedData = [...data];
 
@@ -166,7 +229,6 @@ const Livestock: React.FC = () => {
     }
   }, []);
 
-  // Filter and sort data
   const filteredData = React.useMemo(() => {
     const filtered = livestockData.filter((item) => {
       const matchesSearch =
@@ -187,7 +249,7 @@ const Livestock: React.FC = () => {
     return sortData(filtered, sortBy);
   }, [livestockData, search, filters, sortBy, sortData]);
 
-  // Calculate age from birthDate
+
   const calculateAge = (birthDate: string): string => {
     const birth = new Date(birthDate);
     const now = new Date();
@@ -205,7 +267,6 @@ const Livestock: React.FC = () => {
     }
   };
 
-  // Format date
   const formatDate = (isoString: string): string => {
     const date = new Date(isoString);
     return date.toLocaleDateString("en-US", {
@@ -258,25 +319,85 @@ const Livestock: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    // Fetch initial data when component mounts
     fetchLivestockData(1, false);
   }, [fetchLivestockData]);
 
-  const handleNavigation = (livestock: Livestock, action: string) => {
-    navigate(`/livestock/${livestock.id}/${action}`, {
-      state: { livestockData: livestock }
-    });
+
+  const handleWeightUpdateRequest = async (livestockId: string) => {
+    try{
+      const response = await postRequest(`/notifications/${livestockId}/weight-update`,
+        {
+          additionalNotes: "Kindly send the update of the livestock weight"
+        });
+
+      if(response.success){
+        toast.success(response.message || "Weight update request sent successfully.");
+        setOpenDropdownId(null);
+      } else {
+        toast.error(response.message || "Failed to send weight update request.");
+      }
+    } catch (error: any) {
+      console.error("Error sending weight update request:", error);
+      toast.error(error.message || "An error occurred while sending the weight update request.");
+    }
   };
+  
+
+  const handleHealthUpdateRequest = async (livestockId: string) => {
+    try {
+      const response = await postRequest(`/notifications/${livestockId}/request-health-update`, 
+        {
+          additionalNotes: "Kindly send the update of the livestock health status"
+        });
+        if(response.success){
+          toast.success(response.message || "Health update request sent successfully.");
+          setOpenDropdownId(null);
+        } else {
+          toast.error(response.message || "Failed to send health update request.");
+        }
+    } catch (error: any) {
+      console.error("Error sending health update request:", error);
+      toast.error(error.message || "An error occurred while sending the health update request.");
+    }
+  };
+
+    const handleNavigation = (livestock: Livestock, action: string) => {
+      switch(action) {
+        case "weight":
+          handleWeightUpdateRequest(livestock.id);
+          break;
+        case "health":
+          handleHealthUpdateRequest(livestock.id);
+          break;
+        case "treatment":
+        //   const slug = createSlug(livestock);
+        // navigate(`/livestock/${slug}/${action}`, {
+        //   state: { livestockId: livestock.id }
+        // });
+          navigate(`/livestock/${livestock.id}/treatment`, {
+            state: { livestockData: livestock }
+          });
+          break;
+        default:
+          break;
+      }
+    };
+  // const handleNavigation = (livestock: Livestock, action: string) => {
+  //   navigate(`/livestock/${livestock.id}/${action}`, {
+  //     state: { livestockData: livestock }
+  //   });
+  // };
   const handleProfileNavigation = (livestock: Livestock) => {
     navigate(`/livestock/${livestock.id}/`, {
       state: { livestockData: livestock }
     });
+
   };
 
   return (
     <PageLayout>
       <div className="w-full min-h-screen flex flex-col">
-        {/* Header Section */}
+        <ToastContainer />  
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
           <div className="flex-1 min-w-0">
             <h2 className="text-2xl sm:text-xl font-bold text-gray-900 truncate">
@@ -286,18 +407,25 @@ const Livestock: React.FC = () => {
               Overview and management of all animals in your herd.
             </p>
           </div>
-
           <div className="flex flex-row xs:flex-row gap-2 flex-shrink-0">
             <OnboardButton
-              click={() => console.log("Export CSV")}
+              click={handleExportClick}
               text={
                 <div className="flex items-center gap-2">
-                  <FilePlus className="w-4 h-4" />
+                  {isExporting ? (
+                    <div className="w-4 h-4 border-2 border-gray-300 border-t-[#1D4D4F] rounded-full animate-spin" />
+                  ) : (
+                    <FilePlus className="w-4 h-4" />
+                  )}
                   Export CSV
+                  {livestockData.length > 0 && ` (${livestockData.length})`}
                 </div>
               }
               type="button"
-              className="border border-[#1D4D4F]  text-black rounded-lg bg-transparent"
+              className={`border border-[#1D4D4F] text-black rounded-lg bg-transparent ${
+                isExporting || livestockData.length === 0 ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
+              disable={isExporting || livestockData.length === 0}
             />
 
             <OnboardButton
@@ -314,7 +442,6 @@ const Livestock: React.FC = () => {
           </div>
         </div>
 
-        {/* Search + Filter + Sort */}
         <div className="h-screen border border-[#E6E6E6] rounded-lg overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
             <p className="mt-1 text-sm font-medium text-gray-700 px-4 py-3">
@@ -377,8 +504,7 @@ const Livestock: React.FC = () => {
               </div>
             </div>
           </div>
-
-          {/* Table with Infinite Scroll */}
+          
           {loading ? (
             <div className="flex items-center justify-center">
               <SectionLoader />
@@ -471,12 +597,12 @@ const Livestock: React.FC = () => {
                                     Request health status
                                   </button>
 
-                                  <button
+                                  {/* <button
                                     onClick={() => handleNavigation(item, "treatment")}
                                     className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-gray-700 transition-colors border-b border-gray-100"
                                   >
                                     Record treatment
-                                  </button>
+                                  </button> */}
 
                                   <button
                                     onClick={() => navigate("/tasks/addtask")}

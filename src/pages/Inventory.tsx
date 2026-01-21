@@ -11,6 +11,8 @@ import PageLayout from "../layout/PageLayout";
 import { useNavigate } from "react-router-dom";
 import { getRequest } from "../utils/request";
 import SectionLoader from "../components/SectionLoader";
+import { createCSVExportHandler, type CSVHeader } from "../utils/csvExport";
+import { toast } from "react-toastify";
 
 type TabKey = "feed" | "medical" | "equipment";
 
@@ -45,7 +47,7 @@ interface ApiResponse {
   };
 }
 
-// Format date for display
+
 const formatDate = (isoString: string): string => {
   if (!isoString) return 'N/A';
   const date = new Date(isoString);
@@ -92,12 +94,71 @@ const Inventory: React.FC = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [_totalItems, setTotalItems] = useState(0);
   const [openDropdownId, setOpenDropdownId] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const recordBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // Fetch all items with pagination
+  const inventoryCSVHeaders:CSVHeader[] = [
+    { key: "name", label: "Item Name" },
+    { key: "type", label: "Item Type" },
+    { key: "currentQuantity", label: "Current Quantity" },
+    { key: "unit", label: "Unit" },
+    { key: "purchasePrice", label: "Purchase Price" },
+    { key: "reorderPoint", label: "Reorder Point" },
+    { key: "supplier", label: "Supplier" },
+    { key: "estimatedValue", label: "Estimated Value" },
+    { key: "status", label: "Status" },
+    { key: "notes", label: "Notes" },
+    { key: "createdAt", label: "Date Created" },
+    { key: "updatedAt", label: "Last Updated" },
+  ];
+
+   const handleCSVExport = createCSVExportHandler(allItems, {
+    filename: 'inventory_records',
+    headers: inventoryCSVHeaders,
+    transformData: (data) => {
+      return data.map(item => {
+        const status = getStatus(item.currentQuantity, item.reorderPoint);
+        const estimatedValue = item.currentQuantity * item.purchasePrice;
+        
+        return {
+          ...item,
+          estimatedValue: currency(estimatedValue),
+          status: status,
+          purchasePrice: currency(item.purchasePrice),
+          createdAt: formatDate(item.createdAt),
+          updatedAt: formatDate(item.updatedAt),
+          currentQuantity: `${item.currentQuantity.toFixed(1)} ${item.unit}`,
+          reorderPoint: `${item.reorderPoint} ${item.unit}`
+        };
+      });
+    },
+    onSuccess: (filename, recordCount) => {
+      toast.success(`Exported ${recordCount} inventory records to ${filename}.csv`);
+    },
+    onError: (error) => {
+      toast.error(`Failed to export CSV: ${error.message}`);
+    }
+  });
+
+
+  const handleExportClick = async () => {
+    if (allItems.length === 0) {
+      toast.error('No inventory data available to export');
+      return;
+    }
+    
+    setIsExporting(true);
+    try {
+      await handleCSVExport();
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+
   const fetchItems = async (page: number = 1, append: boolean = false) => {
     if (page === 1) {
       setLoading(true);
@@ -107,6 +168,7 @@ const Inventory: React.FC = () => {
 
     try {
       const response = await getRequest(`inventory/items?page=${page}`) as ApiResponse;
+      console.log("Fetched inventory items:", response);
       if (response.success) {
         if (append) {
           setAllItems(prev => [...prev, ...response.data.items]);
@@ -125,35 +187,27 @@ const Inventory: React.FC = () => {
     }
   };
 
-  // Fetch initial items
   useEffect(() => {
     fetchItems(1, false);
   }, []);
 
-  // Load more items
   const loadMoreItems = () => {
     if (loadingMore || currentPage >= totalPages) return;
     fetchItems(currentPage + 1, true);
   };
 
-  // Calculate all summary statistics
   const calculateSummaries = useMemo(() => {
-    // Total inventory value (sum of purchasePrice * currentQuantity for all types)
     const totalInventoryValue = allItems.reduce((sum, item) =>
       sum + (item.currentQuantity * item.purchasePrice), 0
     );
-
-    // Low stock alert (all types where currentQuantity <= reorderPoint)
     const lowStockCount = allItems.filter(item =>
       item.currentQuantity <= item.reorderPoint
     ).length;
 
-    // Equipment due maintenance (EQUIPMENT type where currentQuantity <= reorderPoint)
     const equipmentMaintenanceCount = allItems.filter(item =>
       item.type === "EQUIPMENT" && item.currentQuantity <= item.reorderPoint
     ).length;
 
-    // Feed-specific calculations
     const feedItems = allItems.filter(item => item.type === "FEED");
     const feedTotalValue = feedItems.reduce((sum, item) =>
       sum + (item.currentQuantity * item.purchasePrice), 0
@@ -165,8 +219,8 @@ const Inventory: React.FC = () => {
       sum + item.currentQuantity, 0
     );
 
-    // Medical-specific calculations
     const medicalItems = allItems.filter(item => item.type === "MEDICINE");
+    // console.log("Medical Items:", medicalItems);
     const medicalTotalValue = medicalItems.reduce((sum, item) =>
       sum + (item.currentQuantity * item.purchasePrice), 0
     );
@@ -174,31 +228,26 @@ const Inventory: React.FC = () => {
       item.currentQuantity <= item.reorderPoint
     ).length;
 
-    // Equipment-specific calculations
     const equipmentItems = allItems.filter(item => item.type === "EQUIPMENT");
     const equipmentTotalValue = equipmentItems.reduce((sum, item) =>
       sum + (item.currentQuantity * item.purchasePrice), 0
     );
 
     return {
-      // Top summary cards
       overall: {
         totalValue: totalInventoryValue,
         lowStockCount,
         equipmentMaintenanceCount,
       },
-      // Feed tab
       feed: {
         totalValue: feedTotalValue,
         lowStockCount: feedLowStockCount,
         totalQuantity: feedTotalQuantity,
       },
-      // Medical tab
       medical: {
         totalValue: medicalTotalValue,
         lowStockCount: medicalLowStockCount,
       },
-      // Equipment tab
       equipment: {
         totalValue: equipmentTotalValue,
       }
@@ -226,7 +275,6 @@ const Inventory: React.FC = () => {
     );
   }, [filteredByTab, search]);
 
-  // Infinite scroll handler
   const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     if (!loadingMore && currentPage < totalPages &&
@@ -234,37 +282,134 @@ const Inventory: React.FC = () => {
       loadMoreItems();
     }
   };
+  const formatMonth = (dateString: string): string => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { month: 'short' });
+};
 
-  // Chart data per tab
+
+const getLastMonths = (monthsCount: number): Array<{month: string, index: number}> => {
+  const months = [];
+  const now = new Date();
+  
+  for (let i = monthsCount - 1; i >= 0; i--) {
+    const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({
+      month: date.toLocaleDateString('en-US', { month: 'short' }),
+      index: i
+    });
+  }
+  
+  return months;
+};
+
   const chartData = useMemo(() => {
-    // Group items by name for chart
-    const groupedData = filteredByTab.reduce((acc, item) => {
-      if (!acc[item.name]) {
-        acc[item.name] = 0;
-      }
-      acc[item.name] += item.currentQuantity;
-      return acc;
-    }, {} as Record<string, number>);
+  if (filteredByTab.length === 0) {
+    return [];
+  }
 
-    // Convert to chart format (limit to first 12 items)
-    const chartItems = Object.entries(groupedData).slice(0, 12);
+  // For Equipment tab - show current quantity per equipment
+  if (tab === "equipment") {
+    const equipmentData = filteredByTab
+      .filter(item => item.type === "EQUIPMENT")
+      .sort((a, b) => b.currentQuantity - a.currentQuantity)
+      .slice(0, 8) // Limit to top 8 equipment for readability
+      .map(item => ({
+        name: item.name,
+        quantity: item.currentQuantity,
+        unit: item.unit,
+        updatedAt: formatDate(item.updatedAt),
+        month: formatMonth(item.updatedAt) 
+      }));
 
-    if (tab === "feed" || tab === "medical") {
-      return monthLabels.map((month, index) => {
-        const item = chartItems[index];
-        return {
+    const monthlyData = equipmentData.reduce((acc, item) => {
+      const month = item.month;
+      if (!acc[month]) {
+        acc[month] = {
           month,
-          qty: item ? item[1] : Math.round(10 + (index * 37) % 250)
+          events: 0,
+          equipment: []
         };
-      });
-    }
+      }
+      acc[month].events += 1; // Count equipment updates
+      acc[month].equipment.push(item.name);
+      return acc;
+    }, {} as Record<string, any>);
 
-    // Equipment tab uses maintenance events (static for now)
-    return quarterLabels.map((q, i) => ({
-      month: q,
-      events: [45, 15, 12, 20][i]
+    return Object.values(monthlyData).map((data: any) => ({
+      month: data.month,
+      events: data.events,
+      equipmentCount: data.events
     }));
-  }, [tab, filteredByTab]);
+  }
+
+  // For Feed and Medical tabs - show current quantity per item over time
+  if (tab === "feed" || tab === "medical") {
+    // Get items for this tab and sort by updatedAt (most recent first)
+    const items = filteredByTab
+      .filter(item => tab === "feed" ? item.type === "FEED" : item.type === "MEDICINE")
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+      // .slice(0, 10); // Limit to 10 items for readability
+
+    // If we have items, create data points for each
+    if (items.length > 0) {
+      // Group by month to see trends
+      const monthlyData = items.reduce((acc, item) => {
+        const month = formatMonth(item.updatedAt);
+        const monthKey = month;
+        
+        if (!acc[monthKey]) {
+          acc[monthKey] = {
+            month: monthKey,
+            totalQuantity: 0,
+            itemCount: 0,
+            items: []
+          };
+        }
+        
+        acc[monthKey].totalQuantity += item.currentQuantity;
+        acc[monthKey].itemCount += 1;
+        acc[monthKey].items.push({
+          name: item.name,
+          quantity: item.currentQuantity
+        });
+        
+        return acc;
+      }, {} as Record<string, any>);
+
+      // Convert to array and sort by month
+      const monthlyArray = Object.values(monthlyData);
+      
+      // If we don't have enough months, create a time series
+      if (monthlyArray.length < 3) {
+        // Get last 6 months of data for items
+        const last6Months = getLastMonths(6);
+        
+        return last6Months.map(monthData => {
+          // Find items updated in this month
+          const monthItems = items.filter(item => 
+            formatMonth(item.updatedAt) === monthData.month
+          );
+          
+          return {
+            month: monthData.month,
+            qty: monthItems.reduce((sum, item) => sum + item.currentQuantity, 0),
+            itemCount: monthItems.length
+          };
+        });
+      }
+
+      return monthlyArray.map((data: any) => ({
+        month: data.month,
+        qty: data.totalQuantity,
+        itemCount: data.itemCount
+      }));
+    }
+  }
+
+  // Fallback: If no real data, return empty
+  return [];
+}, [tab, filteredByTab]);
 
   // Tab-specific summary cards
   const tabSummary = useMemo(() => {
@@ -350,15 +495,15 @@ const Inventory: React.FC = () => {
     };
   }, [openDropdownId]);
 
-  if (loading && currentPage === 1) {
-    return (
-      <PageLayout>
-        <div className="flex w-full min-h-screen bg-[#f6faf7] justify-center items-center px-5 py-5">
-          <SectionLoader />
-        </div>
-      </PageLayout>
-    );
-  }
+  // if (loading && currentPage === 1) {
+  //   return (
+  //     <PageLayout>
+  //       <div className="flex w-full min-h-screen bg-[#f6faf7] justify-center items-center px-5 py-5">
+  //         <SectionLoader />
+  //       </div>
+  //     </PageLayout>
+  //   );
+  // }
 
   return (
     <PageLayout>
@@ -372,9 +517,22 @@ const Inventory: React.FC = () => {
             </p>
           </div>
           <div className="flex gap-3 items-stretch md:items-center">
-            <button className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
-              <FileDown className="h-4 w-4" />
+            <button 
+              onClick={handleExportClick}
+              disabled={isExporting || allItems.length === 0}
+              className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${
+                isExporting || allItems.length === 0 
+                  ? 'opacity-50 cursor-not-allowed' 
+                  : 'hover:bg-gray-50'
+              }`}
+            >
+              {isExporting ? (
+                <div className="w-4 h-4 border-2 border-gray-300 border-t-[#1D4D4F] rounded-full animate-spin" />
+              ) : (
+                <FileDown className="h-4 w-4" />
+              )}
               Export CSV
+              {allItems.length > 0 && ` (${allItems.length})`}
             </button>
             <div className="relative">
               <button
@@ -446,7 +604,12 @@ const Inventory: React.FC = () => {
           </div>
         </div>
 
-        {/* Top summary cards */}
+        { loading && currentPage === 1 ? (
+            <div className="min-h-[40vh] flex items-center justify-center">
+              <SectionLoader />
+            </div>
+          ) : (
+          <>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="rounded-lg border border-[#E6E6E6] bg-white p-4">
             <p className="text-xs text-gray-500">Total inventory value</p>
@@ -506,29 +669,39 @@ const Inventory: React.FC = () => {
           ))}
         </div>
 
-        {/* Chart block */}
         <div className="mt-6 rounded-lg border border-[#E6E6E6] bg-white p-5">
           <p className="mb-4 text-sm font-medium text-gray-700">
-            {tab === "feed" && "Feed usage patterns over time."}
-            {tab === "medical" && "Consumption patterns of medical supplies."}
-            {tab === "equipment" && "Equipment maintenance history"}
+            {tab === "feed" && `Feed usage patterns over time (${filteredByTab.length} items)`}
+            {tab === "medical" && `Consumption patterns of medical supplies (${filteredByTab.length} items)`}
+            {tab === "equipment" && `Equipment maintenance history (${filteredByTab.length} items)`}
           </p>
-          <InventoryChart
-            data={chartData}
-            xKey="month"
-            series={
-              tab === "equipment"
-                ? [{ key: "events", label: "Maintenance events", type: "bar" }]
-                : [{ key: "qty", label: "Quantity", type: "bar" }]
-            }
-            grid
-            legend={false}
-            height={260}
-            yAxisLabel={tab === "equipment" ? "Number of maintenance events" : "Quantity"}
-          />
-          <div className="mt-1 text-center text-xs text-gray-500">
-            {tab === "equipment" ? "Time (Quarterly)" : "Time (months)"}
-          </div>
+          
+          {chartData.length > 0 ? (
+            <>
+              <InventoryChart
+                data={chartData}
+                xKey="month"
+                series={
+                  tab === "equipment"
+                    ? [{ key: "events", label: "Maintenance priority", type: "bar" }]
+                    : [{ key: "qty", label: "Quantity in stock", type: "bar" }]
+                }
+                grid
+                legend={false}
+                height={260}
+                yAxisLabel={tab === "equipment" ? "Maintenance priority (lower = higher)" : ""}
+              />
+              <div className="mt-1 text-center text-xs text-gray-500">
+                {tab === "equipment" 
+                  ? "Equipment items (sorted by maintenance need)" 
+                  : "Top items by current stock quantity"}
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-center h-64">
+              <p className="text-gray-500">No data available for chart</p>
+            </div>
+          )}
         </div>
 
         {/* Table */}
@@ -550,13 +723,8 @@ const Inventory: React.FC = () => {
                 className="w-full text-sm outline-none"
               />
             </div>
-            {/* <button className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
-              <FilterIcon className="h-4 w-4" />
-              Filter
-            </button> */}
           </div>
 
-          {/* Scroll container for infinite load */}
           <div
             ref={scrollRef}
             onScroll={onScroll}
@@ -624,7 +792,7 @@ const Inventory: React.FC = () => {
                       <td className="px-4 py-3">{estimatedValue}</td>
                       <td className="px-4 py-3 text-right">
                         <button
-                          onClick={() => navigate(`/inventory/inventorydetails/${item.id}`, {
+                          onClick={() => navigate(`/inventory/${item.id}`, {
                             state: { item }
                           })}
                           className="rounded p-1 hover:bg-gray-200"
@@ -636,7 +804,6 @@ const Inventory: React.FC = () => {
                   );
                 })}
 
-                {/* Loader row */}
                 {loadingMore && (
                   <tr>
                     <td colSpan={8} className="px-4 py-6">
@@ -650,7 +817,6 @@ const Inventory: React.FC = () => {
                   </tr>
                 )}
 
-                {/* No data */}
                 {!loadingMore && filteredItems.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-4 py-10 text-center text-sm text-gray-500">
@@ -661,7 +827,9 @@ const Inventory: React.FC = () => {
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        </>
+        )}
       </div>
     </PageLayout>
   );

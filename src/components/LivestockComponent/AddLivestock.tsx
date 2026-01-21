@@ -225,19 +225,6 @@ const AddLivestock: React.FC = () => {
               Enter detailed information for each new animal joining your herd.
             </p>
           </div>
-            <div>
-                <OnboardButton
-                    click={() => console.log("Export CSV")}
-                    text={
-                    <div className="flex items-center gap-2">
-                        <FilePlus className="w-5 h-5" />
-                        Export CSV
-                    </div>
-                    }
-                    type="button"
-                    className="border border-[#1D4D4F] rounded-lg bg-transparent"
-                />
-            </div>
         </div>
 
         {/* Progress Tabs */}
@@ -329,7 +316,6 @@ const AddLivestock: React.FC = () => {
                               type="button"
                               onClick={() => {
                                 update("livestockType", t);
-                                // reset dependent fields
                                 update("specificType", "");
                                 update("breed", "");
                               }}
@@ -390,12 +376,20 @@ const AddLivestock: React.FC = () => {
                   {/* Birth date */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Birth date</label>
-                    <input
-                      type="date"
-                      value={formData.birthDate}
-                      onChange={(e) => update("birthDate", e.target.value)}
-                      className="mt-2 w-full rounded-md px-4 py-2 text-sm border border-gray-200 bg-gray-50"
-                    />
+                      <input
+                          type="date"
+                          value={formData.birthDate}
+                           onChange={(e) => update("birthDate", e.target.value)}
+                          onFocus={(e) => {
+                            const input = e.target as HTMLInputElement;
+                            input.showPicker?.();
+                          }}
+                          onClick={(e) => {
+                            const input = e.target as HTMLInputElement;
+                            input.showPicker?.();
+                          }}
+                         className="mt-2 w-full rounded-md px-4 py-2 text-sm border border-gray-200 bg-gray-50"
+                      />
                   </div>
 
                   {/* Actions */}
@@ -423,10 +417,18 @@ const AddLivestock: React.FC = () => {
                   <div>
                     <label className="text-sm font-medium text-gray-700">Date of acquisition</label>
                     <input
-                      type="date"
-                      value={formData.acquisitionDate}
-                      onChange={(e) => update("acquisitionDate", e.target.value)}
-                      className="mt-2 w-full rounded-md px-4 py-2 text-sm border border-gray-200 bg-gray-50"
+                          type="date"
+                          value={formData.acquisitionDate}
+                           onChange={(e) => update("acquisitionDate", e.target.value)}
+                          onFocus={(e) => {
+                            const input = e.target as HTMLInputElement;
+                            input.showPicker?.();
+                          }}
+                          onClick={(e) => {
+                            const input = e.target as HTMLInputElement;
+                            input.showPicker?.();
+                          }}
+                        className="mt-2 w-full rounded-md px-4 py-2 text-sm border border-gray-200 bg-gray-50"
                     />
                   </div>
 

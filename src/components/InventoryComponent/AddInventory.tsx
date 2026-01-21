@@ -21,8 +21,6 @@ const PENDING_BG = "bg-white border border-gray-200 text-gray-700";
 
 const inventoryTypes = ["Feed", "Medical supply", "Equipment"] as const;
 type InventoryType = (typeof inventoryTypes)[number];
-
-// Map UI inventory type to API type values
 const mapInventoryTypeToAPI = (type: InventoryType): "FEED" | "MEDICINE" | "EQUIPMENT" => {
   switch (type) {
     case "Feed": return "FEED";
@@ -41,24 +39,17 @@ const equipmentConditions = [
 ] as const;
 
 interface InventoryForm {
-  // Step 1
   inventoryType: InventoryType | "";
   itemName: string;
   supplierName: string;
-
-  // Step 2
   quantity: string;
   ppu: string;
   purchaseDate: string;
   expirationDate: string;
   reorderPoint: string;
-
-  // Step 3 (Equipment specific - optional)
   condition: string;
   serialNumber: string;
   nextMaintenance: string;
-
-  // Step 4
   files: File[];
 }
 
@@ -72,24 +63,17 @@ const AddNewInventoryItem: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const [form, setForm] = useState<InventoryForm>({
-    // Step 1
     inventoryType: "",
     itemName: "",
     supplierName: "",
-
-    // Step 2
     quantity: "",
     ppu: "",
     purchaseDate: "",
     expirationDate: "",
     reorderPoint: "",
-
-    // Step 3
     condition: "",
     serialNumber: "",
     nextMaintenance: "",
-
-    // Step 4
     files: [],
   });
 
@@ -97,15 +81,6 @@ const AddNewInventoryItem: React.FC = () => {
     key: K,
     val: InventoryForm[K]
   ) => setForm((prev) => ({ ...prev, [key]: val }));
-
-  // Calculate total cost (for display only)
-  // const totalCost = useMemo(() => {
-  //   const q = parseFloat(form.quantity || "0");
-  //   const p = parseFloat(form.ppu || "0");
-  //   if (Number.isNaN(q) || Number.isNaN(p)) return "";
-  //   const v = (q * p).toFixed(2);
-  //   return v === "0.00" ? "" : v;
-  // }, [form.quantity, form.ppu]);
 
   const validateStep = (s: Step) => {
     const e: Record<string, string> = {};
@@ -122,7 +97,7 @@ const AddNewInventoryItem: React.FC = () => {
       if (!form.ppu || Number(form.ppu) <= 0)
         e.ppu = "Enter a valid price per unit";
       if (!form.purchaseDate) e.purchaseDate = "Purchase date is required";
-      // expirationDate and reorderPoint are optional
+
     }
 
     setErrors(e);
@@ -143,7 +118,7 @@ const AddNewInventoryItem: React.FC = () => {
     }
 
     if (!companyId) {
-      alert("Company ID not found. Please login again.");
+      toast.error("Company ID not found. Please login again.");
       return;
     }
 
@@ -165,20 +140,13 @@ const AddNewInventoryItem: React.FC = () => {
       if (form.serialNumber) formData.append("serialNumber", form.serialNumber);
       if (form.condition) formData.append("condition", form.condition);
       if (form.nextMaintenance) formData.append("nextMaintenance", form.nextMaintenance);
-
-      // Add media files
       form.files.forEach((file, _index) => {
         formData.append(`media`, file);
       });
-
-      // Make the API call
       const response = await postMultipartRequest(`inventory/records/${companyId}`, formData);
-
       if (response.success) {
         toast.success("Inventory item created successfully!");
         handleCancel();
-
-        // Navigate back to inventory list
         navigate("/inventory");
       } else {
         throw new Error(response.message || "Failed to create inventory item");
@@ -192,7 +160,6 @@ const AddNewInventoryItem: React.FC = () => {
   };
 
   const handleCancel = () => {
-    // Reset form to initial state
     setForm({
       inventoryType: "",
       itemName: "",
@@ -219,7 +186,6 @@ const AddNewInventoryItem: React.FC = () => {
     update('files', form.files.filter((f) => f.name !== fileName));
   };
 
-  // Basic progressive validation for "Next" enabling
   const stepValid = useMemo(() => {
     if (step === 1) return !!form.inventoryType && !!form.itemName && !!form.supplierName;
     if (step === 2) return !!form.quantity && !!form.ppu && !!form.purchaseDate;
@@ -234,7 +200,6 @@ const AddNewInventoryItem: React.FC = () => {
       }`;
   };
 
-  // Get unit label based on inventory type
   const unitLabel = useMemo(() => {
     if (form.inventoryType === "Feed") return "kg";
     if (form.inventoryType === "Medical supply") return "mL";
@@ -270,10 +235,8 @@ const AddNewInventoryItem: React.FC = () => {
           </button>
         </div>
 
-        {/* Card */}
         <div className="rounded-lg border border-gray-100 bg-white p-6">
           <div className="grid gap-8 md:grid-cols-3">
-            {/* Left column: title/desc per step */}
             <div>
               {step === 1 && (
                 <>
@@ -358,8 +321,7 @@ const AddNewInventoryItem: React.FC = () => {
                   </div>
                 </div>
               )}
-
-              {/* STEP 2 */}
+              
               {step === 2 && (
                 <div className="grid gap-6">
                   <div>
@@ -402,7 +364,15 @@ const AddNewInventoryItem: React.FC = () => {
                       <input
                         type="date"
                         value={form.purchaseDate}
-                        onChange={(e) => update('purchaseDate', e.target.value)}
+                        onChange={(e) => update("purchaseDate", e.target.value)}
+                        onFocus={(e) => {
+                          const input = e.target as HTMLInputElement;
+                          input.showPicker?.();
+                        }}
+                        onClick={(e) => {
+                          const input = e.target as HTMLInputElement;
+                          input.showPicker?.();
+                        }}
                         className="w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-2 pr-10 text-sm outline-none"
                       />
                       <CalendarDays className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
@@ -418,7 +388,15 @@ const AddNewInventoryItem: React.FC = () => {
                       <input
                         type="date"
                         value={form.expirationDate}
-                        onChange={(e) => update('expirationDate', e.target.value)}
+                        onChange={(e) => update("expirationDate", e.target.value)}
+                        onFocus={(e) => {
+                          const input = e.target as HTMLInputElement;
+                          input.showPicker?.();
+                        }}
+                        onClick={(e) => {
+                          const input = e.target as HTMLInputElement;
+                          input.showPicker?.();
+                        }}
                         className="w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-2 pr-10 text-sm outline-none"
                       />
                       <CalendarDays className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
@@ -494,7 +472,15 @@ const AddNewInventoryItem: React.FC = () => {
                       <input
                         type="date"
                         value={form.nextMaintenance}
-                        onChange={(e) => update('nextMaintenance', e.target.value)}
+                        onChange={(e) => update("nextMaintenance", e.target.value)}
+                        onFocus={(e) => {
+                          const input = e.target as HTMLInputElement;
+                          input.showPicker?.();
+                        }}
+                        onClick={(e) => {
+                          const input = e.target as HTMLInputElement;
+                          input.showPicker?.();
+                        }}
                         className="w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-2 pr-10 text-sm outline-none"
                       />
                       <CalendarDays className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
