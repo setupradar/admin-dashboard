@@ -62,16 +62,11 @@ const Livestock: React.FC = () => {
   const [filters, setFilters] = useState({ type: "all", health: "all" });
   const [sortBy, setSortBy] = useState<SortOption>('recently-added');
   const [isSortOpen, setIsSortOpen] = useState(false);
-
-  // Loading states
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
-
-  // Pagination states
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [totalLivestock, setTotalLivestock] = useState<number>(0);
-
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const sortRef = useRef<HTMLDivElement | null>(null);

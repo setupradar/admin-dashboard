@@ -1,13 +1,16 @@
 import PageLayout from "../layout/PageLayout"
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import InventoryChart, { type ChartSeries } from "../Charts/InventoryChart";
-import { Calendar, Info, MoreVertical, Tag, User } from "lucide-react";
+import { Calendar, FilePlus, Info, MoreVertical, Tag, User } from "lucide-react";
 import { StatCard } from "../components/StatCard";
 // import { useNavigate } from "react-router-dom";
 import RequestReportModal from "../layout/RequestProgressModal";
 import { getRequest } from "../utils/request";
 import useStore from "../state/store";
 import SectionLoader from "../components/SectionLoader";
+import { ProgressRow } from "../components/ProgessRow";
+import { createCSVExportHandler, type CSVHeader } from "../utils/csvExport";
+import { toast } from "react-toastify";
 
 const months = [
   "Jan",
@@ -150,14 +153,6 @@ interface SicknessResponse {
   };
 }
 
-const diseaseBreakdown = [
-  { label: "Mastitis", value: 44, color: "#0f766e" },
-  { label: "Foot rot", value: 14, color: "#537F3D" },
-  { label: "Pneumonia", value: 16, color: "#D4A71C" },
-  { label: "Bovine viral diarrhea", value: 20, color: "#8B1E21" },
-  { label: "Others", value: 6, color: "#9CA3AF" },
-];
-
 const OverallHealthRecord: React.FC = () => {
   // const navigate = useNavigate();
   const { user } = useStore();
@@ -175,17 +170,123 @@ const OverallHealthRecord: React.FC = () => {
   const [totalRecords, setTotalRecords] = useState(0);
   const [sicknessTrendData, setSicknessTrendData] = useState<Array<{ month: string; sickness: number; mortality: number }>>([]);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-
+  const [isExporting, setIsExporting] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Fetch farm details data
+
+const sickAnimalsCSVHeaders: CSVHeader[] = [
+  { key: 'tagId', label: 'Animal Tag ID' },
+  { key: 'type', label: 'Animal Type' },
+  { key: 'breed', label: 'Breed' },
+  { key: 'sickness', label: 'Sickness Type' },
+  { key: 'symptoms', label: 'Symptoms' },
+  { key: 'reportedDate', label: 'Reported Date' },
+  { key: 'status', label: 'Health Status' },
+  { key: 'lastUpdated', label: 'Last Updated' },
+  { key: 'assignedTo', label: 'Assigned To' },
+];
+
+const formatCSVDate = (dateString: string): string => {
+  if (!dateString) return '';
+  try {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+  } catch {
+    return dateString;
+  }
+};
+
+const handleCSVExport = createCSVExportHandler(sickAnimals, {
+  filename: 'sick_animals_health_report',
+  headers: sickAnimalsCSVHeaders,
+  transformData: (data) => {
+    return data.map(animal => ({
+      ...animal,
+      reportedDate: formatCSVDate(animal.reportedDate),
+      lastUpdated: formatCSVDate(animal.lastUpdated),
+      status: animal.status.replace(' condition', '').replace('Requires vet consultation', 'Requires Vet')
+    }));
+  },
+  onSuccess: (filename, recordCount) => {
+    toast.success(`Exported ${recordCount} sick animal records to ${filename}.csv`);
+  },
+  onError: (error) => {
+    toast.error(`Failed to export CSV: ${error.message}`);
+  }
+});
+
+const handleCSVExportSimple = () => {
+  if (sickAnimals.length === 0) {
+    toast.error('No sick animal records available to export');
+    return;
+  }
+  
+  setIsExporting(true);
+  try {
+    const csvData = sickAnimals.map(animal => ({
+      'Animal Tag ID': animal.tagId || animal.id,
+      'Animal Type': animal.type || '',
+      'Breed': animal.breed || '',
+      'Sickness Type': animal.sickness || '',
+      'Symptoms': animal.symptoms || '',
+      'Reported Date': formatCSVDate(animal.reportedDate),
+      'Health Status': animal.status || '',
+      'Last Updated': formatCSVDate(animal.lastUpdated),
+      'Assigned To': animal.assignedTo || '',
+    }));
+
+    const headers = Object.keys(csvData[0]);
+    const csvRows = [
+      headers.join(','),
+      ...csvData.map(row => 
+        headers.map(header => {
+          const value = row[header as keyof typeof row];
+          const stringValue = String(value || '');
+          if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
+            return `"${stringValue.replace(/"/g, '""')}"`;
+          }
+          return stringValue;
+        }).join(',')
+      )
+    ];
+
+    const csvContent = csvRows.join('\n');
+    
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    const timestamp = new Date().toISOString().split('T')[0];
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `sick_animals_report_${timestamp}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    toast.success(`Exported ${sickAnimals.length} records to CSV`);
+  } catch (error) {
+    console.error('Error exporting CSV:', error);
+    toast.error('Failed to export CSV');
+  } finally {
+    setIsExporting(false);
+  }
+};
+
   const fetchFarmDetails = async () => {
     if (!companyId) return;
 
     setLoading(true);
     try {
       const response = await getRequest(`users/vet/farms/${companyId}/`) as FarmDetailsResponse;
+      // console.log("Farm details response:", response);
       if (response.success) {
         setFarmData(response.data);
 
@@ -193,7 +294,6 @@ const OverallHealthRecord: React.FC = () => {
         if (response.data.statistics) {
           const stats = response.data.statistics;
           const trend = months.map((month, _index) => {
-            // Distribute sickness and mortality data across months
             const baseSickness = stats.medical.totalSicknessCases / 12;
             const baseMortality = stats.offtake.totalDeaths / 12;
             return {
@@ -212,7 +312,8 @@ const OverallHealthRecord: React.FC = () => {
     }
   };
 
-  // Fetch sickness records with pagination
+  console.log("sicknessTrendData:", sicknessTrendData);
+
   const fetchSicknessRecords = async (page: number = 1, append: boolean = false) => {
     if (!companyId || isLoadingMore) return
 
@@ -270,7 +371,6 @@ const OverallHealthRecord: React.FC = () => {
       setIsLoadingMore(false);
     }
   };
-  // Map health status to readable format
   const getHealthStatus = (healthStatus: string): string => {
     switch (healthStatus) {
       case "CRITICAL":
@@ -288,10 +388,8 @@ const OverallHealthRecord: React.FC = () => {
     }
   };
 
-  // Calculate sick animals count from health breakdown
   const getSickAnimalsCount = (): number => {
     if (!farmData?.statistics?.livestock?.healthBreakdown) return 0;
-
     const sickStatuses = ["CRITICAL", "SICK", "IN_TREATMENT", "RECOVERING"];
     return farmData.statistics.livestock.healthBreakdown
       .filter(item => sickStatuses.includes(item.healthStatus))
@@ -306,7 +404,7 @@ const OverallHealthRecord: React.FC = () => {
 
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     const element = e.currentTarget;
-    const threshold = 100; // pixels from bottom to trigger load
+    const threshold = 100;
 
     const isNearBottom = element.scrollHeight - element.scrollTop <= element.clientHeight + threshold;
 
@@ -343,27 +441,47 @@ const OverallHealthRecord: React.FC = () => {
   //   navigate(`/livestock/livestockdetails/${id}/${action}`);
   // };
 
-  // Calculate disease breakdown from death causes
-  const calculateDiseaseBreakdown = () => {
-    if (!farmData?.statistics?.offtake?.deathCauses || farmData.statistics.offtake.deathCauses.length === 0) {
-      return diseaseBreakdown;
-    }
+  const categorizeDisease = (suspectedCause: string): string => {
+  const cause = suspectedCause?.toLowerCase() || "";
+  
+  if (cause.includes('infection') || 
+      cause.includes('bacterial') || 
+      cause.includes('viral')) {
+    return "Infection";
+  }
+  if (cause.includes('parasite')) {
+    return "Parasites";
+  }
+  if (cause.includes('nutrition') || cause.includes('deficiency')) {
+    return "Nutritional deficiency";
+  }
+  if (cause.includes('injury')) {
+    return "Injury";
+  }
+  if (cause.includes('unknown')) {
+    return "Unknown";
+  }
+  
+  return suspectedCause || "Unknown";
+};
 
-    const deathCauses = farmData.statistics.offtake.deathCauses;
-    const totalDeaths = deathCauses.reduce((sum, cause) => sum + cause.count, 0);
+const getMostCommonDiseases = () => {
+  if (!farmData?.recentSickness || farmData.recentSickness.length === 0) {
+    return [];
+  }
 
-    return deathCauses.map((cause, index) => {
-      const percentage = Math.round((cause.count / totalDeaths) * 100);
-      const colors = ["#0f766e", "#537F3D", "#D4A71C", "#8B1E21", "#9CA3AF"];
-      return {
-        label: cause.cause,
-        value: percentage,
-        color: colors[index % colors.length]
-      };
-    });
-  };
+  const diseaseCounts: Record<string, number> = {};
+  
+  farmData.recentSickness.forEach((sickness: any) => {
+    const category = categorizeDisease(sickness.suspectedCause);
+    diseaseCounts[category] = (diseaseCounts[category] || 0) + 1;
+  });
 
-  const currentDiseaseBreakdown = calculateDiseaseBreakdown();
+  return Object.entries(diseaseCounts)
+    .map(([cause, count]) => ({ cause, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+};
 
   if (loading && !farmData) {
     return (
@@ -386,7 +504,6 @@ const OverallHealthRecord: React.FC = () => {
   return (
     <PageLayout>
       <div className="min-h-screen bg-[#F6FBF5] px-6 py-6">
-        {/* Header */}
         <div className="mb-6 flex items-start justify-between">
           <div>
             <h2 className="text-3xl font-semibold text-[#111827]">Overall farm health</h2>
@@ -396,16 +513,27 @@ const OverallHealthRecord: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <button className="rounded-md border border-gray-200 bg-white px-4 py-2 text-sm">
+            {/* <button className="rounded-md border border-gray-200 bg-white px-4 py-2 text-sm">
               Export CSV
+            </button> */}
+            <button 
+              onClick={handleCSVExport}
+              disabled={isExporting || sickAnimals.length === 0}
+              className={`rounded-md border border-[#1D4D4F] bg-white px-4 py-2 text-sm flex items-center gap-2 ${
+                isExporting || sickAnimals.length === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'
+              }`}
+            >
+              {isExporting ? (
+                <div className="w-4 h-4 border-2 border-gray-300 border-t-[#1D4D4F] rounded-full animate-spin" />
+              ) : (
+                <FilePlus className="w-4 h-4" />
+              )}
+              Export CSV
+              {sickAnimals.length > 0 && ` (${sickAnimals.length})`}
             </button>
-            {/* <div className="relative">
-              <button className="rounded-md bg-[#163636] text-white px-4 py-2 text-sm">Quick action</button>
-            </div> */}
           </div>
         </div>
 
-        {/* Top stat cards */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3 mb-6">
           <StatCard
             title="Animals currently sick"
@@ -423,8 +551,6 @@ const OverallHealthRecord: React.FC = () => {
             caption={`Total deaths: ${farmData?.statistics?.offtake?.totalDeaths || 0}`}
           />
         </div>
-
-        {/* Sickness & mortality trend chart */}
         <div className="rounded-xl border border-gray-200 bg-white p-5 mb-6">
           <div className="mb-3 text-sm font-medium text-gray-800">Sickness & mortality trend</div>
           <InventoryChart
@@ -443,43 +569,60 @@ const OverallHealthRecord: React.FC = () => {
           <div className="mt-2 text-center text-xs text-gray-500">Time (months)</div>
         </div>
 
-        {/* Main grid - Most common diseases and Upcoming health task side by side */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          {/* Most common diseases - left side */}
-          <div className="rounded-xl border border-gray-200 bg-white p-6">
-            <div className="space-y-3">
-              <div className="text-sm font-semibold text-gray-700">Most common diseases</div>
-
-              <div className="space-y-3 mt-3">
-                {currentDiseaseBreakdown.map((d) => (
-                  <div key={d.label} className="flex items-center gap-4">
-                    <div className="w-3 h-3 rounded-full" style={{ background: d.color }} />
-                    <div className="flex-1">
-                      <div className="text-sm text-gray-700">{d.label}</div>
-                      <div className="mt-2 bg-gray-100 h-3 rounded-full relative overflow-hidden">
-                        <div
-                          className="h-3 rounded-full"
-                          style={{ width: `${d.value}%`, background: d.color }}
-                        />
-                        <div className="absolute right-2 top-0 text-xs font-bold text-white">{d.value}%</div>
-                      </div>
+          <div className="rounded-xl border border-gray-200 bg-white p-5">
+            <div className="mb-1 flex items-center justify-between text-sm font-medium text-gray-800">
+              <span>Most common diseases</span>
+              <span className="text-xs font-normal text-gray-500">
+                Total reported cases: <b>{farmData?.recentSickness?.length || 0} cases</b>
+              </span>
+            </div>
+            
+            <div className="mt-4 space-y-3">
+              {(() => {
+                const commonDiseases = getMostCommonDiseases();
+                
+                if (commonDiseases.length === 0) {
+                  return (
+                    <div className="py-4 text-center text-gray-500">
+                      No sickness data available
                     </div>
-                  </div>
-                ))}
-              </div>
+                  );
+                }
+
+                return commonDiseases.map((disease, index) => {
+                  const percentage = (farmData?.recentSickness?.length ?? 0) > 0
+                    ? Math.round((disease.count / (farmData?.recentSickness?.length ?? 1)) * 100)
+                    : 0;
+
+                  const barClasses = [
+                    "bg-[#1D4D4F]",
+                    "bg-[#537F3D]",
+                    "bg-[#D4A71C]",
+                    "bg-[#8B1E21]",
+                    "bg-[#30492B]",
+                  ];
+
+                  return (
+                    <ProgressRow
+                      key={disease.cause}
+                      label={disease.cause}
+                      percent={percentage}
+                      barClass={barClasses[index % barClasses.length]}
+                      rightNote={`${disease.count} cases`}
+                    />
+                  );
+                });
+              })()}
             </div>
           </div>
 
-          {/* Upcoming health task - right side */}
           <div className="rounded-xl border border-gray-200 bg-white p-6">
-            {/* Header */}
             <h2 className="text-base font-semibold text-gray-800 mb-4">
               Upcoming health task
             </h2>
 
-            {/* Task rows */}
             <div className="divide-y divide-gray-200">
-              {/* Task name */}
               <div className="flex items-center gap-3 py-3">
                 <Tag className="w-5 h-5 text-gray-500" />
                 <div>
@@ -490,7 +633,6 @@ const OverallHealthRecord: React.FC = () => {
                 </div>
               </div>
 
-              {/* Animal ID */}
               <div className="flex items-center gap-3 py-3">
                 <Info className="w-5 h-5 text-gray-500" />
                 <div>
@@ -501,7 +643,6 @@ const OverallHealthRecord: React.FC = () => {
                 </div>
               </div>
 
-              {/* Assigned to */}
               <div className="flex items-center gap-3 py-3">
                 <User className="w-5 h-5 text-gray-500" />
                 <div>
@@ -512,7 +653,6 @@ const OverallHealthRecord: React.FC = () => {
                 </div>
               </div>
 
-              {/* Due date */}
               <div className="flex items-center gap-3 py-3">
                 <Calendar className="w-5 h-5 text-red-500" />
                 <div>
@@ -529,7 +669,6 @@ const OverallHealthRecord: React.FC = () => {
                 </div>
               </div>
 
-              {/* Status */}
               <div className="flex items-center gap-3 py-3">
                 <Info className="w-5 h-5 text-gray-500" />
                 <div>
@@ -539,7 +678,6 @@ const OverallHealthRecord: React.FC = () => {
               </div>
             </div>
 
-            {/* Footer */}
             <div className="mt-3 pt-3 text-sm text-gray-600 flex items-center justify-between border-t border-gray-200">
               <span>View task details</span>
               <span className="text-gray-400">{">"}</span>
@@ -547,7 +685,6 @@ const OverallHealthRecord: React.FC = () => {
           </div>
         </div>
 
-        {/* Animals currently sick - full width underneath */}
         <div className="rounded-xl border border-gray-200 bg-white p-5 content-wrapper">
           <div className="mb-4 text-sm font-semibold text-gray-800 flex justify-between items-center">
             <span>Animals currently sick</span>
@@ -606,13 +743,10 @@ const OverallHealthRecord: React.FC = () => {
 
                       {openDropdownId === a.id.toString() && (
                         <>
-                          {/* Backdrop overlay */}
                           <div
                             className="fixed inset-0 z-40"
                             onClick={() => setOpenDropdownId(null)}
                           />
-
-                          {/* Dropdown container */}
                           <div
                             ref={dropdownRef}
                             className="absolute z-50 right-10 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
@@ -657,7 +791,6 @@ const OverallHealthRecord: React.FC = () => {
                   </tr>
                 ))}
 
-                {/* Loading more indicator */}
                 {loadingMore && (
                   <tr>
                     <td colSpan={8} className="px-4 py-4 text-center">
@@ -670,8 +803,6 @@ const OverallHealthRecord: React.FC = () => {
                     </td>
                   </tr>
                 )}
-
-                {/* No records message */}
                 {!loading && sickAnimals.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
@@ -682,8 +813,6 @@ const OverallHealthRecord: React.FC = () => {
               </tbody>
             </table>
           </div>
-
-          {/* Pagination info */}
           {sickAnimals.length > 0 && (
             <div className="mt-4 pt-4 border-t border-gray-200 text-xs text-gray-500 text-center">
               Showing {sickAnimals.length} of {totalRecords} records • Page {currentPage} of {totalPages}
@@ -691,7 +820,6 @@ const OverallHealthRecord: React.FC = () => {
           )}
         </div>
       </div>
-
       <RequestReportModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

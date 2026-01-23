@@ -304,13 +304,9 @@ const Report: React.FC = () => {
     };
   };
 
-  // Generate health indicator data - KEPT YOUR ORIGINAL PATTERN
   const generateHealthIndicatorData = () => {
-    // Use recent sickness data if available
     if (reportData.recentSickness.length > 0) {
-      // Group by month and calculate health score
       const sicknessByMonth: Record<string, number> = {};
-      
       reportData.recentSickness.forEach((sickness) => {
         if (sickness.createdAt) {
           const date = new Date(sickness.createdAt);
@@ -321,7 +317,6 @@ const Report: React.FC = () => {
 
       return months.map((month, index) => {
         const cases = sicknessByMonth[month] || 0;
-        // Convert to health score: fewer cases = higher score
         const baseScore = Math.max(0, 100 - (cases * 15));
         const variation = (Math.random() * 20) - 10;
         return {
@@ -643,8 +638,6 @@ const Report: React.FC = () => {
                   </div>
                 </div>
               )}
-
-              {/* Rural management summary */}
               {activeTab === "Rural" && (
                 <div className="rounded-xl border border-gray-200 bg-white p-8">
                   <div className="text-sm text-gray-700">

@@ -229,17 +229,16 @@ const AccountSettings: React.FC = () => {
             
             if (response.success) {
                 setIsProfileChanged(false);
-                alert("Profile updated successfully!");
+                toast.success("Profile updated successfully!");
             }
         } catch (error) {
             console.error("Error updating profile:", error);
-            alert("Failed to update profile. Please try again.");
+            toast.error("Failed to update profile. Please try again.");
         } finally {
             setIsLoading(false);
         }
     };
     
-    // Save farm settings
     const handleSaveFarmSettings = async () => {
         if (!user?.id) return;
         

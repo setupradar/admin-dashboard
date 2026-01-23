@@ -54,7 +54,6 @@ const LogTransaction: React.FC = () => {
 
   const updateForm = <Key extends keyof FormData>(field: Key, value: FormData[Key]) => {
     setForm(prev => ({ ...prev, [field]: value }));
-    // Clear error for this field if it exists
     if (errors[field]) {
       setErrors(prev => {
         const newErrors = { ...prev };
@@ -64,7 +63,7 @@ const LogTransaction: React.FC = () => {
     }
   };
 
-  // Validation function for Step 1
+ 
   const validateStep1 = (): boolean => {
     const newErrors: Record<string, string> = {};
 
@@ -88,7 +87,7 @@ const LogTransaction: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Validation function for Step 2
+
   const validateStep2 = (): boolean => {
     const newErrors: Record<string, string> = {};
 
@@ -142,7 +141,6 @@ const LogTransaction: React.FC = () => {
   };
 
   const onSubmit = async () => {
-    // Validate both steps
     if (!validateStep1() || !validateStep2()) {
       setStep(1);
       return;
@@ -156,10 +154,7 @@ const LogTransaction: React.FC = () => {
     setSubmitting(true);
 
     try {
-      // Create FormData for multipart/form-data request
       const formData = new FormData();
-      
-      // Add text fields according to API specification
       formData.append("type", form.type);
       formData.append("referenceNumber", form.referenceNumber);
       formData.append("title", form.title);
@@ -168,13 +163,9 @@ const LogTransaction: React.FC = () => {
       formData.append("date", form.date);
       if (form.description) formData.append("description", form.description);
       formData.append("partyName", form.partyName);
-      
-      // Add media files
       form.files.forEach((file, _index) => {
         formData.append(`media`, file);
       });
-
-      // Debug: Log FormData entries
     console.log("FormData entries:");
     for (let [key, value] of formData.entries()) {
       if (value instanceof File) {
@@ -183,7 +174,6 @@ const LogTransaction: React.FC = () => {
         console.log(`${key}: ${value}`);
       }
     }
-      // Make the API call
       const response = await postMultipartRequest(`/finance/transactions/${companyId}`, formData);
       
       if (response.success) {
@@ -211,12 +201,10 @@ const LogTransaction: React.FC = () => {
     <PageLayout>
       <ToastContainer />
       <div className="w-full px-6 py-6">
-        {/* Header */}
         <div className="mb-6">
           <h2 className="text-2xl font-semibold text-[#111827]">Add new transaction</h2>
           <p className="text-gray-600">Log revenue or expenses from your farm's operations.</p>
         </div>
-
         <div className="flex gap-2 mb-6">
           {[
             "Basic transaction details",
@@ -241,10 +229,8 @@ const LogTransaction: React.FC = () => {
           })}
         </div>
 
-        {/* Card */}
         <div className="rounded-lg border border-gray-200 bg-white p-6">
           <div className="grid gap-8 md:grid-cols-3">
-            {/* Left column title/desc */}
             <div>
               {step === 1 ? (
                 <>
@@ -261,11 +247,9 @@ const LogTransaction: React.FC = () => {
               )}
             </div>
 
-            {/* Right column form */}
             <div className="md:col-span-2">
               {step === 1 ? (
                 <div className="grid gap-5">
-                  {/* Transaction type */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">
                       Transaction type *
@@ -315,7 +299,6 @@ const LogTransaction: React.FC = () => {
                     {errors.type && <p className="mt-1 text-xs text-red-500">{errors.type}</p>}
                   </div>
 
-                  {/* Transaction title */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">
                       Transaction title *
@@ -331,7 +314,6 @@ const LogTransaction: React.FC = () => {
                     {errors.title && <p className="mt-1 text-xs text-red-500">{errors.title}</p>}
                   </div>
 
-                  {/* Transaction description */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">
                       Transaction description
@@ -348,7 +330,6 @@ const LogTransaction: React.FC = () => {
                     {errors.description && <p className="mt-1 text-xs text-red-500">{errors.description}</p>}
                   </div>
 
-                  {/* Amount */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">
                       Amount *
@@ -377,7 +358,15 @@ const LogTransaction: React.FC = () => {
                       <input
                         type="date"
                         value={form.date}
-                        onChange={(e) => updateForm("date", e.target.value)}
+                          onChange={(e) => updateForm("date", e.target.value)}
+                        onFocus={(e) => {
+                          const input = e.target as HTMLInputElement;
+                          input.showPicker?.();
+                        }}
+                        onClick={(e) => {
+                          const input = e.target as HTMLInputElement;
+                          input.showPicker?.();
+                        }}
                         className={`w-full rounded-md border px-4 py-2 pr-10 text-sm outline-none ${
                           errors.date ? "border-red-500 bg-red-50" : "border-gray-200 bg-gray-100"
                         }`}

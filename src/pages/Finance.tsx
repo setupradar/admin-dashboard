@@ -51,7 +51,6 @@ const Finance: React.FC = () => {
   const incomeScrollRef = useRef<HTMLDivElement | null>(null);
   const expenseScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Fetch all transactions recursively
   const fetchTransactions = async (page = 1) => {
     if (page === 1) setLoading(true);
     try {
@@ -84,20 +83,15 @@ const Finance: React.FC = () => {
   const netProfit = totalIncome - Math.abs(totalExpenses);
   const profitMargin = totalIncome ? ((netProfit / totalIncome) * 100).toFixed(1) : "0";
 
-  // FIXED: Performance trend data - Proper format for InventoryChart
   const trendData = useMemo(() => {
     return months.map((month, index) => {
-      // Calculate income for this month
       const monthIncome = transactions
         .filter(t => t.type === "INCOME" && new Date(t.date).getMonth() === index)
         .reduce((sum, t) => sum + t.amount, 0);
 
-      // Calculate expenses for this month (use absolute value)
       const monthExpenses = transactions
         .filter(t => t.type === "EXPENSE" && new Date(t.date).getMonth() === index)
         .reduce((sum, t) => sum + Math.abs(t.amount), 0);
-
-      // Calculate profit for this month
       const monthProfit = monthIncome - monthExpenses;
 
       return {
@@ -109,7 +103,6 @@ const Finance: React.FC = () => {
     });
   }, [transactions]);
 
-  // Income & Expense breakdown
   const incomeBreakdown = useMemo(() => {
     const incomeTx = transactions.filter(t => t.type === "INCOME");
     const total = incomeTx.reduce((sum, t) => sum + t.amount, 0);
@@ -139,7 +132,7 @@ const Finance: React.FC = () => {
         value: Math.round((value / total) * 100),
         amount: value
       }))
-      .sort((a, b) => b.value - a.value); // Sort by percentage descending
+      .sort((a, b) => b.value - a.value); 
   }, [transactions]);
 
   // const handleDropdownToggle = (id: string) => setOpenDropdownId(openDropdownId === id ? null : id);
@@ -201,10 +194,10 @@ const Finance: React.FC = () => {
             ))}
           </div>
 
-          <div className="relative">
+          {/* <div className="relative">
             <button
               onClick={() => setRangeOpen((v) => !v)}
-              className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50"
+              className="z-10 flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm hover:bg-gray-50"
             >
               <Calendar size={16} className="text-gray-600" />
               {rangeLabel}
@@ -226,10 +219,8 @@ const Finance: React.FC = () => {
                 ))}
               </div>
             )}
-          </div>
+          </div> */}
         </div>
-
-        {/* === PERFORMANCE TREND === */}
         {activeTab === "Performance" && (
           <div className="space-y-6">
             <div className="rounded-xl border border-gray-200 bg-white p-5">
