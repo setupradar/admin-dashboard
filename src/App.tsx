@@ -25,7 +25,8 @@ import FarmTeamMemberDetail from "./components/UserManagementComponent/FarmTeamM
 import AccountSettings from "./pages/AccountSettings";
 import HelpSupport from "./pages/Help";
 import LogTransaction from "./components/FinanceComponents/LogTransaction";
-import MessagesPage from "./pages/message";
+import MessagesPage from "./pages/Message";
+
 
 
 

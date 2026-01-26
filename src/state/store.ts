@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-// import { getRequest } from "../utils/request";
 
 interface User {
   id: string;
