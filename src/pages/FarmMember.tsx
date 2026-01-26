@@ -205,12 +205,12 @@ const FarmTeamMember: React.FC = () => {
       role: userRole
     });
     setDeleteModalOpen(true);
-    setOpenDropdownId(null); // Close dropdown when modal opens
+    setOpenDropdownId(null);
   };
 
-  // Close delete confirmation modal
+
   const closeDeleteModal = () => {
-    if (deletingUserId) return; // Don't close if deletion is in progress
+    if (deletingUserId) return; 
     setDeleteModalOpen(false);
     setUserToDelete(null);
   };
