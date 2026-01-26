@@ -9,6 +9,8 @@ import defaultAvatar from "../assets/profile.png";
 import { GiDoctorFace } from "react-icons/gi";
 import { Mail, Phone, Star, ClipboardList, FileDown } from "lucide-react";
 import FeedbackPopup from "../layout/FeedbackModal";
+import useStore from "../state/store";
+import { toast } from "react-toastify";
 
 interface VetRequest {
   id: string;
@@ -203,7 +205,7 @@ const VetRequestsList = ({
               <OnboardButton
                 click={onSelectDifferentVet}
                 text="Select Different Vet"
-                className="border border-[#1D4D4F] text-[#1D4D4F]"
+                className="border border-[#1D4D4F] text-white"
               />
             )}
             {req.status === "PENDING" && (
@@ -234,6 +236,12 @@ const VetList: React.FC<{ onBack: () => void; onVetSelected: () => void }> = ({
   const [selectedVet, setSelectedVet] = useState<Vet | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [isRequesting, setIsRequesting] = useState<string | null>(null);
+  const {user} = useStore();
+
+
+  const companyId = user?.companyId || "";
+
+  // console.log("Company ID:", companyId);
 
   const fetchVets = useCallback(async (pageNum: number, append = false) => {
     if (pageNum === 1) {
@@ -246,10 +254,8 @@ const VetList: React.FC<{ onBack: () => void; onVetSelected: () => void }> = ({
       const res = await getRequest(
         `users/vets/profile?page=${pageNum}&limit=10`
       );
-
       if (res.success && res.data?.vets) {
         if (append) {
-          // Filter out duplicates
           const existingIds = new Set(vets.map(v => v.id));
           const newVets = res.data.vets.filter((vet: Vet) => !existingIds.has(vet.id));
           setVets(prev => [...prev, ...newVets]);
@@ -257,11 +263,10 @@ const VetList: React.FC<{ onBack: () => void; onVetSelected: () => void }> = ({
           setVets(res.data.vets);
         }
         
-        // Check if there are more pages
         if (res.data.pagination) {
           setHasMore(pageNum < res.data.pagination.pages);
         } else {
-          setHasMore(res.data.vets.length === 10); // Assuming limit is 10
+          setHasMore(res.data.vets.length === 10); 
         }
       }
     } catch (err) {
@@ -295,14 +300,16 @@ const VetList: React.FC<{ onBack: () => void; onVetSelected: () => void }> = ({
   const handleSendRequest = async (vetId: string) => {
     setIsRequesting(vetId);
     try {
-      const res = await postRequest("chat/vet-request", { vetId });
+      const res = await postRequest(`chat/vet-requests/${vetId}/${companyId}`, { 
+        message: "Requesting veterinary services for my farm."
+       });
       if (res.success) {
-        alert("Request sent successfully!");
-        onVetSelected(); // Trigger refresh
+        toast.success("Request sent successfully!");
+        onVetSelected(); 
       }
     } catch (err) {
       console.error(err);
-      alert("Failed to send request");
+      toast.error("Failed to send request");
     } finally {
       setIsRequesting(null);
     }
@@ -315,12 +322,12 @@ const VetList: React.FC<{ onBack: () => void; onVetSelected: () => void }> = ({
 
   return (
     <>
-      <button
+      {/* <button
         onClick={onBack}
         className="mb-4 text-sm text-[#1D4D4F] hover:underline flex items-center gap-2"
       >
         ← Back
-      </button>
+      </button> */}
 
       {loading && vets.length === 0 ? (
         <div className="flex justify-center items-center h-40">
@@ -334,7 +341,7 @@ const VetList: React.FC<{ onBack: () => void; onVetSelected: () => void }> = ({
             className="h-[70vh] overflow-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6"
           >
             {vets.map(vet => (
-              <div key={vet.id} className="border rounded-xl p-4 bg-white">
+              <div key={vet.id} className="h-70 border rounded-xl p-4 bg-white">
                 <img
                   src={resolveAvatar(vet.avatar)}
                   alt={vet.fullName}
@@ -348,14 +355,21 @@ const VetList: React.FC<{ onBack: () => void; onVetSelected: () => void }> = ({
                   {vet.location}
                 </p>
 
-                <div className="flex gap-2 mt-4">
+                <div className="flex gap-2 ">
                   <button
                     onClick={() => setSelectedVet(vet)}
-                    className="border rounded-lg p-2 hover:bg-gray-50"
+                    className=" -py-8 border rounded-lg hover:bg-gray-50"
                   >
                     <Eye size={18} />
                   </button>
 
+                  {/* <OnboardButton
+                    text=''
+                    icon= {EyeIcon()}
+                    click={() => setSelectedVet(vet)}
+                    className=" text-black flex-1 px-5 py-3 bg-transparent"
+                    disable={isRequesting === vet.id}
+                  /> */}
                   <OnboardButton
                     text={isRequesting === vet.id ? "Sending..." : "Send Request"}
                     click={() => handleSendRequest(vet.id)}
@@ -509,7 +523,6 @@ const AcceptedVetService: React.FC<{ vet: any }> = ({ vet }) => {
     availability: vet.availability || "Mon-Fri, 8 AM - 5 PM",
   };
 
-  // Mock consultations (you should replace this with actual data from API)
   const consultations = [
     {
       id: 1,
@@ -598,15 +611,22 @@ const AcceptedVetService: React.FC<{ vet: any }> = ({ vet }) => {
             </div>
             <div className="border border-[#E6E6E6] rounded-lg p-4 flex items-center gap-2">
               <Mail className="w-4 h-4 text-gray-500" />
+              <div>
+                <p className="text-[#6f6f6f] -mb-2">Email</p>
               <span className="text-sm text-gray-600">{vetDoctor.email}</span>
+              </div>
+              
             </div>
             <div className="border border-[#E6E6E6] rounded-lg p-4 flex items-center gap-2">
               <Phone className="w-4 h-4 text-gray-500" />
-              <span className="text-sm text-gray-600">{vetDoctor.phone}</span>
+              <div>
+                <p className="text-[#6f6f6f] -mb-2">Phone</p>
+                <span className="text-sm text-gray-600">{vetDoctor.phone}</span>
+              </div>
             </div>
             <div className="border border-[#E6E6E6] rounded-lg p-4">
               <h4 className="text-sm font-medium text-gray-700">Availability</h4>
-              <p className="text-sm text-gray-600">{vetDoctor.availability}</p>
+              <p className="text-sm text-gray-600">{vetDoctor.availability || "mon - fri 8am - 10pm"}</p>
             </div>
           </div>
 

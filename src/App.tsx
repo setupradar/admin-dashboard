@@ -25,6 +25,8 @@ import FarmTeamMemberDetail from "./components/UserManagementComponent/FarmTeamM
 import AccountSettings from "./pages/AccountSettings";
 import HelpSupport from "./pages/Help";
 import LogTransaction from "./components/FinanceComponents/LogTransaction";
+import MessagesPage from "./pages/message";
+
 
 
 function App() {
@@ -55,13 +57,14 @@ function App() {
         <Route path="/finance" element={<Finance />} />
         <Route path="/finance/log-transaction" element={<LogTransaction />} />
         <Route path="/health/overall" element={<OverallHealthRecord />} />
-        <Route path="/health/veterinary" element={<VetService />} />
+        <Route path="/health/veterinary" element={<VetService onSelectVet={() => {}} />} />
         <Route path="/user-management/team-members" element={<FarmTeamMember />} />
         <Route path="/user-management/team-members/:id" element={<FarmTeamMemberDetail />} />
         <Route path="/user-management/farm-activity" element={<FarmActivity />} />
         <Route path="/user-management/team-members/roleandpermission" element={<ManageFarmTeam />} />
         <Route path="/AccountSettings" element={<AccountSettings />} />
         <Route path="/help" element={<HelpSupport />} />
+        <Route path="/chat" element={<MessagesPage />} />
       </Routes>
     </Router>
   );

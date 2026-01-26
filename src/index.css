@@ -61,7 +61,7 @@ button:focus-visible {
 
 
 button {
-  padding: clamp(0.4em, 2vw, 0.8em) clamp(0.8em, 3vw, 1.4em);
+    padding: clamp(0.4em, 2vw, 0.8em) clamp(0.8em, 3vw, 1.4em);
   font-size: clamp(0.8rem, 2vw, 1rem);
   font-weight: 500;
   font-family: inherit;
@@ -382,7 +382,7 @@ button:focus-visible {
     transform: rotate(0.5turn);
   }
 }
-/* HTML: <div class="loader"></div> */
+
 .page-loader {
   width: 40px;
   aspect-ratio: 1;

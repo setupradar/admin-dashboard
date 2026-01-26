@@ -5,6 +5,7 @@ import { HiMenuAlt2, HiMenuAlt3 } from "react-icons/hi";
 import Notifications from "./NavbarComponents/Notifications";
 import {
   DashboardIcon,
+  MessagesIcon,
   LivestockIcon,
   TasksIcon,
   InventoryIcon,
@@ -58,6 +59,12 @@ export default function Navbar() {
       name: "Tasks",
       subpages: {
         "/tasks/addtask": "Add Task",
+      }
+    },
+    "/chat": {
+      name: "Messages",
+      subpages: {
+        "/chat": "Messages",
       }
     },
     "/inventory": {
@@ -186,11 +193,11 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
     navigate(-1);
   };
 
-  // Generate breadcrumbs
   const breadcrumbs = generateBreadcrumbs();
 
   const navItems = {
     "/dashboard": { icon: <DashboardIcon />, text: "Dashboard" },
+    "/chat": { icon: <MessagesIcon />, text: "Messages" },
     "/livestock": { icon: <LivestockIcon />, text: "Livestock" },
     "/tasks": { icon: <TasksIcon />, text: "Tasks" },
     "/inventory": { icon: <InventoryIcon />, text: "Inventory" },
@@ -204,13 +211,12 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
     "/AccountSettings": { icon: <SettingsIcon />, text: "Settings" },
   };
 
-  // Get current icon
+
   const getCurrentIcon = () => {
     if (pathName in navItems) {
       return navItems[pathName as keyof typeof navItems].icon;
     }
     
-    // Check for parent routes
     const segments = pathName.split("/").filter(segment => segment);
     if (segments.length > 0) {
       const parentRoute = `/${segments[0]}`;
@@ -219,14 +225,12 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
       }
     }
     
-    // Default to dashboard icon
+
     return <DashboardIcon />;
   };
 
-  // Get current page name from breadcrumbs
   const currentPageName = breadcrumbs.length > 0 ? breadcrumbs[breadcrumbs.length - 1].name : "Dashboard";
 
-  // Handle click outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -248,9 +252,7 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
 
   return (
     <header className="navbar h-16 bg-white shadow-sm flex items-center justify-between px-6 border-b border-gray-200">
-      {/* Left side with breadcrumbs */}
       <div className="flex items-center gap-2 w-1/2">
-        {/* Back button - only shown on subpages */}
         {shouldShowBackButton() && (
           <button
             onClick={handleBack}
@@ -261,12 +263,10 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
           </button>
         )}
         
-        {/* Current page icon */}
         <div className="lg:block text-2xl text-gray-700">
           {getCurrentIcon()}
         </div>
         
-        {/* Breadcrumbs */}
         <div className="flex items-center text-sm">
           {breadcrumbs.map((crumb, index) => (
             <div key={crumb.path} className="flex items-center">
@@ -287,11 +287,7 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
           ))}
         </div>
       </div>
-
-      {/* Right Side - Keep your existing code */}
       <div className="flex items-center gap-4 w-1/2">
-        {/* Mobile menu toggle */}
-        {/* Search Bar */}
         <div className="hidden flex-1 max-w-lg mx-4 lg:block">
           <div className="relative">
             <input

@@ -4,7 +4,7 @@ import profPic from "../assets/profile.png";
 import { useStore } from "zustand";
 import store from "../state/store";
 import { LiaTimesSolid } from "react-icons/lia";
-import { ChevronDown, Tag } from "lucide-react";
+import { ChevronDown, MessageSquareMore, Tag } from "lucide-react";
 import { useState } from "react";
 
 const Linker = ({
@@ -97,6 +97,11 @@ export  const DashboardIcon = () => (
   <svg width="15" height="15" viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg">
     <path d="M2.8375 1.25H4.95C5.83125 1.25 6.5375 1.96875 6.5375 2.85063V4.98125C6.5375 5.86875 5.83125 6.58125 4.95 6.58125H2.8375C1.9625 6.58125 1.25 5.86875 1.25 4.98125V2.85063C1.25 1.96875 1.9625 1.25 2.8375 1.25ZM2.8375 8.41856H4.95C5.83125 8.41856 6.5375 9.13169 6.5375 10.0192V12.1498C6.5375 13.0311 5.83125 13.7498 4.95 13.7498H2.8375C1.9625 13.7498 1.25 13.0311 1.25 12.1498V10.0192C1.25 9.13169 1.9625 8.41856 2.8375 8.41856ZM12.1626 1.25H10.0501C9.16881 1.25 8.46256 1.96875 8.46256 2.85063V4.98125C8.46256 5.86875 9.16881 6.58125 10.0501 6.58125H12.1626C13.0376 6.58125 13.7501 5.86875 13.7501 4.98125V2.85063C13.7501 1.96875 13.0376 1.25 12.1626 1.25ZM10.0501 8.41856H12.1626C13.0376 8.41856 13.7501 9.13169 13.7501 10.0192V12.1498C13.7501 13.0311 13.0376 13.7498 12.1626 13.7498H10.0501C9.16881 13.7498 8.46256 13.0311 8.46256 12.1498V10.0192C8.46256 9.13169 9.16881 8.41856 10.0501 8.41856Z" />
   </svg>
+);
+
+
+export const MessagesIcon = () => (
+ <MessageSquareMore className="w-4 h-4 text-black" />
 );
 
 export const LivestockIcon = () => (
@@ -254,6 +259,12 @@ const Sidebar = () => {
           route="/livestock"
           text="Livestock"
           icon={ <LivestockIcon /> }
+        />
+        <Linker
+          path={pathName}
+          route="/chat"
+          text="Message"
+          icon={ <MessagesIcon /> }
         />
         <Linker
           path={pathName}
