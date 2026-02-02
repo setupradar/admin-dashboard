@@ -4,7 +4,7 @@ import PageLayout from "../layout/PageLayout";
 import { useNavigate } from "react-router-dom";
 import TasksDetailsModal, { type Task } from "../layout/TaksDetailModal";
 import TaskFilterModal from "../layout/TaskFliterModal";
-import { getRequest } from "../utils/request";
+import { getRequest } from "../utils/request.utils";
 import SectionLoader from "../components/SectionLoader";
 
 interface ApiTask {

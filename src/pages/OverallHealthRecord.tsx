@@ -5,11 +5,11 @@ import { Calendar, FilePlus, Info, MoreVertical, Tag, User } from "lucide-react"
 import { StatCard } from "../components/StatCard";
 // import { useNavigate } from "react-router-dom";
 import RequestReportModal from "../layout/RequestProgressModal";
-import { getRequest } from "../utils/request";
+import { getRequest } from "../utils/request.utils";
 import useStore from "../state/store";
 import SectionLoader from "../components/SectionLoader";
 import { ProgressRow } from "../components/ProgessRow";
-import { createCSVExportHandler, type CSVHeader } from "../utils/csvExport";
+import { createCSVExportHandler, type CSVHeader } from "../utils/csvExport.utils";
 import { toast } from "react-toastify";
 
 const months = [
@@ -290,7 +290,6 @@ const handleCSVExportSimple = () => {
       if (response.success) {
         setFarmData(response.data);
 
-        // Generate sickness trend data from statistics
         if (response.data.statistics) {
           const stats = response.data.statistics;
           const trend = months.map((month, _index) => {
@@ -396,7 +395,7 @@ const handleCSVExportSimple = () => {
       .reduce((sum, item) => sum + item.count, 0);
   };
 
-  // Calculate mortality rate
+
   const getMortalityRate = (): string => {
     if (!farmData?.statistics?.offtake?.mortalityRate) return "0.0%";
     return `${farmData.statistics.offtake.mortalityRate.toFixed(1)}%`;
@@ -413,7 +412,7 @@ const handleCSVExportSimple = () => {
     }
   }, [loadingMore, currentPage, totalPages]);
 
-  // Initial data fetch
+
   useEffect(() => {
     if (companyId) {
       fetchFarmDetails();

@@ -9,7 +9,7 @@ import {
 import PageLayout from "../../layout/PageLayout";
 import OnboardButton from "../OnboardButton";
 import SuccessModal from "../../layout/SuccessModal";
-import { getRequest, postRequest } from "../../utils/request";
+import { getRequest, postRequest } from "../../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 import ButtonLoader from "../ButtonLoader";
 import useStore from "../../state/store";

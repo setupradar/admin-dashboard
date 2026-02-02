@@ -6,7 +6,7 @@ import useStore from "../../state/store";
 import OnboardButton from "../OnboardButton";
 import ButtonLoader from "../ButtonLoader";
 import { useLocation, useNavigate } from "react-router-dom";
-import { postRequest } from "../../utils/request";
+import { postRequest } from "../../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 
 // Using interface instead of type

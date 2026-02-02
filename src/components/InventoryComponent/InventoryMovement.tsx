@@ -4,7 +4,7 @@ import DatePicker from "../DatePicker";
 import RadioDropdown from "../RadioDropdown";
 import useStore from "../../state/store";
 import { useLocation, useNavigate } from "react-router-dom";
-import { postRequest } from "../../utils/request";
+import { postRequest } from "../../utils/request.utils";
 import OnboardButton from "../OnboardButton";
 import ButtonLoader from "../ButtonLoader";
 

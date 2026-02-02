@@ -3,7 +3,7 @@ import OnboardButton from "../../components/OnboardButton";
 import PageLayout from "../../layout/PageLayout";
 import SuccessModal from "../../layout/SuccessModal";
 import { FilePlus } from "lucide-react";
-import { postRequest } from "../../utils/request";
+import { postRequest } from "../../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 import ButtonLoader from "../../components/ButtonLoader";
 import useStore from "../../state/store";

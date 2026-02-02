@@ -6,7 +6,7 @@ import RadioDropdown from "../components/RadioDropdown";
 import goodmark from '../assets/good.png';
 import stargood from "../assets/stargood.png";
 import useStore from "../state/store";
-import { getRequest, patchRequest, putRequest } from "../utils/request";
+import { getRequest, patchRequest, putRequest } from "../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 
 const livestockType = ["Cow", "Goat", "Sheep", "Pig"] as const;

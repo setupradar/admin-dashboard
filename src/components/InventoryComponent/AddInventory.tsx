@@ -10,7 +10,7 @@ import useStore from "../../state/store";
 import { useNavigate } from "react-router-dom";
 import OnboardButton from "../OnboardButton";
 import ButtonLoader from "../ButtonLoader";
-import { postMultipartRequest } from "../../utils/request";
+import { postMultipartRequest } from "../../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 
 type Step = 1 | 2 | 3 | 4;

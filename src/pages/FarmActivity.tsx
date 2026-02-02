@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import PageLayout from "../layout/PageLayout";
 // import FilterModal from "../layout/FilterModal";
-import { getRequest } from "../utils/request";
+import { getRequest } from "../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 
 // Interface for task data from API

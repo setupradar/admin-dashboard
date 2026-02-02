@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import PageLayout from "../../layout/PageLayout";
 // import OnboardButton from "../OnboardButton";
 import InventoryChart from "../../Charts/InventoryChart";
-import { getRequest } from "../../utils/request";
+import { getRequest } from "../../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 import useStore from "../../state/store";
 

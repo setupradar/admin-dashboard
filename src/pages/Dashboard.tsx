@@ -7,10 +7,10 @@ import invoiceoutline from '../assets/invoiceoutline.png';
 import asanaoutline from '../assets/basil_asana-outline.png';
 
 import { useCallback, useEffect, useState } from "react";
-import { getRequest } from "../utils/request";
+import { getRequest } from "../utils/request.utils";
 import PageLoader from "../components/PageLoader";
 import SectionLoader from "../components/SectionLoader";
-import { getCurrentDateFormatted } from "../utils/dateFormat";
+import { getCurrentDateFormatted } from "../utils/dateFormat.utils";
 import useStore from "../state/store";
 import { useNavigate } from "react-router-dom";
 

@@ -13,7 +13,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { ChevronRight, UserPlus } from "lucide-react";
-import { getRequest } from "../../utils/request";
+import { getRequest } from "../../utils/request.utils";
 import SectionLoader from "../../components/SectionLoader";
 import OnboardButton from "../OnboardButton";
 

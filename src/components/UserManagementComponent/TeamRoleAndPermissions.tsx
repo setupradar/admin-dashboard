@@ -3,7 +3,7 @@ import { Upload } from "lucide-react";
 import PageLayout from "../../layout/PageLayout";
 import OnboardInput from "../OnboardInput";
 import OnboardButton from "../OnboardButton";
-import { postRequest } from "../../utils/request";
+import { postRequest } from "../../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 import ButtonLoader from "../ButtonLoader";
 import useStore from "../../state/store";

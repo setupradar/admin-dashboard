@@ -9,9 +9,9 @@ import {
 import InventoryChart from "../Charts/InventoryChart";
 import PageLayout from "../layout/PageLayout";
 import { useNavigate } from "react-router-dom";
-import { getRequest } from "../utils/request";
+import { getRequest } from "../utils/request.utils";
 import SectionLoader from "../components/SectionLoader";
-import { createCSVExportHandler, type CSVHeader } from "../utils/csvExport";
+import { createCSVExportHandler, type CSVHeader } from "../utils/csvExport.utils";
 import { toast } from "react-toastify";
 
 type TabKey = "feed" | "medical" | "equipment";

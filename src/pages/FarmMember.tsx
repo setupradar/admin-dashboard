@@ -3,7 +3,7 @@ import PageLayout from "../layout/PageLayout";
 import { MoreVertical, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import FilterModal from "../layout/FilterModal";
-import { getRequest, delRequest } from "../utils/request";
+import { getRequest, delRequest } from "../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 
 // Define interface for API response user

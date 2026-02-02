@@ -4,7 +4,7 @@ import { StatCard } from "../components/StatCard";
 import PageLayout from "../layout/PageLayout";
 import InventoryChart from "../Charts/InventoryChart";
 import { useNavigate } from "react-router-dom";
-import { getRequest } from "../utils/request";
+import { getRequest } from "../utils/request.utils";
 import SectionLoader from "../components/SectionLoader";
 
 type TabKey = "Performance" | "Transaction";

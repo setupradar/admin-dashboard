@@ -5,7 +5,7 @@ import OnboardButton from "../../components/OnboardButton";
 import { useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import OnboardSignin from "../../layout/OnboardSignin";
-import { postRequest } from "../../utils/request";
+import { postRequest } from "../../utils/request.utils";
 import store from "../../state/store";
 import { toast, ToastContainer } from "react-toastify";
 import ButtonLoader from "../../components/ButtonLoader";

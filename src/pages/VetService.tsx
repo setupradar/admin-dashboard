@@ -3,7 +3,7 @@ import PageLayout from "../layout/PageLayout";
 import SectionLoader from "../components/SectionLoader";
 import OnboardButton from "../components/OnboardButton";
 import { Eye, FilePlus, UserX } from "lucide-react";
-import { getRequest, postRequest } from "../utils/request";
+import { getRequest, postRequest } from "../utils/request.utils";
 import { TbUserOff } from "react-icons/tb";
 import defaultAvatar from "../assets/profile.png";
 import { GiDoctorFace } from "react-icons/gi";

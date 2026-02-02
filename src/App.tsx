@@ -26,6 +26,7 @@ import AccountSettings from "./pages/AccountSettings";
 import HelpSupport from "./pages/Help";
 import LogTransaction from "./components/FinanceComponents/LogTransaction";
 import MessagesPage from "./pages/Message";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 
 
@@ -65,7 +66,10 @@ function App() {
         <Route path="/user-management/team-members/roleandpermission" element={<ManageFarmTeam />} />
         <Route path="/AccountSettings" element={<AccountSettings />} />
         <Route path="/help" element={<HelpSupport />} />
-        <Route path="/chat" element={<MessagesPage />} />
+        <Route path="/chat" element={
+          <ErrorBoundary>
+          <MessagesPage />
+          </ErrorBoundary>} />
       </Routes>
     </Router>
   );

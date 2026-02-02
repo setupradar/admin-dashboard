@@ -16,7 +16,7 @@ const createAxiosInstance = () => {
   });
 };
 
-// Create multipart instance
+
 const createMultipartInstance = () => {
   const token = localStorage.getItem("v112d");
   

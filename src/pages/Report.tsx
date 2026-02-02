@@ -5,7 +5,7 @@ import { ProgressRow } from "../components/ProgessRow";
 import InventoryChart, { type ChartSeries } from "../Charts/InventoryChart";
 import PageLayout from "../layout/PageLayout";
 import useStore from "../state/store";
-import { getRequest } from "../utils/request";
+import { getRequest } from "../utils/request.utils";
 import SectionLoader from "../components/SectionLoader";
 
 const months = [
