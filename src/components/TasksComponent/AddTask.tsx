@@ -14,7 +14,7 @@ import { toast, ToastContainer } from "react-toastify";
 import ButtonLoader from "../ButtonLoader";
 import useStore from "../../state/store";
 
-// Interface for user from API
+
 interface User {
   id: string;
   fullName: string;

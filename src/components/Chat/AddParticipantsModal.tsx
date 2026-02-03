@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { X, Users, Search, Check, UserPlus } from 'lucide-react';
 import type { User } from '../../types/chat.types';
+import { getUserAvatar } from '../../utils/avatar.utils';
+
 
 interface AddParticipantsModalProps {
   isOpen: boolean;
@@ -20,10 +22,10 @@ const AddParticipantsModal: React.FC<AddParticipantsModalProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedUsers, setSelectedUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
 
-  useEffect(() => {
-    if (!isOpen) return;
+  // Use useMemo to compute filteredUsers without causing re-renders
+  const filteredUsers = useMemo(() => {
+    if (!isOpen) return [];
     
     // Filter out users who are already participants
     const filtered = availableUsers.filter(
@@ -31,31 +33,31 @@ const AddParticipantsModal: React.FC<AddParticipantsModalProps> = ({
     );
     
     if (!searchQuery.trim()) {
-      setFilteredUsers(filtered);
-    } else {
-      const query = searchQuery.toLowerCase();
-      setFilteredUsers(
-        filtered.filter(user => {
-          const fullName = user.fullName?.toLowerCase() || '';
-          const email = user.email?.toLowerCase() || '';
-          const role = user.role?.toLowerCase() || '';
-          const companyName = user.companyName?.toLowerCase() || '';
-          
-          return fullName.includes(query) ||
-                 email.includes(query) ||
-                 role.includes(query) ||
-                 companyName.includes(query);
-        })
-      );
+      return filtered;
     }
-  }, [searchQuery, isOpen]); // Fixed: Only depend on searchQuery and isOpen
+    
+    const query = searchQuery.toLowerCase();
+    return filtered.filter(user => {
+      const fullName = user.fullName?.toLowerCase() || '';
+      const email = user.email?.toLowerCase() || '';
+      const role = user.role?.toLowerCase() || '';
+      const companyName = user.companyName?.toLowerCase() || '';
+      
+      return fullName.includes(query) ||
+             email.includes(query) ||
+             role.includes(query) ||
+             companyName.includes(query);
+    });
+  }, [isOpen, availableUsers, existingParticipants, searchQuery]);
 
   const toggleUser = (user: User) => {
-    if (selectedUsers.some(u => u.id === user.id)) {
-      setSelectedUsers(prev => prev.filter(u => u.id !== user.id));
-    } else {
-      setSelectedUsers(prev => [...prev, user]);
-    }
+    setSelectedUsers(prev => {
+      if (prev.some(u => u.id === user.id)) {
+        return prev.filter(u => u.id !== user.id);
+      } else {
+        return [...prev, user];
+      }
+    });
   };
 
   const handleAddParticipants = async () => {
@@ -79,6 +81,7 @@ const AddParticipantsModal: React.FC<AddParticipantsModalProps> = ({
   const handleClose = () => {
     setSearchQuery('');
     setSelectedUsers([]);
+    setLoading(false);
     onClose();
   };
 
@@ -113,7 +116,7 @@ const AddParticipantsModal: React.FC<AddParticipantsModalProps> = ({
                   className="flex items-center gap-2 bg-green-50 px-3 py-2 rounded-full"
                 >
                   <img
-                    src={user.avatar || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIGZpbGw9IiNlNWU3ZWIiLz48dGV4dCB4PSIxMiIgeT0iMTQiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4p2kPC90ZXh0Pjwvc3ZnPg=='}
+                    src={getUserAvatar(user, 24)}
                     alt={user.fullName}
                     className="w-6 h-6 rounded-full"
                   />
@@ -154,7 +157,7 @@ const AddParticipantsModal: React.FC<AddParticipantsModalProps> = ({
                 >
                   <div className="relative">
                     <img
-                      src={user.avatar || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIGZpbGw9IiNlNWU3ZWIiLz48dGV4dCB4PSIyMCIgeT0iMjIiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4p2kPC90ZXh0Pjwvc3ZnPg=='}
+                      src={getUserAvatar(user, 40)}
                       alt={user.fullName}
                       className="w-10 h-10 rounded-full"
                     />
@@ -225,7 +228,7 @@ export default AddParticipantsModal;
 
 
 
-// // src/components/Chat/AddParticipantsModal.tsx
+
 // import React, { useState, useEffect } from 'react';
 // import { X, Users, Search, Check, UserPlus } from 'lucide-react';
 // import type { User } from '../../types/chat.types';
@@ -248,7 +251,7 @@ export default AddParticipantsModal;
 //   const [searchQuery, setSearchQuery] = useState('');
 //   const [selectedUsers, setSelectedUsers] = useState<User[]>([]);
 //   const [loading, setLoading] = useState(false);
-//   const [filteredUsers, setFilteredUsers] = useState<User[]>(availableUsers);
+//   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
 
 //   useEffect(() => {
 //     if (!isOpen) return;
@@ -276,7 +279,7 @@ export default AddParticipantsModal;
 //         })
 //       );
 //     }
-//   }, [searchQuery, isOpen]);
+//   }, [searchQuery, isOpen]); // Fixed: Only depend on searchQuery and isOpen
 
 //   const toggleUser = (user: User) => {
 //     if (selectedUsers.some(u => u.id === user.id)) {

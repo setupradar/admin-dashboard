@@ -6,7 +6,7 @@ import { delRequest, getRequest, patchRequest, postMultipartRequest, postRequest
 class ChatService {
   async getAvailableUsers() {
     const response = await getRequest('/chat/available-users');
-    return response.data.users || [];
+    return response.data.allUsers || [];
   }
 
   async getFarmUsers(companyId: string) {

@@ -344,7 +344,7 @@ export default function Dashboard() {
               <div className="bg-white shadow rounded-xl">
                 <div className="flex justify-between items-center p-6 pb-4">
                   <h2 className="font-semibold text-gray-800">Your Livestock</h2>
-                  <div className="flex flex-row gap-4 justify-center items-center" onClick={() => console.log('add livestock')}>
+                  <div className="flex flex-row gap-4 justify-center items-center" onClick={() => navigate('/livestock/addlivestock')}>
                     <p className="text-sm text-[#1D4D4F] font-semibold hover:underline cursor-pointer">
                       Add livestock
                     </p>
