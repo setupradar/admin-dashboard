@@ -35,11 +35,8 @@ const LogTransaction: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   // const [openModal, setOpenModal] = useState(false);
   const [showTransactionTypeList, setShowTransactionTypeList] = useState(false);
-  
   const { user } = useStore();
   const companyId = user?.companyId;
-  
-  // Form state
   const [form, setForm] = useState<FormData>({
     type: "",
     title: "",
@@ -166,7 +163,7 @@ const LogTransaction: React.FC = () => {
       form.files.forEach((file, _index) => {
         formData.append(`media`, file);
       });
-    console.log("FormData entries:");
+    // console.log("FormData entries:");
     for (let [key, value] of formData.entries()) {
       if (value instanceof File) {
         console.log(`${key}: File - ${value.name} (${value.type})`);
@@ -348,8 +345,6 @@ const LogTransaction: React.FC = () => {
                     </div>
                     {errors.amount && <p className="mt-1 text-xs text-red-500">{errors.amount}</p>}
                   </div>
-
-                  {/* Date */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">
                       Date *
@@ -375,8 +370,6 @@ const LogTransaction: React.FC = () => {
                     </div>
                     {errors.date && <p className="mt-1 text-xs text-red-500">{errors.date}</p>}
                   </div>
-
-                  {/* Buyer/Source */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">
                       {form.type === "INCOME" ? "Buyer/Source *" : "Vendor/Source *"}
@@ -406,9 +399,7 @@ const LogTransaction: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                /* STEP 2 */
                 <div className="grid gap-5">
-                  {/* Reference/Invoice number */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">
                       Reference/Invoice number *
@@ -423,8 +414,6 @@ const LogTransaction: React.FC = () => {
                     />
                     {errors.referenceNumber && <p className="mt-1 text-xs text-red-500">{errors.referenceNumber}</p>}
                   </div>
-
-                  {/* Payment method */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">
                       Payment method *
@@ -439,8 +428,6 @@ const LogTransaction: React.FC = () => {
                     />
                     {errors.paymentMethod && <p className="mt-1 text-xs text-red-500">{errors.paymentMethod}</p>}
                   </div>
-
-                  {/* File upload */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">
                       Upload supporting documents (optional)
@@ -485,8 +472,6 @@ const LogTransaction: React.FC = () => {
                       </ul>
                     )}
                   </div>
-
-                  {/* Logged by (read-only) */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Logged by</label>
                     <input
@@ -496,8 +481,6 @@ const LogTransaction: React.FC = () => {
                       className="mt-2 w-full rounded-md border border-gray-300 bg-gray-100 px-4 py-2 text-sm text-gray-500 cursor-not-allowed"
                     />
                   </div>
-
-                  {/* Step 2 actions */}
                   <div className="flex justify-end gap-4 mt-4">
                     <OnboardButton
                       click={goBack}

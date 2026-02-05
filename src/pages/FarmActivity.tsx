@@ -4,7 +4,7 @@ import PageLayout from "../layout/PageLayout";
 import { getRequest } from "../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 
-// Interface for task data from API
+
 interface Task {
   id: string;
   name: string;
@@ -41,7 +41,6 @@ interface TasksResponse {
   };
 }
 
-// Display task interface
 interface DisplayTask {
   id: string;
   loggedBy: string;
@@ -68,10 +67,7 @@ const FarmActivity: React.FC = () => {
     role: "all" 
   });
   const [_totalTasks, setTotalTasks] = useState(0);
-
   const dropdownRef = useRef<HTMLDivElement | null>(null);
-
-  // Fetch tasks on component mount
   useEffect(() => {
     fetchTasks();
   }, []);
@@ -80,10 +76,10 @@ const FarmActivity: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      console.log("Fetching tasks...");
+      // console.log("Fetching tasks...");
       
       const response = await getRequest('tasks/assigned/all') as TasksResponse;
-      console.log("Tasks response:", response);
+      // console.log("Tasks response:", response);
       
       if (response.success) {
         const displayTasks = response.data.tasks.map(convertToDisplayTask);
@@ -94,7 +90,7 @@ const FarmActivity: React.FC = () => {
         toast.error(response.message || "Failed to fetch tasks");
       }
     } catch (err: any) {
-      console.error("Error fetching tasks:", err);
+      // console.error("Error fetching tasks:", err);
       setError(err.message || "An error occurred while fetching tasks");
       toast.error(err.message || "An error occurred while fetching tasks");
     } finally {
@@ -102,9 +98,7 @@ const FarmActivity: React.FC = () => {
     }
   };
 
-  // Convert API task to display format
   const convertToDisplayTask = (task: Task): DisplayTask => {
-    // Format date
     const formatDate = (dateString: string) => {
       try {
         const date = new Date(dateString);
@@ -118,7 +112,6 @@ const FarmActivity: React.FC = () => {
       }
     };
 
-    // Map role to display name
     const roleDisplayMap: Record<string, string> = {
       'COWORKER': 'Coworker',
       'FARM_KEEPER': 'Farm Keeper',
@@ -127,19 +120,16 @@ const FarmActivity: React.FC = () => {
       'MANAGER': 'Manager'
     };
 
-    // Get livestock info
     const livestockInfo = task.livestock 
       ? `${task.livestock.tagId} - ${task.livestock.type}`
       : "General farm task";
 
-    // Map priority to display
     const priorityMap: Record<string, string> = {
       'HIGH': 'High',
       'MEDIUM': 'Medium',
       'LOW': 'Low'
     };
 
-    // Map status to display
     const statusMap: Record<string, string> = {
       'PENDING': 'Pending',
       'IN_PROGRESS': 'In Progress',
@@ -160,24 +150,19 @@ const FarmActivity: React.FC = () => {
     };
   };
 
-  // Filter and search tasks
   const filteredTasks = tasks.filter((task) => {
-    // Search filter
     const matchesSearch = 
       task.loggedBy.toLowerCase().includes(search.toLowerCase()) ||
       task.taskDescription.toLowerCase().includes(search.toLowerCase()) ||
       task.assignedToName.toLowerCase().includes(search.toLowerCase()) ||
       task.livestockInfo.toLowerCase().includes(search.toLowerCase());
 
-    // Status filter
     const matchesStatus = filters.status === "all" || 
       task.status.toLowerCase() === filters.status.toLowerCase();
 
-    // Role filter
     const matchesRole = filters.role === "all" || 
       task.assignedToRole.toLowerCase() === filters.role.toLowerCase();
 
-    // Priority filter
     const matchesPriority = filters.priority === "all" || 
       task.priority.toLowerCase() === filters.priority.toLowerCase();
 
@@ -203,7 +188,6 @@ const FarmActivity: React.FC = () => {
     };
   }, []);
 
-  // Get status badge color
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case 'completed':
@@ -217,7 +201,6 @@ const FarmActivity: React.FC = () => {
     }
   };
 
-  // Get priority badge color
   const getPriorityColor = (priority: string) => {
     switch (priority.toLowerCase()) {
       case 'high':
@@ -292,7 +275,6 @@ const FarmActivity: React.FC = () => {
     <PageLayout>
       <ToastContainer />
       <div className="w-full min-h-screen flex flex-col">
-        {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
           <div className="flex-1 min-w-0">
             <h2 className="text-2xl sm:text-2xl font-bold text-gray-900 truncate">
@@ -309,8 +291,6 @@ const FarmActivity: React.FC = () => {
             </button>
           </div>
         </div>
-
-        {/* Search + Filter */}
         <div className="border border-[#E6E6E6] rounded-lg">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
             <p className="mt-1 text-sm font-medium text-gray-700 px-4 py-3">
@@ -363,8 +343,6 @@ const FarmActivity: React.FC = () => {
               </select>
             </div>
           </div>
-
-          {/* Table */}
           <div className="w-full overflow-x-auto content-wrapper">
             {filteredTasks.length === 0 ? (
               <div className="flex items-center justify-center py-20">

@@ -108,7 +108,7 @@ const Report: React.FC = () => {
 
     try {
       const firstResponse = await getRequest(`${url}&page=${currentPage}`);
-      console.log('firstResponse', firstResponse);
+      // console.log('firstResponse', firstResponse);
       if (firstResponse.success) {
         allItems = [...firstResponse.data.items];
         totalPages = firstResponse.data.pagination.pages;
@@ -195,7 +195,7 @@ const Report: React.FC = () => {
       const totalLivestock = livestockResponse.success ? livestockResponse.data.totalLivestock : 0;
       
       const farmDetailsResponse = await getRequest(`users/vet/farms/${companyId}/`);
-      console.log('farmDetails Response', farmDetailsResponse);
+      // console.log('farmDetails Response', farmDetailsResponse);
 
       let healthIndex = 0;
       let deathCauses: Array<{ cause: string; count: number }> = [];
@@ -325,15 +325,11 @@ const Report: React.FC = () => {
         };
       });
     }
-
-    // Fallback to using health index - YOUR ORIGINAL PATTERN
     return months.map((month, index) => ({
       month,
       score: Math.max(0, Math.min(100, reportData.healthIndex - (index * 2) + (Math.random() * 20 - 10)))
     }));
   };
-
-  // Generate population dynamics from statistics - KEPT YOUR ORIGINAL PATTERN
   const generatePopulationDynamicsData = () => {
     if (reportData.statistics?.offtake) {
       const offtake = reportData.statistics.offtake;
@@ -350,8 +346,6 @@ const Report: React.FC = () => {
         };
       });
     }
-
-    // Fallback calculation - YOUR ORIGINAL PATTERN
     return months.map((month, _index) => ({
       month,
       births: Math.round(reportData.totalLivestock * 0.05 * (0.8 + Math.random() * 0.4)),
@@ -365,14 +359,11 @@ const Report: React.FC = () => {
     if (reportData.recentSickness.length === 0) {
       return [];
     }
-
     const diseaseCounts: Record<string, number> = {};
-    
     reportData.recentSickness.forEach((sickness) => {
       const category = categorizeDisease(sickness.suspectedCause);
       diseaseCounts[category] = (diseaseCounts[category] || 0) + 1;
     });
-
     return Object.entries(diseaseCounts)
       .map(([cause, count]) => ({ cause, count }))
       .sort((a, b) => b.count - a.count)
@@ -388,7 +379,6 @@ const Report: React.FC = () => {
   return (
     <PageLayout>
       <div className="min-h-screen bg-[#F6FBF5] px-6 py-6">
-        {/* Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-semibold text-[#111827]">
@@ -398,9 +388,7 @@ const Report: React.FC = () => {
               Integrated performance overview and key strategic insights for your farm.
             </p>
           </div>
-
-          {/* Range selector */}
-          <div className="relative">
+          {/* <div className="relative">
             <button
               onClick={() => setRangeOpen((v) => !v)}
               className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm"
@@ -425,10 +413,8 @@ const Report: React.FC = () => {
                 ))}
               </div>
             )}
-          </div>
+          </div> */}
         </div>
-
-        {/* Tabs */}
         <div className="mt-5 mb-6 flex gap-8 border-b border-[#E6E6E6] overflow-x-auto whitespace-nowrap content-wrapper">
           {(["Executive", "Trends", "Contributing", "Rural"] as TabKey[]).map((index) => (
             <button
@@ -454,7 +440,6 @@ const Report: React.FC = () => {
             </div>
           ) : (
             <>
-              {/* Executive summary */}
               {activeTab === "Executive" && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <StatCard
@@ -479,11 +464,8 @@ const Report: React.FC = () => {
                   />
                 </div>
               )}
-
-              {/* Performance trends - REVERTED TO YOUR ORIGINAL CHART PATTERNS */}
               {activeTab === "Trends" && (
                 <div className="space-y-6">
-                  {/* Chart 1: Livestock population dynamics (stacked bars) - YOUR ORIGINAL */}
                   <div className="rounded-xl border border-gray-200 bg-white p-5">
                     <div className="mb-3 text-sm font-medium text-gray-800">
                       Livestock population dynamics
@@ -508,8 +490,6 @@ const Report: React.FC = () => {
                       Time (months)
                     </div>
                   </div>
-
-                  {/* Chart 2: Key health indicator (line or bar) - YOUR ORIGINAL */}
                   <div className="rounded-xl border border-gray-200 bg-white p-5">
                     <div className="mb-3 text-sm font-medium text-gray-800">
                       Key health indicator
@@ -527,8 +507,6 @@ const Report: React.FC = () => {
                       Time (months)
                     </div>
                   </div>
-
-                  {/* Bars: Production yield trend - YOUR ORIGINAL */}
                   <div className="rounded-xl border border-gray-200 bg-white p-5">
                     <div className="mb-3 text-sm font-medium text-gray-800">
                       Production yield trend
@@ -553,8 +531,6 @@ const Report: React.FC = () => {
                   </div>
                 </div>
               )}
-
-              {/* Top contributing factor */}
               {activeTab === "Contributing" && (
                 <div className="space-y-6">
                   <div className="rounded-xl border border-gray-200 bg-white p-5">

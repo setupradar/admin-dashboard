@@ -68,8 +68,6 @@ const currency = (n: number) =>
 
 const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const quarterLabels = ["Jan - Mar", "Apr - Jun", "Jul - Sep", "Oct - Dec"];
-
-// Determine status based on quantity and reorder point
 const getStatus = (currentQuantity: number, reorderPoint: number): "In-stock" | "Expiring" | "Low stock" => {
   if (currentQuantity <= reorderPoint) return "Low stock";
   if (currentQuantity <= reorderPoint * 1.5) return "Expiring";
@@ -168,7 +166,7 @@ const Inventory: React.FC = () => {
 
     try {
       const response = await getRequest(`inventory/items?page=${page}`) as ApiResponse;
-      console.log("Fetched inventory items:", response);
+      // console.log("Fetched inventory items:", response);
       if (response.success) {
         if (append) {
           setAllItems(prev => [...prev, ...response.data.items]);
@@ -253,8 +251,6 @@ const Inventory: React.FC = () => {
       }
     };
   }, [allItems]);
-
-  // Filter items by current tab
   const filteredByTab = useMemo(() => {
     return allItems.filter(item => {
       if (tab === "feed") return item.type === "FEED";
@@ -263,8 +259,6 @@ const Inventory: React.FC = () => {
       return true;
     });
   }, [allItems, tab]);
-
-  // Filter by search within current tab
   const filteredItems = useMemo(() => {
     if (!search.trim()) return filteredByTab;
     const s = search.toLowerCase();
@@ -308,12 +302,11 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
     return [];
   }
 
-  // For Equipment tab - show current quantity per equipment
   if (tab === "equipment") {
     const equipmentData = filteredByTab
       .filter(item => item.type === "EQUIPMENT")
       .sort((a, b) => b.currentQuantity - a.currentQuantity)
-      .slice(0, 8) // Limit to top 8 equipment for readability
+      .slice(0, 8) 
       .map(item => ({
         name: item.name,
         quantity: item.currentQuantity,
@@ -331,7 +324,7 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
           equipment: []
         };
       }
-      acc[month].events += 1; // Count equipment updates
+      acc[month].events += 1;
       acc[month].equipment.push(item.name);
       return acc;
     }, {} as Record<string, any>);
@@ -343,17 +336,12 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
     }));
   }
 
-  // For Feed and Medical tabs - show current quantity per item over time
   if (tab === "feed" || tab === "medical") {
-    // Get items for this tab and sort by updatedAt (most recent first)
     const items = filteredByTab
       .filter(item => tab === "feed" ? item.type === "FEED" : item.type === "MEDICINE")
       .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-      // .slice(0, 10); // Limit to 10 items for readability
-
-    // If we have items, create data points for each
+      // .slice(0, 10); 
     if (items.length > 0) {
-      // Group by month to see trends
       const monthlyData = items.reduce((acc, item) => {
         const month = formatMonth(item.updatedAt);
         const monthKey = month;
@@ -376,21 +364,13 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
         
         return acc;
       }, {} as Record<string, any>);
-
-      // Convert to array and sort by month
       const monthlyArray = Object.values(monthlyData);
-      
-      // If we don't have enough months, create a time series
       if (monthlyArray.length < 3) {
-        // Get last 6 months of data for items
         const last6Months = getLastMonths(6);
-        
         return last6Months.map(monthData => {
-          // Find items updated in this month
           const monthItems = items.filter(item => 
             formatMonth(item.updatedAt) === monthData.month
           );
-          
           return {
             month: monthData.month,
             qty: monthItems.reduce((sum, item) => sum + item.currentQuantity, 0),
@@ -406,12 +386,8 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
       }));
     }
   }
-
-  // Fallback: If no real data, return empty
   return [];
 }, [tab, filteredByTab]);
-
-  // Tab-specific summary cards
   const tabSummary = useMemo(() => {
     if (tab === "feed") {
       return [
@@ -452,8 +428,6 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
         },
       ];
     }
-
-    // Equipment tab
     return [
       {
         title: "Total equipment value",
@@ -508,7 +482,6 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
   return (
     <PageLayout>
       <div className="w-full min-h-screen bg-[#f6faf7] px-5 py-5">
-        {/* Header */}
         <div className="w-full mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h3 className="text-lg sm:text-xl font-bold text-gray-900 truncate">Inventory management</h3>
@@ -639,8 +612,6 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
             </p>
           </div>
         </div>
-
-        {/* Tabs */}
         <div className="mt-5 flex gap-8 border-b border-[#E6E6E6] overflow-x-auto whitespace-nowrap content-wrapper">
           {(["feed", "medical", "equipment"] as TabKey[]).map((index) => (
             <button
@@ -657,8 +628,6 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
             </button>
           ))}
         </div>
-
-        {/* Secondary summary for selected tab */}
         <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
           {tabSummary.map((chart) => (
             <div key={chart.title} className="rounded-lg border border-[#E6E6E6] bg-white p-4">
@@ -703,10 +672,7 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
             </div>
           )}
         </div>
-
-        {/* Table */}
         <div className="mt-6 rounded-lg border border-[#E6E6E6] bg-white">
-          {/* Table header actions */}
           <div className="flex items-center justify-between gap-3 p-4">
             <div className="relative flex max-w-md flex-1 items-center rounded-lg border bg-white px-3 py-2">
               <Search className="mr-2 h-4 w-4 text-gray-400" />
@@ -724,7 +690,6 @@ const getLastMonths = (monthsCount: number): Array<{month: string, index: number
               />
             </div>
           </div>
-
           <div
             ref={scrollRef}
             onScroll={onScroll}

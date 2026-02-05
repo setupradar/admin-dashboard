@@ -485,11 +485,8 @@ const VetProfileModal = ({
   </div>
 );
 
-// Updated AcceptedVetService to use dynamic vet data
 const AcceptedVetService: React.FC<{ vet: any }> = ({ vet }) => {
   const [showPopup, setShowPopup] = useState(false);
-  
-  // If no vet data, show empty state
   if (!vet) {
     return (
       <PageLayout>
@@ -509,8 +506,6 @@ const AcceptedVetService: React.FC<{ vet: any }> = ({ vet }) => {
       </PageLayout>
     );
   }
-
-  // Use dynamic vet data
   const vetDoctor = {
     name: vet.fullName || "Vet Doctor",
     image: vet.avatar || defaultAvatar,
@@ -539,7 +534,6 @@ const AcceptedVetService: React.FC<{ vet: any }> = ({ vet }) => {
     <PageLayout>
       <div className="p-6 min-h-screen">
         <div className="rounded-xl p-6 space-y-6">
-          {/* Doctor Header */}
           <div className="flex items-start justify-between">
             <div className="flex gap-4">
               <img
@@ -572,8 +566,6 @@ const AcceptedVetService: React.FC<{ vet: any }> = ({ vet }) => {
               />
             </div>
           </div>
-
-          {/* Doctor Info */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="border border-[#E6E6E6] rounded-lg p-4">
               <h4 className="text-sm font-medium text-gray-700">Bio</h4>
@@ -629,8 +621,6 @@ const AcceptedVetService: React.FC<{ vet: any }> = ({ vet }) => {
               <p className="text-sm text-gray-600">{vetDoctor.availability || "mon - fri 8am - 10pm"}</p>
             </div>
           </div>
-
-          {/* Consultations Table */}
           <div className="border border-[#E6E6E6] rounded-lg mt-6">
             <div className="p-4">
               <h4 className="text-sm font-medium text-gray-700 mb-2">

@@ -31,7 +31,6 @@ const ManageFarmTeam = () => {
     permissions: [] as string[],
   });
 
-  // Permission definitions
   const permissions = [
     { id: "add_edit_delete_livestock", label: "Add/edit/delete livestock" },
     { id: "add_edit_livestock", label: "Add/edit livestock" },
@@ -43,7 +42,6 @@ const ManageFarmTeam = () => {
     { id: "delete_records", label: "Delete records" },
   ];
 
-  // Role permission configurations
   const rolePermissions = {
     FARM_KEEPER: [
       "add_edit_delete_livestock",
@@ -231,7 +229,6 @@ const ManageFarmTeam = () => {
         const successMessage = response.message || "Team member added successfully!";
         setSuccess(successMessage);
         toast.success(successMessage);
-        // Reset form
         resetForm();
       } else {
         const errorMessage = response.message || "Failed to add team member";

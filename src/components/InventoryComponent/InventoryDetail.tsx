@@ -26,7 +26,7 @@ const InventoryDetails: React.FC = () => {
   }
 
   const item = location.state?.item || null;
-  console.log("item is ", item)
+  // console.log("item is ", item)
   if (!item) {
     return (
       <PageLayout>
@@ -37,7 +37,6 @@ const InventoryDetails: React.FC = () => {
     );
   }
 
-  // Helper function to format date
   const formatDate = (isoString: string): string => {
     if (!isoString) return 'N/A';
     const date = new Date(isoString);
@@ -48,7 +47,6 @@ const InventoryDetails: React.FC = () => {
     });
   };
 
-  // Format time from date string
   const formatTime = (isoString: string): string => {
     if (!isoString) return 'N/A';
     const date = new Date(isoString);
@@ -58,15 +56,12 @@ const InventoryDetails: React.FC = () => {
       hour12: true
     });
   };
-
-  // Get status based on quantity and reorder point
   const getStatus = (currentQuantity: number, reorderPoint: number): string => {
     if (currentQuantity <= reorderPoint) return "Low Stock";
     if (currentQuantity <= reorderPoint * 1.5) return "Expiring";
     return "In-stock";
   };
 
-  // Format currency
   const currency = (n: number) =>
     new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 })
       .format(n)
@@ -134,7 +129,6 @@ const InventoryDetails: React.FC = () => {
       },
     ];
 
-  // Use actual chart data from records if available, otherwise use dummy data
   const chartData = item.records && item.records.length > 0
     ? processRecordsForChart(item.records)
     : [
@@ -144,7 +138,6 @@ const InventoryDetails: React.FC = () => {
       { quarter: "Oct - Dec", quantity: 8 },
     ];
 
-  // Helper function to process records for chart
   function processRecordsForChart(_records: any[]) {
     return [
       { quarter: "Jan - Mar", quantity: 42 },
@@ -154,11 +147,8 @@ const InventoryDetails: React.FC = () => {
     ];
   }
 
-  // Rest of your useEffect and component logic remains the same...
-
   useEffect(() => {
     if (!openDropdownId) return;
-
     const onDocClick = (e: MouseEvent) => {
       const target = e.target as Node;
       if (
@@ -186,7 +176,6 @@ const InventoryDetails: React.FC = () => {
   return (
     <PageLayout>
       <div className="min-h-screen bg-[#F6FBF5] px-4 py-6 md:px-6">
-        {/* Header - use actual item data */}
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-2xl font-semibold text-[#111827]">{item.name}</h2>
@@ -258,7 +247,7 @@ const InventoryDetails: React.FC = () => {
                       onClick={() => {
                         setOpenDropdownId(false);
                         // Handle delete logic here
-                        console.log('Delete item:', item.id);
+                        // console.log('Delete item:', item.id);
                       }}
                       className="w-full px-4 py-3 hover:bg-gray-50 text-left text-sm text-red-700 transition-colors"
                       role="menuitem"
@@ -271,10 +260,7 @@ const InventoryDetails: React.FC = () => {
             </div>
           </div>
         </div>
-
-        {/* Top grid: left info card + right summary & chart */}
         <div className="grid gap-5 lg:grid-cols-3">
-          {/* Left info card - use actual item data */}
           <div className="rounded-xl border border-gray-200 bg-white">
             <div className="divide-y divide-gray-100">
               <div className="flex items-start gap-3 p-4">
@@ -340,10 +326,7 @@ const InventoryDetails: React.FC = () => {
               </div>
             </div>
           </div>
-
-          {/* Right area: summary cards + chart */}
           <div className="lg:col-span-2">
-            {/* Summary cards - use actual item data */}
             <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-gray-200 bg-white p-4">
                 <p className="flex items-center gap-2 text-sm font-medium text-gray-800">
@@ -381,7 +364,6 @@ const InventoryDetails: React.FC = () => {
               </div>
             </div>
 
-            {/* Chart card */}
             <div className="rounded-xl border border-gray-200 bg-white p-4">
               <h3 className="mb-3 text-sm font-semibold text-gray-800">
                 Consumption Trend
@@ -403,8 +385,6 @@ const InventoryDetails: React.FC = () => {
             </div>
           </div>
         </div>
-
-        {/* Activity log table - use actual records if available */}
         <div className="mt-6 rounded-xl border border-gray-200 bg-white">
           <div className="border-b border-gray-100 px-4 py-3">
             <h3 className="text-sm font-semibold text-gray-800">Activity log</h3>

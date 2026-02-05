@@ -14,7 +14,7 @@ class ChatService {
     return response.data.staff || [];
   }
 
-  // Conversations
+  
   async getConversations(page = 1, limit = 50) {
     const response = await getRequest('/chat/conversations', {
       page,

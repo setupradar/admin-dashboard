@@ -6,7 +6,6 @@ import FilterModal from "../layout/FilterModal";
 import { getRequest, delRequest } from "../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 
-// Define interface for API response user
 interface ApiUser {
   id: string;
   fullName: string;
@@ -37,7 +36,6 @@ interface UsersResponse {
   };
 }
 
-// Interface for the displayed user data
 interface DisplayUser {
   id: string;
   name: string;
@@ -51,7 +49,6 @@ interface DisplayUser {
   companyName: string;
 }
 
-// Delete Confirmation Modal Component
 const DeleteConfirmationModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
@@ -64,11 +61,8 @@ const DeleteConfirmationModal: React.FC<{
 
   return (
     <PageLayout>
-      {/* Backdrop */}
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-8">
-        {/* Modal */}
         <div className="bg-white rounded-xl shadow-lg w-full max-w-md">
-          {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
             <div>
               <h3 className="text-lg font-semibold text-gray-900">Remove Team Member</h3>
@@ -82,8 +76,6 @@ const DeleteConfirmationModal: React.FC<{
               <X className="w-5 h-5 text-gray-500" />
             </button>
           </div>
-
-          {/* Body */}
           <div className="p-6">
             <div className="flex items-start gap-4 mb-6">
               <div className="flex-shrink-0">
@@ -108,8 +100,6 @@ const DeleteConfirmationModal: React.FC<{
               </div>
             </div>
           </div>
-
-          {/* Footer */}
           <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200">
             <button
               onClick={onClose}
@@ -150,8 +140,6 @@ const FarmTeamMember: React.FC = () => {
   const [_totalUsers, setTotalUsers] = useState(0);
   const [selectedRole, setSelectedRole] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
-  
-  // Delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<{
     id: string;
@@ -161,8 +149,6 @@ const FarmTeamMember: React.FC = () => {
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
 
   const dropdownRef = useRef<HTMLDivElement | null>(null);
-
-  // Fetch users on component mount
   useEffect(() => {
     fetchUsers();
   }, []);
@@ -171,14 +157,13 @@ const FarmTeamMember: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      console.log("Fetching users...");
+      // console.log("Fetching users...");
       const response = await getRequest('users') as UsersResponse;
-      console.log("Fetched users response:", response);
+      // console.log("Fetched users response:", response);
       
       if (response.success) {
-        console.log("Users data:", response.data.users);
-        console.log("Number of users:", response.data.users.length);
-        // Convert API users to display format
+        // console.log("Users data:", response.data.users);
+        // console.log("Number of users:", response.data.users.length);
         const displayUsers = response.data.users.map(convertToDisplayUser);
         setUsers(displayUsers);
         setTotalUsers(response.data.pagination.total);
@@ -188,7 +173,7 @@ const FarmTeamMember: React.FC = () => {
         toast.error(errorMsg);
       }
     } catch (err: any) {
-      console.error("Error fetching users:", err);
+      // console.error("Error fetching users:", err);
       const errorMsg = err.message || "An error occurred while fetching users";
       setError(errorMsg);
       toast.error(errorMsg);
@@ -196,8 +181,6 @@ const FarmTeamMember: React.FC = () => {
       setLoading(false);
     }
   };
-
-  // Open delete confirmation modal
   const openDeleteModal = (userId: string, userName: string, userRole: string) => {
     setUserToDelete({
       id: userId,
@@ -215,24 +198,18 @@ const FarmTeamMember: React.FC = () => {
     setUserToDelete(null);
   };
 
-  // Handle user deletion
   const handleDeleteUser = async () => {
     if (!userToDelete) return;
 
     try {
       setDeletingUserId(userToDelete.id);
-      console.log(`Deleting user with ID: ${userToDelete.id}`);
-      
+      // console.log(`Deleting user with ID: ${userToDelete.id}`);
       const response = await delRequest(`users/${userToDelete.id}`);
-      console.log("Delete response:", response);
-      
+      // console.log("Delete response:", response);
       if (response.success) {
-        // Remove user from state
         setUsers(prevUsers => prevUsers.filter(user => user.id !== userToDelete.id));
         setTotalUsers(prev => prev - 1);
-        toast.success("User removed successfully!");
-        
-        // Close modal
+        toast.success("User removed successfully!")
         setDeleteModalOpen(false);
         setUserToDelete(null);
       } else {
@@ -240,22 +217,18 @@ const FarmTeamMember: React.FC = () => {
         toast.error(errorMsg);
       }
     } catch (err: any) {
-      console.error("Error deleting user:", err);
+      // console.error("Error deleting user:", err);
       const errorMsg = err.message || "An error occurred while removing user";
       toast.error(errorMsg);
     } finally {
       setDeletingUserId(null);
     }
   };
-
-  // Convert API user to display format
   const convertToDisplayUser = (user: ApiUser): DisplayUser => {
-    // Determine status based on lastLogin and isVerified
     let lastLoginDate;
     try {
       lastLoginDate = new Date(user.lastLogin);
       if (isNaN(lastLoginDate.getTime())) {
-        // If lastLogin is invalid, use current date
         lastLoginDate = new Date();
       }
     } catch {
@@ -272,14 +245,11 @@ const FarmTeamMember: React.FC = () => {
       status = "Inactive";
     }
     
-    // Format last active date
     const lastActive = lastLoginDate.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
     });
-
-    // Get role display name
     const roleDisplayMap: Record<string, string> = {
       'COWORKER': 'Coworker',
       'FARM_KEEPER': 'Farm Keeper',
@@ -289,7 +259,6 @@ const FarmTeamMember: React.FC = () => {
       'WORKER': 'Worker'
     };
 
-    // Use default image if no avatar
     const defaultImage = "https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80";
 
     return {
@@ -306,22 +275,17 @@ const FarmTeamMember: React.FC = () => {
     };
   };
 
-  // Filter and search users
   const filteredUsers = React.useMemo(() => {
     if (!users.length) return [];
 
     return users.filter((item) => {
-      // Search filter
       const matchesSearch = 
         item.name.toLowerCase().includes(search.toLowerCase()) ||
         item.email.toLowerCase().includes(search.toLowerCase()) ||
         item.phoneNumber.toLowerCase().includes(search.toLowerCase());
       
-      // Role filter
       const matchesRole = selectedRole === "all" || 
         item.role.toLowerCase() === selectedRole.toLowerCase();
-      
-      // Status filter
       const matchesStatus = selectedStatus === "all" || 
         item.status.toLowerCase() === selectedStatus.toLowerCase();
       
@@ -348,7 +312,6 @@ const FarmTeamMember: React.FC = () => {
     };
   }, []);
 
-  // Loading state
   if (loading) {
     return (
       <PageLayout>
@@ -388,7 +351,6 @@ const FarmTeamMember: React.FC = () => {
       />
 
       <div className="w-full h-screen flex flex-col">
-        {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
           <div className="flex-1 min-w-0">
             <h3 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
@@ -414,7 +376,6 @@ const FarmTeamMember: React.FC = () => {
           </div>
         </div>
 
-        {/* Search + Filter */}
         <div className="border border-[#E6E6E6] rounded-lg flex flex-col flex-1">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
             <p className="mt-1 text-sm font-medium text-gray-700 px-4 py-3">
@@ -458,7 +419,6 @@ const FarmTeamMember: React.FC = () => {
             </div>
           </div>
 
-          {/* Table Container with fixed height */}
           <div className="flex-1 min-h-0 relative">
             {filteredUsers.length === 0 ? (
               <div className="flex items-center justify-center h-full">
@@ -505,7 +465,6 @@ const FarmTeamMember: React.FC = () => {
                         <tr className="hover:bg-gray-50 transition-colors">
                           <td className="px-4 py-3 whitespace-nowrap">
                             <div className="flex items-center gap-3">
-                              {/* Circular Image */}
                               <div className="flex-shrink-0">
                                 <img
                                   src={item.image}
@@ -513,7 +472,6 @@ const FarmTeamMember: React.FC = () => {
                                   className="w-10 h-10 rounded-full object-cover"
                                 />
                               </div>
-                              {/* Name and Email */}
                               <div className="flex flex-col">
                                 <span className="text-sm font-medium text-gray-900">
                                   {item.name}
@@ -557,7 +515,6 @@ const FarmTeamMember: React.FC = () => {
 
                             {openDropdownId === item.id && (
                               <>
-                                {/* Backdrop overlay */}
                                 <div
                                   className="fixed inset-0 z-40"
                                   onClick={() => setOpenDropdownId(null)}

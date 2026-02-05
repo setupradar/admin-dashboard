@@ -7,7 +7,7 @@ import { getRequest } from "../../utils/request.utils";
 import { toast, ToastContainer } from "react-toastify";
 import useStore from "../../state/store";
 
-// Interface for user data from API
+
 interface ApiUser {
   id: string;
   fullName: string;
@@ -37,7 +37,6 @@ interface DisplayUser {
   companyName: string;
 }
 
-// Farm details interfaces
 interface HealthBreakdown {
   healthStatus: string;
   count: number;
@@ -128,7 +127,6 @@ interface FarmDetailsResponse {
   };
 }
 
-// Finance transactions interfaces
 interface Transaction {
   id: string;
   type: string;
@@ -151,7 +149,6 @@ interface FinanceResponse {
   };
 }
 
-// Inventory records interfaces
 interface InventoryRecord {
   id: string;
   date: string;
@@ -183,15 +180,11 @@ const FarmTeamMemberDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user: currentUser } = useStore();
-  
   const companyId = currentUser?.companyId;
-  
   const [teamMember, setTeamMember] = useState<DisplayUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"overview" | "activity" | "inventory" | "finance">("overview");
-  
-  // Farm details state
+  const [activeTab, setActiveTab] = useState<"overview" | "activity" | "inventory" | "finance">("overview")
   const [farmDetails, setFarmDetails] = useState<FarmDetailsResponse['data'] | null>(null);
   const [financeData, setFinanceData] = useState<FinanceResponse['data'] | null>(null);
   const [inventoryData, setInventoryData] = useState<InventoryResponse['data'] | null>(null);
@@ -199,7 +192,6 @@ const FarmTeamMemberDetail: React.FC = () => {
   const [loadingFinanceData, setLoadingFinanceData] = useState(false);
   const [loadingInventoryData, setLoadingInventoryData] = useState(false);
 
-  // Fetch ALL data on component mount
   useEffect(() => {
     const fetchAllData = async () => {
       if (!id) {
@@ -207,16 +199,12 @@ const FarmTeamMemberDetail: React.FC = () => {
         setLoading(false);
         return;
       }
-
       try {
         setLoading(true);
         setError(null);
-        
-        // 1. Fetch team member data from URL parameter
-        console.log("Fetching team member with ID:", id);
+        // console.log("Fetching team member with ID:", id);
         const userResponse = await getRequest(`users/${id}`);
-        console.log("Team member response:", userResponse);
-        
+        // console.log("Team member response:", userResponse);
         if (userResponse.success) {
           const apiUser = userResponse.data as ApiUser;
           const displayUser = convertToDisplayUser(apiUser);
@@ -224,22 +212,18 @@ const FarmTeamMemberDetail: React.FC = () => {
         } else {
           throw new Error(userResponse.message || "Failed to fetch user details");
         }
-
-        // 2. Fetch ALL other data in parallel
         const fetchPromises = [];
         
         if (companyId) {
-          console.log("Fetching farm details for companyId:", companyId);
+          // console.log("Fetching farm details for companyId:", companyId);
           fetchPromises.push(fetchFarmDetails(companyId));
         }
         
         fetchPromises.push(fetchFinanceData());
         fetchPromises.push(fetchInventoryData());
-        
         await Promise.allSettled(fetchPromises);
-        
       } catch (err: any) {
-        console.error("Error fetching data:", err);
+        // console.error("Error fetching data:", err);
         setError(err.message || "An error occurred while fetching data");
         toast.error(err.message || "An error occurred while fetching data");
       } finally {
@@ -250,16 +234,15 @@ const FarmTeamMemberDetail: React.FC = () => {
     fetchAllData();
   }, [id, companyId]);
 
-  // Fetch farm details
   const fetchFarmDetails = async (companyId: string) => {
     try {
       setLoadingFarmData(true);
-      console.log(`Fetching farm details for companyId: ${companyId}`);
+      // console.log(`Fetching farm details for companyId: ${companyId}`);
       const response = await getRequest(`users/vet/farms/${companyId}`) as FarmDetailsResponse;
-      console.log("Farm details response:", response);
+      // console.log("Farm details response:", response);
       
       if (response.success) {
-        console.log("Setting farm details:", response.data);
+        // console.log("Setting farm details:", response.data);
         setFarmDetails(response.data);
       } else {
         console.warn("Farm details fetch unsuccessful:", response);
@@ -272,13 +255,10 @@ const FarmTeamMemberDetail: React.FC = () => {
       setLoadingFarmData(false);
     }
   };
-
-  // Fetch finance data
   const fetchFinanceData = async () => {
     try {
       setLoadingFinanceData(true);
       const response = await getRequest('finance/transactions') as FinanceResponse;
-      
       if (response.success) {
         setFinanceData(response.data);
       } else {
@@ -292,12 +272,10 @@ const FarmTeamMemberDetail: React.FC = () => {
     }
   };
 
-  // Fetch inventory data
   const fetchInventoryData = async () => {
     try {
       setLoadingInventoryData(true);
       const response = await getRequest('inventory/records') as InventoryResponse;
-      
       if (response.success) {
         setInventoryData(response.data);
       } else {
@@ -311,9 +289,7 @@ const FarmTeamMemberDetail: React.FC = () => {
     }
   };
 
-  // Convert API user to display format
   const convertToDisplayUser = (apiUser: ApiUser): DisplayUser => {
-    // Determine status based on lastLogin and isVerified
     let lastLoginDate;
     try {
       lastLoginDate = new Date(apiUser.lastLogin);
@@ -323,25 +299,21 @@ const FarmTeamMemberDetail: React.FC = () => {
     } catch {
       lastLoginDate = new Date();
     }
-    
     const now = new Date();
-    const daysSinceLastLogin = Math.floor((now.getTime() - lastLoginDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+    const daysSinceLastLogin = Math.floor((now.getTime() - lastLoginDate.getTime()) / (1000 * 60 * 60 * 24))
     let status: string;
     if (apiUser.isVerified) {
       status = daysSinceLastLogin <= 7 ? "Active" : "Not active";
     } else {
       status = "Inactive";
     }
-    
-    // Format last active date
+
     const lastActive = lastLoginDate.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
     });
 
-    // Get role display name
     const roleDisplayMap: Record<string, string> = {
       'COWORKER': 'Coworker',
       'FARM_KEEPER': 'Farm Keeper',
@@ -351,7 +323,6 @@ const FarmTeamMemberDetail: React.FC = () => {
       'WORKER': 'Worker'
     };
 
-    // Use default image if no avatar
     const defaultImage = "https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80";
 
     return {
@@ -368,14 +339,11 @@ const FarmTeamMemberDetail: React.FC = () => {
     };
   };
 
-  // Calculate statistics for Overview tab
   const calculateOverviewStats = () => {
     if (!farmDetails || !farmDetails.statistics) return null;
-
     const stats = farmDetails.statistics;
-    console.log("Calculating overview stats from:", stats);
+    // console.log("Calculating overview stats from:", stats);
     
-    // Get sick animals count (healthStatus = "SICK")
     const sickAnimalsCount = stats.livestock.healthBreakdown?.find(
       item => item.healthStatus === "SICK"
     )?.count || 0;
@@ -390,18 +358,14 @@ const FarmTeamMemberDetail: React.FC = () => {
       animalsTagged: stats.livestock.total || 0, 
       sickAnimals: sickAnimalsCount,
       vaccinations: stats.medical?.totalVaccinations || 0,
-      expenses: 0, // Will be calculated from finance data
-      income: 0 // Will be calculated from finance data
+      expenses: 0,
+      income: 0
     };
   };
-
-  // Calculate finance totals
   const calculateFinanceTotals = () => {
     if (!financeData || !financeData.transactions) return { expenses: 0, income: 0 };
-
     let totalExpenses = 0;
     let totalIncome = 0;
-
     financeData.transactions.forEach(transaction => {
       if (transaction.type === "EXPENSE") {
         totalExpenses += transaction.amount;
@@ -412,19 +376,12 @@ const FarmTeamMemberDetail: React.FC = () => {
 
     return { expenses: totalExpenses, income: totalIncome };
   };
-
-  // Prepare chart data for financial distribution
   const prepareFinanceChartData = (type: 'INCOME' | 'EXPENSE') => {
     if (!financeData || !financeData.transactions) return [];
-
-    // Filter transactions by type
     const filteredTransactions = financeData.transactions.filter(
       transaction => transaction.type === type
     );
-
     if (filteredTransactions.length === 0) return [];
-
-    // Group by title and sum amounts
     const groupedData: Record<string, number> = {};
     
     filteredTransactions.forEach(transaction => {
@@ -434,10 +391,7 @@ const FarmTeamMemberDetail: React.FC = () => {
         groupedData[transaction.title] = transaction.amount;
       }
     });
-
-    // Convert to array format for chart
     const totalAmount = Object.values(groupedData).reduce((sum, amount) => sum + amount, 0);
-    
     return Object.entries(groupedData).map(([title, amount]) => ({
       name: title,
       value: totalAmount > 0 ? Math.round((amount / totalAmount) * 100) : 0,
@@ -445,7 +399,6 @@ const FarmTeamMemberDetail: React.FC = () => {
     }));
   };
 
-  // Format date for display
   const formatDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
@@ -462,8 +415,6 @@ const FarmTeamMemberDetail: React.FC = () => {
       return 'Invalid date';
     }
   };
-
-  // Format currency
   const formatCurrency = (amount: number) => {
     return `NGN ${amount.toLocaleString('en-US')}`;
   };
@@ -512,7 +463,6 @@ const FarmTeamMemberDetail: React.FC = () => {
     <PageLayout>
       <ToastContainer />
       <div className="p-6 bg-[#f9fdfa] min-h-screen">
-        {/* Header Section */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6">
           <div className="flex items-center gap-4">
             <img
@@ -529,9 +479,7 @@ const FarmTeamMemberDetail: React.FC = () => {
           </div>
         </div>
 
-        {/* Left info + Tabs */}
         <div className="flex flex-col lg:flex-row gap-6">
-          {/* Left info card */}
           <div className="w-full lg:w-1/3 bg-white border border-gray-200 rounded-xl p-4 space-y-4">
             <div>
               <p className="text-gray-500 text-sm">User ID</p>
@@ -589,9 +537,7 @@ const FarmTeamMemberDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Right content */}
           <div className="w-full lg:w-2/3">
-            {/* Tabs */}
             <div className="flex border-b border-[#E6E6E6] mb-4 space-x-6 text-sm font-medium">
               {["overview", "activity", "inventory", "finance"].map((tab) => (
                 <button
@@ -607,8 +553,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                 </button>
               ))}
             </div>
-
-            {/* Overview Tab */}
             {activeTab === "overview" && (
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="bg-white rounded-xl p-4 border border-gray-200">
@@ -669,10 +613,8 @@ const FarmTeamMemberDetail: React.FC = () => {
               </div>
             )}
 
-            {/* Financial Distribution Tab */}
             {activeTab === "finance" && (
               <div className="space-y-4">
-                {/* Income Distribution Chart */}
                 <div className="bg-white rounded-xl p-4 border border-gray-200">
                   <h3 className="text-base font-semibold mb-4">Income entry distribution</h3>
                   {loadingFinanceData ? (
@@ -681,7 +623,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                     </div>
                   ) : incomeChartData.length > 0 ? (
                     <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                      {/* Pie Chart */}
                       <div className="w-full md:w-1/2 flex justify-center">
                         <InventoryChart
                           type="pie"
@@ -692,7 +633,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                         />
                       </div>
 
-                      {/* Labels */}
                       <div className="w-full md:w-1/2">
                         <div className="space-y-4">
                           {incomeChartData.map((item, index) => {
@@ -719,7 +659,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                   )}
                 </div>
 
-                {/* Expense Distribution Chart */}
                 <div className="bg-white rounded-xl p-4 border border-gray-200 relative">
                   <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
                     Expense entry distribution
@@ -730,7 +669,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                     </div>
                   ) : expenseChartData.length > 0 ? (
                     <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                      {/* Pie Chart */}
                       <div className="w-full md:w-1/2 flex justify-center">
                         <InventoryChart
                           type="pie"
@@ -741,7 +679,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                         />
                       </div>
 
-                      {/* Labels */}
                       <div className="w-full md:w-1/2">
                         <div className="space-y-4">
                           {expenseChartData.map((item, index) => {
@@ -770,7 +707,6 @@ const FarmTeamMemberDetail: React.FC = () => {
               </div>
             )}
 
-            {/* Activity Timeline */}
             {activeTab === "activity" && (
               <div className="bg-white rounded-xl p-4 border border-gray-200">
                 <h3 className="text-base font-semibold mb-4">Recent activity</h3>
@@ -780,7 +716,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                   </div>
                 ) : farmDetails ? (
                   <div className="divide-y">
-                    {/* Recent deaths */}
                     {farmDetails.recentDeaths && farmDetails.recentDeaths.length > 0 ? (
                       <>
                         <h4 className="text-sm font-medium text-gray-700 mb-2">Recent Deaths</h4>
@@ -802,7 +737,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Recent sickness */}
                     {farmDetails.recentSickness && farmDetails.recentSickness.length > 0 ? (
                       <>
                         <h4 className="text-sm font-medium text-gray-700 mb-2 mt-4">Recent Sickness</h4>
@@ -829,7 +763,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Upcoming vaccinations */}
                     {farmDetails.upcomingVaccinations && farmDetails.upcomingVaccinations.length > 0 ? (
                       <>
                         <h4 className="text-sm font-medium text-gray-700 mb-2 mt-4">Upcoming Vaccinations</h4>
@@ -856,7 +789,6 @@ const FarmTeamMemberDetail: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Show message if absolutely no activity */}
                     {(!farmDetails.recentDeaths || farmDetails.recentDeaths.length === 0) &&
                      (!farmDetails.recentSickness || farmDetails.recentSickness.length === 0) &&
                      (!farmDetails.upcomingVaccinations || farmDetails.upcomingVaccinations.length === 0) && (
@@ -873,7 +805,6 @@ const FarmTeamMemberDetail: React.FC = () => {
               </div>
             )}
 
-            {/* Inventory Management */}
             {activeTab === "inventory" && (
               <div className="bg-white rounded-xl p-4 border border-gray-200">
                 <h3 className="text-base font-semibold mb-4">Inventory management contributions</h3>

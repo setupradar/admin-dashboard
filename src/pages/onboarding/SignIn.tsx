@@ -16,21 +16,15 @@ const SignIn = () => {
   const [activeTab, setActiveTab] = useState<"email" | "phone">("email");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-
-   const { setUser, setToken } = store();
-
-  // Email form state
+  const { setUser, setToken } = store();
   const [emailForm, setEmailForm] = useState({
     email: "",
     password: "",
   });
-
-  // Phone form state
   const [phoneForm, setPhoneForm] = useState({
     phone: "",
     password: "",
   });
-
   const handleLogin = async () => {
     let loginData;
 
@@ -53,16 +47,11 @@ const SignIn = () => {
         password: phoneForm.password
       };
     }
-
     setIsLoading(true);
     setError("");
-
     try {
       const response = await postRequest('/auth/login', loginData);
-      
-      console.log("Login successful:", response);
-      
-      // If login is successful, navigate to dashboard
+      // console.log("Login successful:", response);
       if (response.success) {
         setUser(response.data.user);
         setToken(response.data.token);
@@ -77,13 +66,10 @@ const SignIn = () => {
     } catch (error: any) {
       console.error("Login error:", error);
      if (error.response && error.response.data) {
-        // Server responded with a status of 404
         toast.error(error.response.data.error || "Login failed");
       } else if (error.request) {
-        // Request was made but no response received
         toast.error("Network error. Please check your connection.");
       } else {
-        // Something else happened
         toast.error("An unexpected error occurred.");
       }
     } finally {
@@ -95,7 +81,6 @@ const SignIn = () => {
     <OnboardSignin>
       <ToastContainer/>
       <div className='w-full max-w-lg bg-white rounded-lg'>
-        {/* Logo and Title */}
         <div className="text-start mb-6">
           <img src={logo} alt="Agritech logo" className="w-12 h-12 mb-4" />
           <h3 className="text-2xl font-bold mb-2 font-Montserrat text-black">
@@ -103,15 +88,11 @@ const SignIn = () => {
           </h3>
           <p className="text-black text-sm">Welcome Back to Agritech Africa</p>
         </div>
-
-        {/* Error Message */}
         {error && (
           <div className="mb-4 p-3 bg-red-100  text-red-700 rounded">
             {error}
           </div>
         )}
-
-        {/* Tabs */}
         <div className="flex justify-between mb-6">
           <div
             onClick={() => setActiveTab("email")}
@@ -149,8 +130,6 @@ const SignIn = () => {
             />
           </div>
         </div>
-
-        {/* Email Login Form */}
         {activeTab === "email" && (
           <div className="space-y-6">
             <OnboardInput
@@ -207,8 +186,6 @@ const SignIn = () => {
             </p>
           </div>
         )}
-
-        {/* Phone Login Form */}
         {activeTab === "phone" && (
           <div className="space-y-6">
             <OnboardInput

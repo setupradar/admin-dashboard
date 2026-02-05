@@ -311,7 +311,7 @@ const handleCSVExportSimple = () => {
     }
   };
 
-  console.log("sicknessTrendData:", sicknessTrendData);
+  // console.log("sicknessTrendData:", sicknessTrendData);
 
   const fetchSicknessRecords = async (page: number = 1, append: boolean = false) => {
     if (!companyId || isLoadingMore) return
@@ -822,14 +822,17 @@ const getMostCommonDiseases = () => {
       <RequestReportModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSend={(message) => {
-          console.log("Report requested:", {
-            animalId: selectedTask?.id,
-            recipient: selectedTask?.assignedTo,
-            message,
-          });
+        onSend={() => {
           setIsModalOpen(false);
         }}
+        // onSend={(message) => {
+        //   console.log("Report requested:", {
+        //     animalId: selectedTask?.id,
+        //     recipient: selectedTask?.assignedTo,
+        //     message,
+        //   });
+        //   setIsModalOpen(false);
+        // }}
         reportId={selectedTask?.id || ""}
         recipientName={selectedTask?.assignedTo || ""}
       />

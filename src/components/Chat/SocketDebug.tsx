@@ -9,7 +9,7 @@ const SocketDebug: React.FC = () => {
     useEffect(() => {
         const logSocketStatus = () => {
             const status = socketService.getSocketStatus?.();
-            console.log('Socket Status:', status);
+            // console.log('Socket Status:', status);
         };
         
         const interval = setInterval(logSocketStatus, 3000);
@@ -17,12 +17,9 @@ const SocketDebug: React.FC = () => {
     }, [socketService]);
 
   useEffect(() => {
-    // Get socket ID directly from socket instance
     const socket = (socketService as any).socket;
     if (socket) {
       setSocketId(socket.id || '');
-      
-      // Listen for socket id changes
       const handleConnect = () => {
         setSocketId(socket.id || '');
       };
@@ -74,43 +71,3 @@ const SocketDebug: React.FC = () => {
 };
 
 export default SocketDebug;
-
-
-
-
-// import React from 'react';
-// import { useSocket } from '../../hooks/useSocket';
-
-// const SocketDebug: React.FC = () => {
-//   const { isConnected, isConnecting, connectionState, socketService } = useSocket();
-
-//   return (
-//     <div className="fixed bottom-4 right-4 z-50 bg-gray-900 text-white p-4 rounded-lg shadow-lg text-sm">
-//       <div className="font-mono space-y-1">
-//         <div className="flex items-center gap-2">
-//           <div className={`w-2 h-2 rounded-full ${
-//             isConnected ? 'bg-green-500' : 
-//             isConnecting ? 'bg-yellow-500' : 
-//             'bg-red-500'
-//           }`}></div>
-//           <span>Status: {connectionState}</span>
-//         </div>
-//         <div>Connected: {isConnected ? '✅ Yes' : '❌ No'}</div>
-//         <div>Connecting: {isConnecting ? '🔄 Yes' : '⏹️ No'}</div>
-//         <button
-//           onClick={() => {
-//             const token = localStorage.getItem('v112d');
-//             if (token) {
-//               socketService.connect(token);
-//             }
-//           }}
-//           className="mt-2 px-3 py-1 bg-blue-600 hover:bg-blue-700 rounded text-xs"
-//         >
-//           Force Reconnect
-//         </button>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default SocketDebug;

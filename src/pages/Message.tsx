@@ -17,7 +17,7 @@ import SocketDebug from '../components/Chat/SocketDebug';
 
 const MessagesPage: React.FC = () => {
   const { user } = useStore();
-  const {  connectionState, connect } = useSocket();
+  const {  isConnected, isConnecting, connectionState, connect } = useSocket();
   
   // Safely convert user
   const chatUser = React.useMemo(() => {
@@ -50,7 +50,7 @@ const MessagesPage: React.FC = () => {
     hasMore,
     typingUsers,
     availableUsers,
-    farmUsers,
+    // farmUsers,
     loadConversations,
     loadMessages,
     sendMessage,
@@ -58,6 +58,8 @@ const MessagesPage: React.FC = () => {
     setSelectedConversation,
     startTyping,
     stopTyping,
+    startDirectMessage,
+    initialLoad,
   } = useChat();
 
   const [showCallModal, setShowCallModal] = useState(false);
@@ -242,6 +244,16 @@ const MessagesPage: React.FC = () => {
     }
   };
 
+ const handleStartDirectMessage = useCallback(async (userId: string) => {
+    try {
+      await startDirectMessage(userId);
+      toast.success('Started conversation');
+    } catch (error) {
+      console.error('Failed to start direct message:', error);
+      toast.error('Failed to start conversation');
+    }
+  }, [startDirectMessage]);
+
   if (!user) {
     return (
       <PageLayout>
@@ -251,6 +263,17 @@ const MessagesPage: React.FC = () => {
       </PageLayout>
     );
   }
+
+  const getUniqueConversations = (conversations: Conversation[]) => {
+  const seen = new Set<string>();
+  return conversations.filter(conv => {
+    if (seen.has(conv.id)) {
+      return false;
+    }
+    seen.add(conv.id);
+    return true;
+  });
+};
 
   return (
     <PageLayout>
@@ -264,14 +287,17 @@ const MessagesPage: React.FC = () => {
 
         {/* Sidebar */}
         <ChatSidebar
-          conversations={conversations}
+          conversations={getUniqueConversations(conversations)}
+          // conversations={conversations}
           selectedConversation={selectedConversation}
           availableUsers={availableUsers}
-          farmUsers={farmUsers}
+          // farmUsers={[]}
           onSelectConversation={handleSelectConversation}
           onCreateGroup={handleCreateGroup}
           onAddParticipants={handleAddParticipants}
+          onStartDirectMessage={handleStartDirectMessage}
           loading={loading}
+          initialLoad={initialLoad}
           currentUser={chatUser}
         />
 

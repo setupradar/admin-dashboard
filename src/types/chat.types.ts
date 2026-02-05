@@ -9,6 +9,8 @@ export interface User {
   location?: string | null;
   isOnline?: boolean;
   lastLogin?: string;
+  bio?: string | null;
+  specializations?: string[];
 }
 
 export interface Message {

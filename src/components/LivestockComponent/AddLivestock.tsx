@@ -29,15 +29,6 @@ type FormData = {
 
 const TYPE_OPTIONS = ["Cattle", "Goat", "Sheep", "Pig", "Poultry", "Rabbit",];
 
-// const SPECIFIC_BY_TYPE: Record<string, string[]> = {
-//   Cattle: ["Cow", "Bull", "Calf", "Heifer", "Steer"],
-//   Goat: ["Doe", "Buck", "Kid"],
-//   Sheep: ["Ewe", "Ram", "Lamb"],
-//   Pig: ["Sow", "Boar", "Piglet"],
-//   Poultry: ["Hen", "Rooster", "Chick"],
-//   Rabbit: ["Doe", "Buck", "Kit"],
-// };
-
 const BREEDS_BY_TYPE: Record<string, string[]> = {
   Cattle: ["Bunaji (White fulani)", "Friesian", "Hereford", "Boran"],
   Goat: ["Red Sokoto", "West African Dwarf"],
@@ -56,10 +47,7 @@ const AddLivestock: React.FC = () => {
   const [openModal, setOpenModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const {user} = useStore();
-
   const companyId = user?.companyId;
-
-
   const [formData, setFormData] = useState<FormData>({
     farmTag: "",
     livestockType: "",
@@ -82,7 +70,6 @@ const AddLivestock: React.FC = () => {
   const update = <Key extends keyof FormData>(field: Key, value: FormData[Key]) =>
     setFormData((prev) => ({ ...prev, [field]: value }));
 
-  // Helper function to format date for API (MM/DD/YYYY)
   const formatDateForAPI = (dateString: string): string => {
     if (!dateString) return "";
     
@@ -93,8 +80,6 @@ const AddLivestock: React.FC = () => {
     
     return `${month}/${day}/${year}`;
   };
-
-  // Basic per-step validation
   const validateStep = (steps: number) => {
     const newErrors: Record<string, string> = {};
     
@@ -126,15 +111,11 @@ const AddLivestock: React.FC = () => {
   const onBack = () => setStep((steps) => Math.max(1, steps - 1));
 
   const onSubmit = async () => {
-    // Final validation
     if (!validateStep(2)) {
       setStep(2);
       return;
     }
-
     setIsLoading(true);
-
-    // Format the data to match API requirements
     const livestockData = {
       tagId: formData.farmTag,
       type: formData.livestockType,
@@ -157,7 +138,7 @@ const AddLivestock: React.FC = () => {
       const response = await postRequest(`/livestock/${companyId}`, livestockData);
       
       if (response.success) {
-        console.log("Livestock added successfully:", response);
+        // console.log("Livestock added successfully:", response);
         toast.success("Livestock added successfully!");
         setOpenModal(true);
       } else {
@@ -178,7 +159,6 @@ const AddLivestock: React.FC = () => {
     }
   };
 
-  // File handling for the upload area
   const onFileSelect = (files: FileList | null) => {
     if (!files || files.length === 0) return;
     update("photo", files[0]);
@@ -208,7 +188,6 @@ const AddLivestock: React.FC = () => {
     setOpenModal(false);
   };
 
-  // Helper classes for progress tabs
   const ACTIVE_BG = "bg-[#E5EFDC] text-[#1d4d4f]";
   const COMPLETED_BG = "bg-[#1d4d4f] text-white";
   const PENDING_BG = "bg-white border border-gray-200 text-gray-700";
@@ -217,7 +196,6 @@ const AddLivestock: React.FC = () => {
     <PageLayout>
       <ToastContainer />
       <div className="p-6">
-        {/* Header */}
         <div className="flex items-start justify-between mb-6">
           <div>
             <h2 className="text-2xl font-semibold">Add new livestock to your farm</h2>
@@ -226,8 +204,6 @@ const AddLivestock: React.FC = () => {
             </p>
           </div>
         </div>
-
-        {/* Progress Tabs */}
         <div className="flex gap-2 mb-6">
           {[
             "Animal identification",
@@ -252,11 +228,8 @@ const AddLivestock: React.FC = () => {
             );
           })}
         </div>
-
-        {/* Main card */}
         <div className="bg-white border border-gray-100 rounded-lg p-6">
           <div className="md:flex md:gap-6">
-            {/* Left side (header + p) */}
             <div className="md:w-1/3 mb-6 md:mb-0">
               {step === 1 && (
                 <>
@@ -283,13 +256,9 @@ const AddLivestock: React.FC = () => {
                 </>
               )}
             </div>
-
-            {/* Right side - the form for each step */}
             <div className="md:w-2/3">
-              {/* STEP 1 */}
               {step === 1 && (
                 <div className="space-y-4">
-                  {/* Farm tag */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Farm tag number</label>
                     <input
@@ -302,8 +271,6 @@ const AddLivestock: React.FC = () => {
                     />
                     {errors.farmTag && <p className="text-xs text-red-500 mt-1">{errors.farmTag}</p>}
                   </div>
-
-                  {/* Livestock type pills with horizontal scroll */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Livestock type *</label>
                     <div className="mt-2">
@@ -331,8 +298,6 @@ const AddLivestock: React.FC = () => {
                     </div>
                     {errors.livestockType && <p className="text-xs text-red-500 mt-1">{errors.livestockType}</p>}
                   </div>
-
-                  {/* Breed select */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Livestock breed *</label>
                     <select
@@ -351,8 +316,6 @@ const AddLivestock: React.FC = () => {
                     </select>
                     {errors.breed && <p className="text-xs text-red-500 mt-1">{errors.breed}</p>}
                   </div>
-
-                  {/* Gender */}
                   <div className="flex gap-4 flex-wrap">
                     <div className="flex-1 min-w-[160px]">
                       <label className="text-sm font-medium text-gray-700">Gender</label>
@@ -372,8 +335,6 @@ const AddLivestock: React.FC = () => {
                       {errors.gender && <p className="text-xs text-red-500 mt-1">{errors.gender}</p>}
                     </div>
                   </div>
-
-                  {/* Birth date */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Birth date</label>
                       <input
@@ -391,29 +352,23 @@ const AddLivestock: React.FC = () => {
                          className="mt-2 w-full rounded-md px-4 py-2 text-sm border border-gray-200 bg-gray-50"
                       />
                   </div>
-
-                  {/* Actions */}
-                 
-                    <div className="flex justify-end gap-4 mt-4">
-                        <OnboardButton
-                            text="Cancel"
-                            click={resetForm}
-                            className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
-                        />
-                            
-                        <OnboardButton
-                            text="Next"
-                            click={onNext}
-                            className="flex-1 text-white bg-[#1D4D4F]"
-                        />
-                    </div>
+                  <div className="flex justify-end gap-4 mt-4">
+                    <OnboardButton
+                      text="Cancel"
+                      click={resetForm}
+                      className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
+                    />   
+                    <OnboardButton
+                      text="Next"
+                      click={onNext}
+                      className="flex-1 text-white bg-[#1D4D4F]"
+                    />
+                  </div>
                 </div>
               )}
 
-              {/* STEP 2 */}
               {step === 2 && (
                 <div className="space-y-4">
-                  {/* Acquisition Date */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Date of acquisition</label>
                     <input
@@ -431,8 +386,6 @@ const AddLivestock: React.FC = () => {
                         className="mt-2 w-full rounded-md px-4 py-2 text-sm border border-gray-200 bg-gray-50"
                     />
                   </div>
-
-                  {/* Livestock source */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Livestock source</label>
                     <div className="mt-2 flex gap-2">
@@ -450,7 +403,6 @@ const AddLivestock: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Purchased-dependent fields */}
                   {formData.livestockSource === "Purchased" && (
                     <>
                       <div>
@@ -480,8 +432,6 @@ const AddLivestock: React.FC = () => {
                       </div>
                     </>
                   )}
-
-                  {/* Initial health and weight */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Initial health status</label>
                     <input
@@ -511,25 +461,23 @@ const AddLivestock: React.FC = () => {
                     {errors.initialWeight && <p className="text-xs text-red-500 mt-1">{errors.initialWeight}</p>}
                   </div>
                     <div className="flex justify-end gap-4 mt-4">
-                        <OnboardButton
-                            text="Back"
-                            click={onBack}
-                            className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
-                        />
+                      <OnboardButton
+                        text="Back"
+                        click={onBack}
+                        className="flex-1 border border-[#1D4D4F] bg-transparent text-[#000]"
+                      />
                             
-                        <OnboardButton
-                            text="Next"
-                            click={onNext}
-                            className="flex-1 text-white bg-[#1D4D4F]"
-                        />
+                      <OnboardButton
+                        text="Next"
+                        click={onNext}
+                        className="flex-1 text-white bg-[#1D4D4F]"
+                      />
                     </div>
                 </div>
               )}
 
-              {/* STEP 3 */}
               {step === 3 && (
                 <div className="space-y-4">
-                  {/* Assigned to (optional) */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Assigned to:</label>
                     <select
@@ -545,8 +493,6 @@ const AddLivestock: React.FC = () => {
                       ))}
                     </select>
                   </div>
-
-                  {/* Upload */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Upload animal photo</label>
                     <div
@@ -571,8 +517,6 @@ const AddLivestock: React.FC = () => {
                       )}
                     </div>
                   </div>
-
-                  {/* Livestock purpose */}
                   <div>
                     <label className="text-sm font-medium text-gray-700">Livestock purpose</label>
                     <textarea
@@ -615,8 +559,6 @@ const AddLivestock: React.FC = () => {
             </div>
           </div>
         </div>
-
-        {/* Success Modal */}
         <SuccessModal
           open={openModal}
           title="Great Job, Aisha!"

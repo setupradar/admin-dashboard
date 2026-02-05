@@ -147,7 +147,7 @@ const AddNewInventoryItem: React.FC = () => {
       if (response.success) {
         toast.success("Inventory item created successfully!");
         handleCancel();
-        navigate("/inventory");
+        // navigate("/inventory");
       } else {
         throw new Error(response.message || "Failed to create inventory item");
       }
@@ -219,7 +219,6 @@ const AddNewInventoryItem: React.FC = () => {
           </p>
         </div>
 
-        {/* Tabs */}
         <div className="mb-6 flex gap-2">
           <button className={tabClasses(1)} onClick={() => setStep(1)}>
             Item Identification
@@ -272,9 +271,7 @@ const AddNewInventoryItem: React.FC = () => {
               )}
             </div>
 
-            {/* Right column: form */}
             <div className="md:col-span-2">
-              {/* STEP 1 */}
               {step === 1 && (
                 <div className="grid gap-6">
                   <RadioDropdown

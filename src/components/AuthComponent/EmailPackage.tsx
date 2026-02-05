@@ -39,7 +39,7 @@ const EmailComponent = () => {
   const startCountdown = () => {
     setCountdown(60);
   };
-
+  
   useEffect(() => {
     if (countdown > 0 && showModal) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -52,8 +52,6 @@ const EmailComponent = () => {
       const newCode = [...verificationCode];
       newCode[index] = value;
       setVerificationCode(newCode);
-      
-      // Auto-focus to next input
       if (value && index < 5) {
         const nextInput = document.getElementById(`code-${index + 1}`);
         if (nextInput) nextInput.focus();
@@ -69,18 +67,15 @@ const EmailComponent = () => {
   };
 
   const isVerifyButtonActive = verificationCode.every(digit => digit !== "");
-
   const handleResendCode = () => {
     if (countdown === 0) {
       startCountdown();
-      // Add your resend code logic here
     }
   };
 
   const handleVerify = () => {
     if (isVerifyButtonActive) {
-      // Add your verification logic here
-      console.log("Verification code:", verificationCode.join(''));
+      // console.log("Verification code:", verificationCode.join(''));
       setShowModal(false);
       setShowSuccessModal(true);
     } 
@@ -88,7 +83,6 @@ const EmailComponent = () => {
 
   return (
     <div className="w-screen min-h-screen bg-white flex flex-col">
-      {/* Logo + Divider */}
       <div className="w-full">
         <div className="mt-4 flex mb-4 justify-center md:justify-start md:ml-16 lg:ml-24 xl:ml-32 px-4">
           <img src={logo} alt="AgriTech Logo" className="h-10 md:h-12 w-auto" />
@@ -96,9 +90,7 @@ const EmailComponent = () => {
         <div className="w-full h-[1px] bg-[#6f6f6f]"></div>
       </div>
 
-      {/* Grid layout for form + package */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 p-4 sm:p-6 md:p-8 lg:p-12 xl:p-16 flex-grow">
-        {/* Left: Form - Added left margin for larger screens */}
         <div className="flex flex-col max-w-lg w-full mx-auto lg:mx-0 lg:ml-8 xl:ml-16 2xl:ml-24 lg:pt-0 pt-4">
           <h2 className="text-3xl font-semibold mb-12 text-black text-center lg:text-left">
             Secure Your AgriTech Africa Subscription
@@ -130,7 +122,6 @@ const EmailComponent = () => {
             label="Phone Number"
           />
 
-          {/* Terms */}
           <div className="flex items-start gap-2 mt-3 text-sm text-black">
             <input
               type="checkbox"
@@ -159,8 +150,6 @@ const EmailComponent = () => {
             loading={loading}
           />
         </div>
-
-        {/* Right: Package Info - Added right margin for larger screens */}
         <div className="flex justify-center lg:justify-start">
           <div className="bg-green-50 rounded-lg p-4 sm:p-6 text-sm leading-relaxed text-black max-w-md w-full lg:max-w-full lg:mr-8 xl:mr-16 2xl:mr-24">
             <h3 className="font-Montserrat text-3xl font-semibold mb-2 text-[#000000] lg:text-left">Standard Package:</h3>
@@ -199,11 +188,9 @@ const EmailComponent = () => {
         </div>
       </div>
 
-      {/* Email Verification Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg w-full max-w-md overflow-hidden">
-            {/* Header with Email Verification and Close button */}
             <div className="bg-[#f1f1f1] p-4 flex justify-between items-center">
               <h3 className="font-semibold text-lg text-[#1d4d4f]">Email Verification</h3>
               <button 
@@ -218,12 +205,10 @@ const EmailComponent = () => {
               </button>
             </div>
             
-            {/* Content */}
             <div className="p-6">
               <p className="text-gray-600 mb-2">Enter the 6 digit code sent to your email</p>
               <p className="font-medium mb-6 text-black">{formData.email}</p>
               
-              {/* Verification code inputs */}
               <div className="flex justify-between mb-8">
                 {verificationCode.map((digit, index) => (
                   <input
@@ -241,7 +226,6 @@ const EmailComponent = () => {
                 ))}
               </div>
               
-              {/* Buttons */}
               <div className="flex gap-4">
                 <button
                   onClick={handleResendCode}
@@ -280,7 +264,6 @@ const EmailComponent = () => {
           </div>
         </div>
       )}
-      {/* Success Modal */}
       {showSuccessModal && (
         <AccountSuccessModal
           title="Your email address has been verified successfully."

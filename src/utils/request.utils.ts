@@ -53,7 +53,7 @@ export const getRequest = async (
     }
   
     if (axios.isCancel(error)) {
-      console.log("Canceled due to timeout");
+      // console.log("Canceled due to timeout");
       setTime?.(true);
     }
     throw error;

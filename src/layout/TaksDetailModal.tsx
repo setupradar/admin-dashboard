@@ -143,7 +143,7 @@ const TasksDetailsModal: React.FC<TaskDetailsModalProps> = ({
                 </div>
 
                 {/* Footer */}
-                <div className="flex justify-between mt-6">
+                {/* <div className="flex justify-between mt-6">
                 <button
                     onClick={() => onEdit && typeof task.id === 'number' && onEdit(task.id)}
                     className="flex items-center justify-center w-1/2 mr-2 py-2 border rounded-lg hover:bg-gray-50 text-gray-800"
@@ -156,7 +156,7 @@ const TasksDetailsModal: React.FC<TaskDetailsModalProps> = ({
                 >
                     <Trash2 className="w-4 h-4 mr-2" /> Delete task
                 </button>
-                </div>
+                </div> */}
             </div>
         </div>
     </PageLayout>

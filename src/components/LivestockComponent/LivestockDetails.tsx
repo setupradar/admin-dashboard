@@ -17,7 +17,7 @@ import { getRequest } from "../../utils/request.utils";
 import SectionLoader from "../../components/SectionLoader";
 import OnboardButton from "../OnboardButton";
 
-// Interface based on your API response
+
 interface Livestock {
   id: string;
   tagId: string;
@@ -57,7 +57,6 @@ interface Livestock {
   }>;
 }
 
-// Activity Timeline Interface based on your API response
 interface ActivityTimelineItem {
   type: string;
   id: string;
@@ -65,14 +64,11 @@ interface ActivityTimelineItem {
   title: string;
   description: string;
   details: {
-    // For DIAGNOSIS
     diagnosis?: string;
     labTests?: string;
     severity?: string;
     prognosis?: string;
     observations?: string;
-
-    // For TREATMENT_ADMINISTERED and PRESCRIBED_TREATMENT
     treatmentType?: string;
     medicationName?: string;
     dosage?: string | number;
@@ -81,16 +77,10 @@ interface ActivityTimelineItem {
     cause?: string;
     administeredBy?: string;
     nextDueDate?: string;
-
-    // For VACCINATION
     vaccineType?: string;
-
-    // For SICKNESS_REPORTED
     symptoms?: string;
-    suspectedCause?: string;
-
-    // For OFFTAKE
-    type?: string; // e.g., "SALE"
+    suspectedCause?: string
+    type?: string; 
     destination?: string;
     price?: number;
     causeOfDeath?: string | null;
@@ -160,11 +150,7 @@ const LivestockDetails: React.FC = () => {
   const [activityTimeline, setActivityTimeline] = useState<ActivityTimelineItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState("overview");
-
-  // Get data from navigation state
   const locationState = location.state as LocationState;
-
-  // Calculate age from birthDate
   const calculateAge = (birthDate: string): string => {
     const birth = new Date(birthDate);
     const now = new Date();
@@ -183,7 +169,6 @@ const LivestockDetails: React.FC = () => {
     }
   };
 
-  // Format date for display
   const formatDate = (isoString: string): string => {
     if (!isoString) return 'N/A';
     const date = new Date(isoString);
@@ -193,8 +178,6 @@ const LivestockDetails: React.FC = () => {
       day: "numeric",
     });
   };
-
-  // Format date for table (date only)
   const formatTableDate = (isoString: string): string => {
     if (!isoString) return 'N/A';
     const date = new Date(isoString);
@@ -204,27 +187,20 @@ const LivestockDetails: React.FC = () => {
       year: "numeric",
     });
   };
-
-  // Get health status display text
   const getHealthStatusText = (animal: Livestock): string => {
     if (animal.healthStatus === "SICK") {
       return "Sick - Needs attention";
     }
     return "Healthy";
   };
-
-  // Filter activity timeline by type
   const getHealthHistoryItems = () => {
     return activityTimeline.filter(item =>
       ['DIAGNOSIS', 'TREATMENT_ADMINISTERED', 'VACCINATION', 'PRESCRIBED_TREATMENT', 'SICKNESS_REPORTED'].includes(item.type)
     );
   };
-
   const getFinancialItems = () => {
     return activityTimeline.filter(item => item.type === 'OFFTAKE');
   };
-
-  // Get event type display text based on details
   const getEventType = (type: string, details: any): string => {
     switch (type) {
       case 'DIAGNOSIS':
@@ -244,7 +220,6 @@ const LivestockDetails: React.FC = () => {
     }
   };
 
-  // Get description based on type and details
   const getDescription = (type: string, description: string, details: any): string => {
     if (description) return description;
 
@@ -261,25 +236,17 @@ const LivestockDetails: React.FC = () => {
         return 'No description';
     }
   };
-
-  // Get administered by from details or recordedBy
   const getAdministeredBy = (type: string, details: any, recordedBy: any): string => {
-    // For treatments and vaccinations, use details.administeredBy if available
     if (['TREATMENT_ADMINISTERED', 'VACCINATION'].includes(type) && details?.administeredBy) {
       return details.administeredBy;
     }
-    // Otherwise use recordedBy
     return recordedBy?.fullName || 'N/A';
   };
-
-  // Use data from navigation state or fetch if not available
   useEffect(() => {
     const fetchData = async () => {
       if (locationState?.livestockData) {
-        // Use data passed from Livestock component
         setAnimal(locationState.livestockData);
       } else if (id) {
-        // Fallback: fetch data if not passed via state
         setLoading(true);
         try {
           const response = await getRequest(`/livestock/${id}`);
@@ -293,11 +260,9 @@ const LivestockDetails: React.FC = () => {
         }
       }
     };
-
     fetchData();
   }, [id, locationState]);
 
-  // Fetch activity timeline
   useEffect(() => {
     if (id) {
       const fetchActivityTimeline = async () => {
@@ -339,7 +304,6 @@ const LivestockDetails: React.FC = () => {
   return (
     <PageLayout>
       <div className="w-full min-h-screen p-6">
-        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-6 gap-3">
           <div className="space-y-4">
             <h2 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold text-gray-900">
@@ -356,7 +320,6 @@ const LivestockDetails: React.FC = () => {
               text="Back"
               className=" border border-[#1D4D4F] bg-transparent text-[#000]"
             />
-
             <OnboardButton
               click={() => navigate('/livestock/addlivestock')}
               text="Add Livestock"
@@ -364,10 +327,7 @@ const LivestockDetails: React.FC = () => {
             />
           </div>
         </div>
-
-        {/* Layout */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {/* Left profile info */}
           <div className="col-span-1 space-y-4">
             <div className="p-4 border border-[#E6E6E6] rounded-lg bg-white shadow-sm space-y-4 text-sm text-gray-700">
               {[
@@ -392,10 +352,7 @@ const LivestockDetails: React.FC = () => {
               ))}
             </div>
           </div>
-
-          {/* Right tabs content */}
           <div className="col-span-3">
-            {/* Tabs */}
             <div className="overflow-x-auto border-b border-[#E6E6E6] mb-4 content-wrapper">
               <div className="flex space-x-6 min-w-max">
                 {tabs.map((tab) => (
@@ -412,10 +369,7 @@ const LivestockDetails: React.FC = () => {
                 ))}
               </div>
             </div>
-
-            {/* Tab Panels */}
             <div className="space-y-4">
-              {/* Overview */}
               {activeTab === "overview" && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-4 border border-[#E6E6E6] rounded-lg bg-white shadow-sm">
@@ -445,7 +399,6 @@ const LivestockDetails: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* Upcoming Vaccinations */}
                   {animal.vaccinationRecords.length > 0 && (
                     <div className="border border-[#E6E6E6] rounded-lg bg-white shadow-sm md:col-span-2">
                       <div className="border-b border-[#E6E6E6] p-2">
@@ -467,7 +420,6 @@ const LivestockDetails: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Current Treatments */}
                   {animal.treatments.length > 0 && (
                     <div className="border border-[#E6E6E6] rounded-lg bg-white shadow-sm md:col-span-2">
                       <div className="border-b border-[#E6E6E6] p-2">
@@ -522,7 +474,6 @@ const LivestockDetails: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Quick Access */}
                   <div className="p-4 border border-[#E6E6E6] rounded-lg bg-white shadow-sm md:col-span-2">
                     <h2 className="font-semibold text-gray-800 mb-6">Quick access</h2>
                     <ul className="space-y-3 divide-y divide-[#E6E6E6]">
@@ -565,8 +516,7 @@ const LivestockDetails: React.FC = () => {
                   </div>
                 </div>
               )}
-
-              {/* Activity Timeline Tab */}
+              
               {activeTab === "timeline" && (
                 <div className="w-full overflow-x-auto content-wrapper">
                   <table className="min-w-full border border-[#E6E6E6] rounded-lg shadow-sm bg-white">
@@ -609,7 +559,6 @@ const LivestockDetails: React.FC = () => {
                 </div>
               )}
 
-              {/* Health History Tab */}
               {activeTab === "health" && (
                 <div className="w-full overflow-x-auto content-wrapper">
                   <table className="min-w-full border border-[#E6E6E6] rounded-lg shadow-sm bg-white">
@@ -667,7 +616,6 @@ const LivestockDetails: React.FC = () => {
                 </div>
               )}
 
-              {/* Weight */}
               {activeTab === "weight" && (
                 <div className="space-y-4">
                   <div className="w-full overflow-x-auto content-wrapper">
@@ -712,7 +660,6 @@ const LivestockDetails: React.FC = () => {
                     </table>
                   </div>
 
-                  {/* Chart */}
                   <div className="p-4 border border-[#E6E6E6] rounded-lg bg-white shadow-sm">
                     <h3 className="font-medium mb-4">Weight trend</h3>
                     <ResponsiveContainer width="100%" height={300}>
@@ -734,7 +681,6 @@ const LivestockDetails: React.FC = () => {
                 </div>
               )}
 
-              {/* Breeding */}
               {activeTab === "breeding" && (
                 <div className="w-full overflow-x-auto content-wrapper">
                   <table className="min-w-full border border-[#E6E6E6] rounded-lg shadow-sm bg-white">
@@ -809,8 +755,6 @@ const LivestockDetails: React.FC = () => {
                   </table>
                 </div>
               )}
-
-              {/* Finance Tab - Displaying OFFTYPE data */}
               {activeTab === "finance" && (
                 <div className="w-full overflow-x-auto content-wrapper">
                   <table className="min-w-full border border-[#E6E6E6] rounded-lg shadow-sm bg-white">

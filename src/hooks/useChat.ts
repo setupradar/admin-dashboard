@@ -110,6 +110,41 @@ export const useChat = () => {
       throw error;
     }
   };
+  
+  const startDirectMessage = async (userId: string) => {
+    try {
+      // Check if conversation already exists with this user
+      const existingConv = store.chatConversations.find(conv => {
+        if (conv.isGroup) return false;
+        
+        const otherParticipant = conv.participants.find(p => p.userId !== store.user?.id);
+        return otherParticipant?.userId === userId;
+      });
+      
+      if (existingConv) {
+        console.log('Found existing conversation:', existingConv.id);
+        setSelectedConversation(existingConv);
+        loadMessages(existingConv.id);
+        return existingConv;
+      }
+      
+      // Create new 1-on-1 conversation
+      console.log('Creating new conversation with user:', userId);
+      const conversation = await chatService.createConversation({
+        participantIds: [userId],
+        isGroup: false,
+      });
+      
+      store.addChatConversation(conversation);
+      setSelectedConversation(conversation);
+      loadMessages(conversation.id);
+      
+      return conversation;
+    } catch (error) {
+      console.error('Failed to start direct message:', error);
+      throw error;
+    }
+  };
 
   // Create conversation
   const createConversation = async (data: CreateConversationDto) => {
@@ -217,6 +252,7 @@ export const useChat = () => {
     loading,
     hasMore,
     typingUsers,
+    startDirectMessage,
     availableUsers: store.chatAvailableUsers,
     farmUsers: store.chatFarmUsers,
     initialLoad,
@@ -228,5 +264,6 @@ export const useChat = () => {
     setSelectedConversation,
     startTyping,
     stopTyping,
+    refreshConversations: () => loadConversations(true),
   };
 };
