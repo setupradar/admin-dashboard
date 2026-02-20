@@ -1,8 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
-import SignIn from "./pages/onboarding/SignIn";
 import AccountSecurity from "./components/AuthComponent/AccountSecurity";
-import SignUp from "./pages/onboarding/SignUp";
 import Dashboard from "./pages/Dashboard";
 import AddTask from "./components/TasksComponent/AddTask";
 import AddNewInventoryItem from "./components/InventoryComponent/AddInventory";
@@ -38,16 +36,9 @@ function App() {
         <ToastContainer />
       </div>
       <Routes>
-        {/* Public routes */}
         <Route path="/" element={<Dashboard />} />
         <Route path="/AccountSecurity" element={<AccountSecurity />} />
-        <Route path="/Signup" element={<SignUp />} />
-        
-        {/* Protected routes - Each page will handle its own layout */}
-        {/* <Route path="/dashboard" element={<Dashboard />} /> */}
         <Route path="/user-management" element={<UserManagementPage />} />
-        {/* <Route path="/user-management/addlivestock" element={<AddLivestock />} />
-        <Route path="/user-management/:slug" element={<LivestockDetails />} /> */}
         <Route path="/payout-request" element={<PayoutRequestPage />} />
         <Route path="/tasks/addtask" element={<AddTask />} />
         <Route path="/strategy-insight" element={<StrategyInsightPage />} />
