@@ -48,11 +48,11 @@ export default function Navbar() {
   const pathName = location.pathname;
 
   const pageHierarchy: PageHierarchy = {
-    "/livestock": {
-      name: "Livestock",
+    "/user-management": {
+      name: "User Management",
       subpages: {
-        "/livestock/addlivestock": "Add Livestock",
-        "/livestock/:id/": "Livestock Details",
+        "/user-management/addlivestock": "Add Livestock",
+        "/user-management/:id/": "Livestock Details",
       }
     },
     "/tasks": {
@@ -83,15 +83,15 @@ export default function Navbar() {
         "/health/veterinary": "Veterinary Service",
       }
     },
-    "/user-management": {
-      name: "User Management",
-      subpages: {
-        "/user-management/team-members": "Farm Team Members",
-        "/user-management/team-members/:id": "Team Member Details",
-        "/user-management/farm-activity": "General Farm Activity",
-        "/user-management/team-members/roleandpermission": "Role & Permissions",
-      }
-    },
+    // "/user-management": {
+    //   name: "User Management",
+    //   subpages: {
+    //     "/user-management/team-members": "Farm Team Members",
+    //     "/user-management/team-members/:id": "Team Member Details",
+    //     "/user-management/farm-activity": "General Farm Activity",
+    //     "/user-management/team-members/roleandpermission": "Role & Permissions",
+    //   }
+    // },
     "/finance": {
       name: "Finance",
       subpages: {
@@ -106,7 +106,7 @@ export default function Navbar() {
 
 
   const getPageName = (path: string): string => {
-    if (path.match(/\/livestockdetails\/.+\/profile/)) {
+    if (path.match(/\/user-managementdetails\/.+\/profile/)) {
       return "Livestock Details";
     }
     if (path.match(/\/inventorydetails\/.+/)) {
@@ -198,7 +198,7 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
   const navItems = {
     "/dashboard": { icon: <DashboardIcon />, text: "Dashboard" },
     "/chat": { icon: <MessagesIcon />, text: "Messages" },
-    "/livestock": { icon: <LivestockIcon />, text: "Livestock" },
+    "/user-management": { icon: <LivestockIcon />, text: "Livestock" },
     "/tasks": { icon: <TasksIcon />, text: "Tasks" },
     "/inventory": { icon: <InventoryIcon />, text: "Inventory" },
     "/reports": { icon: <ReportsIcon />, text: "Reports" },
@@ -206,7 +206,7 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
     "/health": { icon: <HealthIcon />, text: "Health" },
     "/health/overall": { icon: <OverallHealthIcon />, text: "Overall health record" },
     "/health/veterinary": { icon: <VeterinaryIcon />, text: "Veterinary service" },
-    "/user-management": { icon: <UserIcon />, text: "User management" },
+    // "/user-management": { icon: <UserIcon />, text: "User management" },
     "/help": { icon: <HelpIcon />, text: "Help & support" },
     "/AccountSettings": { icon: <SettingsIcon />, text: "Settings" },
   };
@@ -251,7 +251,7 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
   };
 
   return (
-    <header className="navbar h-16 bg-white shadow-sm flex items-center justify-between px-6 border-b border-gray-200">
+    <header className="navbar h-16 bg-[#050505] shadow-sm flex items-center justify-between px-6 border-b border-[#292B29]">
       <div className="flex items-center gap-2 w-1/2">
         {shouldShowBackButton() && (
           <button
@@ -263,22 +263,22 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
           </button>
         )}
         
-        <div className="lg:block text-2xl text-gray-700">
+        <div className="lg:block text-2xl text-[#E2E2E1]">
           {getCurrentIcon()}
         </div>
         
         <div className="flex items-center text-sm">
           {breadcrumbs.map((crumb, index) => (
             <div key={crumb.path} className="flex items-center">
-              {index > 0 && <ChevronRight className="w-3 h-3 text-gray-400 mx-1" />}
+              {index > 0 && <ChevronRight className="w-3 h-3 text-[#E2E2E1] mx-1" />}
               {index === breadcrumbs.length - 1 ? (
-                <span className="font-semibold text-gray-800">
+                <span className="font-semibold text-xl text-[#E2E2E1]">
                   {crumb.name}
                 </span>
               ) : (
                 <button
                   onClick={() => navigate(crumb.path)}
-                  className="text-gray-600 hover:text-gray-900 hover:underline transition-colors"
+                  className="text-[#E2E2E1] hover:text-[#00F680] hover:underline transition-colors"
                 >
                   {crumb.name}
                 </button>
@@ -286,18 +286,16 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
             </div>
           ))}
         </div>
-      </div>
-      <div className="flex items-center gap-4 w-1/2">
         <div className="hidden flex-1 max-w-lg mx-4 lg:block">
           <div className="relative">
             <input
               type="text"
-              placeholder="Search activity"
-              className="text-black border border-gray-300 bg-[#f1f1f1] pl-10 pr-4 py-2 rounded-lg w-full text-sm focus:outline-none focus:border-blue-500"
+              placeholder="Search users, strategies, or logs..."
+              className="text-white border border-[#292B29] bg-[#292B29] pl-10 pr-4 py-2 rounded-lg w-full text-sm focus:outline-none focus:border-[#00f680] placeholder-[#A19FA0]"
             />
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              className="h-5 w-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-[#A19FA0]"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -311,6 +309,8 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
             </svg>
           </div>
         </div>
+      </div>
+      <div className="flex items-end gap-4 ml-auto">
         <div className="lg:hidden cursor-pointer">
           {openNav ? (
             <div
@@ -329,11 +329,16 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
           )}
         </div>
         
-        <div className="">
+        <div className="gap-4 border-r border-gray-600 pr-4 ">
           <Notifications />
         </div>
         
-        {/* Profile dropdown container */}
+        <div>
+          <div className="flex-row pl-4">
+            <h3 className="font-bold text-md">Admin name</h3>
+            <p className="">Super Admin</p>
+          </div>
+        </div>
         <div className="relative" ref={dropdownRef}>
           <div 
             className="flex items-center gap-2 cursor-pointer"
@@ -355,14 +360,8 @@ const generateBreadcrumbs = (): Breadcrumb[] => {
             </svg>
           </div>
           
-          {/* Dropdown menu */}
           {showDropdown && (
             <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
-              <div className="px-4 py-2 border-b border-gray-100">
-                <p className="text-sm font-medium text-gray-800">{user?.fullName}</p>
-                <p className="text-xs text-gray-500">{user?.email}</p>
-              </div>
-              
               <div className="text-[#1D4D4F]">
                 <a
                   href="/help"

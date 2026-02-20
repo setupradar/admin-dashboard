@@ -301,7 +301,7 @@ const FarmActivity: React.FC = () => {
               <div className="flex-1 min-w-0">
                 <input
                   type="text"
-                  placeholder="Search by task/assigned to/livestock"
+                  placeholder="Search by task/assigned to/user-management"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"

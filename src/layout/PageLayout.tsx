@@ -19,7 +19,7 @@ const PageLayout = ({ children }: { children: ReactNode }) => {
 //   }, []);
 
   return (
-   <div className="app-container bg-[#f9fefb]">
+   <div className="app-container bg-[#050505]">
       <div className="layout-grid">
         <Sidebar />
         <div className="main-content">

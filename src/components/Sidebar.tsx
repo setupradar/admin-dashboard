@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import logo from "../assets/logo_inner.png";
+import logo from "../assets/setuplog-removebg-preview.png";
 import profPic from "../assets/profile.png";
 import { useStore } from "zustand";
 import store from "../state/store";
@@ -94,58 +94,35 @@ const Linker = ({
 };
 
 export  const DashboardIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg">
-    <path d="M2.8375 1.25H4.95C5.83125 1.25 6.5375 1.96875 6.5375 2.85063V4.98125C6.5375 5.86875 5.83125 6.58125 4.95 6.58125H2.8375C1.9625 6.58125 1.25 5.86875 1.25 4.98125V2.85063C1.25 1.96875 1.9625 1.25 2.8375 1.25ZM2.8375 8.41856H4.95C5.83125 8.41856 6.5375 9.13169 6.5375 10.0192V12.1498C6.5375 13.0311 5.83125 13.7498 4.95 13.7498H2.8375C1.9625 13.7498 1.25 13.0311 1.25 12.1498V10.0192C1.25 9.13169 1.9625 8.41856 2.8375 8.41856ZM12.1626 1.25H10.0501C9.16881 1.25 8.46256 1.96875 8.46256 2.85063V4.98125C8.46256 5.86875 9.16881 6.58125 10.0501 6.58125H12.1626C13.0376 6.58125 13.7501 5.86875 13.7501 4.98125V2.85063C13.7501 1.96875 13.0376 1.25 12.1626 1.25ZM10.0501 8.41856H12.1626C13.0376 8.41856 13.7501 9.13169 13.7501 10.0192V12.1498C13.7501 13.0311 13.0376 13.7498 12.1626 13.7498H10.0501C9.16881 13.7498 8.46256 13.0311 8.46256 12.1498V10.0192C8.46256 9.13169 9.16881 8.41856 10.0501 8.41856Z" />
-  </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-layout-dashboard-icon lucide-layout-dashboard"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
 );
 
 
 export const MessagesIcon = () => (
- <MessageSquareMore className="w-4 h-4 text-black" />
+ <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-send-icon lucide-send"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
 );
 
 export const LivestockIcon = () => (
-  <Tag className="w-4 h-4 text-black" />
+ <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-users-icon lucide-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
 );
 
 export const TasksIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M11.25 2.8125H3.75C3.21957 2.8125 2.71191 3.02433 2.33969 3.39655C1.96746 3.76877 1.75563 4.27644 1.75563 4.80687V12.1875C1.75563 12.7179 1.96746 13.2256 2.33969 13.5978C2.71191 13.97 3.21957 14.1819 3.75 14.1819H11.25C11.7804 14.1819 12.2881 13.97 12.6603 13.5978C13.0325 13.2256 13.2444 12.7179 13.2444 12.1875V4.80687C13.2444 4.27644 13.0325 3.76877 12.6603 3.39655C12.2881 3.02433 11.7804 2.8125 11.25 2.8125Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M4.375 1.5625H10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M5.625 7.5H9.375" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M5.625 9.375H9.375" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
+ <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-credit-card-icon lucide-credit-card"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
 );
 
 export const InventoryIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M1.25 3.75L7.5 7.5L13.75 3.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M1.25 11.25V5.25L7.5 9L13.75 5.25V11.25L7.5 15L1.25 11.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
+ <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-chart-column-icon lucide-chart-column"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
 );
 
 export const ReportsIcon = () => (
- <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M13.75 1.25V13.75H1.25" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M3.75 11.25V6.25" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M7.5 11.25V3.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M11.25 11.25V8.75" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
+ <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-clipboard-list-icon lucide-clipboard-list"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
 )
 
 export const FinanceIcon = () => (
-   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M7.5 1.25C4.05 1.25 1.25 4.05 1.25 7.5C1.25 10.95 4.05 13.75 7.5 13.75C10.95 13.75 13.75 10.95 13.75 7.5C13.75 4.05 10.95 1.25 7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M5 5.625H8.75C9.3025 5.625 9.75 6.0725 9.75 6.625C9.75 7.1775 9.3025 7.625 8.75 7.625H6.25C5.6975 7.625 5.25 8.0725 5.25 8.625C5.25 9.1775 5.6975 9.625 6.25 9.625H10" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M7.5 4.375V10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-history-icon lucide-history"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
 )
 export const HealthIcon = () => (
-    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M7.5 1.25C4.05 1.25 1.25 4.05 1.25 7.5C1.25 10.95 4.05 13.75 7.5 13.75C10.95 13.75 13.75 10.95 13.75 7.5C13.75 4.05 10.95 1.25 7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M7.5 4.375V10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M4.375 7.5H10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-shield-check-icon lucide-shield-check"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
 )
 
 export const OverallHealthIcon = () => (
@@ -165,26 +142,15 @@ export const VeterinaryIcon = () => (
 );
 
 export const UserIcon = () => (
-   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M7.5 1.875C8.53553 1.875 9.375 2.71447 9.375 3.75C9.375 4.78553 8.53553 5.625 7.5 5.625C6.46447 5.625 5.625 4.78553 5.625 3.75C5.625 2.71447 6.46447 1.875 7.5 1.875Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M12.5 11.875C12.5 9.3625 9.375 8.75 7.5 8.75C5.625 8.75 2.5 9.3625 2.5 11.875" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-settings-icon lucide-settings"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
 )
 
 export const HelpIcon = () => (
-   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M7.5 1.25C4.05 1.25 1.25 4.05 1.25 7.5C1.25 10.95 4.05 13.75 7.5 13.75C10.95 13.75 13.75 10.95 13.75 7.5C13.75 4.05 10.95 1.25 7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M7.5 10.625V10.625" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M6.25 6.875C6.25 6.19404 6.80404 5.625 7.5 5.625C8.19596 5.625 8.75 6.19404 8.75 6.875C8.75 7.55596 8.19596 8.125 7.5 8.125C6.80404 8.125 6.25 7.55596 6.25 6.875Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-settings-icon lucide-settings"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
 )
 
 export const SettingsIcon = () => (
-   <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M7.5 1.25C4.05 1.25 1.25 4.05 1.25 7.5C1.25 10.95 4.05 13.75 7.5 13.75C10.95 13.75 13.75 10.95 13.75 7.5C13.75 4.05 10.95 1.25 7.5 1.25Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M7.5 1.25V3.125M11.25 3.75L9.625 5.375M13.75 7.5H11.875M11.25 11.25L9.625 9.625M7.5 13.75V11.875M3.75 11.25L5.375 9.625M1.25 7.5H3.125M3.75 3.75L5.375 5.375" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M7.5 9.375C8.53553 9.375 9.375 8.53553 9.375 7.5C9.375 6.46447 8.53553 5.625 7.5 5.625C6.46447 5.625 5.625 6.46447 5.625 7.5C5.625 8.53553 6.46447 9.375 7.5 9.375Z" stroke="#7B838C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="lucide lucide-shield-check-icon lucide-shield-check"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
 )
 
 export const TeamMembersIcon = () => (
@@ -231,9 +197,9 @@ const Sidebar = () => {
   }
 
   return (
-    <div className="sidebar-container border-r border-gray-200 content-wrapper">
+    <div className="sidebar-container border-r border-[#292B29] content-wrapper">
       <div
-        className={`sidebar bg-white sm:bg-blueGradient px-3 py-4 h-screen fixed lg:relative top-0 w-screen sm:w-[15rem] lg:w-full duration-500 z-30 overflow-y-auto ${
+        className={`sidebar bg-[#050505] sm:bg-blueGradient px-3 py-4 h-screen fixed lg:relative top-0 w-screen sm:w-[15rem] lg:w-full duration-500 z-30 overflow-y-auto ${
           openNav ? "left-0" : "-left-[50rem] lg:left-0"
         }`}
       >
@@ -251,31 +217,31 @@ const Sidebar = () => {
         <Linker
           path={pathName}
           text="Dashboard"
-          route="/dashboard"
+          route="/"
           icon={ <DashboardIcon /> }
         />
         <Linker
           path={pathName}
-          route="/livestock"
-          text="Livestock"
+          route="/user-management"
+          text="User mgt"
           icon={ <LivestockIcon /> }
         />
         <Linker
           path={pathName}
-          route="/chat"
-          text="Message"
+          route="/push-notification"
+          text="Push notification"
           icon={ <MessagesIcon /> }
         />
         <Linker
           path={pathName}
-          route="/tasks"
-          text="Tasks"
+          route="/payout-request"
+          text="Payout Request"
           icon={ <TasksIcon /> }
         />
         <Linker
           path={pathName}
-          route="/inventory"
-          text="Inventory"
+          route="/strategy-insight"
+          text="Strategy Insight"
           icon={<InventoryIcon />}
         />
 
@@ -283,15 +249,15 @@ const Sidebar = () => {
 
         <Linker
           path={pathName}
-          route="/reports"
-          text="Reports"
+          route="/strategy-log"
+          text="Strategy Logs"
           icon={<ReportsIcon />}
         />
 
         <Linker
           path={pathName}
-          route="/finance"
-          text="Finance"
+          route="/system-log"
+          text="System Log"
           icon={ <FinanceIcon /> }
         />
 
@@ -299,15 +265,22 @@ const Sidebar = () => {
 
         <Linker
           path={pathName}
+          route="/admin-mgt"
+          text="Admin mgt"
+          icon={ <SettingsIcon /> }
+        />
+
+        {/* <Linker
+          path={pathName}
           route="/health"
           text="Health"
           icon={ <HealthIcon />}
           hasDropdown={true}
           isDropdownOpen={healthDropdownOpen}
           onToggleDropdown={handleHealthToggle}
-        />
+        /> */}
 
-        <Linker
+        {/* <Linker
           path={pathName}
           route="/user-management"
           text="User management"
@@ -316,15 +289,15 @@ const Sidebar = () => {
           isDropdownOpen={userManagementDropdownOpen}
           onToggleDropdown={handleUserManagementToggle}
         />
-        <img src="img/line.svg" alt="" className="my-2" />
+        <img src="img/line.svg" alt="" className="my-2" /> */}
 
         <Linker
           path={pathName}
-          route="/help"
-          text="Help & support"
+          route="/admin-settings"
+          text="Admin settings"
           icon={ <HelpIcon /> }
         />
-        <Linker
+        {/* <Linker
           path={pathName}
           route="/AccountSettings"
           text="Settings"
@@ -348,7 +321,7 @@ const Sidebar = () => {
           >
             Sign Out
           </div>
-        </div>
+        </div> */}
       </div>
 
       {openNav && (

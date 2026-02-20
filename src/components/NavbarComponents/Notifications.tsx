@@ -3,6 +3,7 @@ import SingleNotification from "../SingleNotification";
 import SectionLoader from "../SectionLoader";
 import NoData from "../NoData";
 import { GoBell } from "react-icons/go";
+import { BellDot } from "lucide-react";
 
 interface Notification {
   id: string; // Assuming the ID is a string
@@ -41,19 +42,19 @@ const Notifications = () => {
     };
 
   return (
-        <div>
+    <div>
       <div
-        className="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center relative"
+        className="w-10 h-10 flex items-center justify-center relative"
         ref={notificationRef}
       >
-        <GoBell
+        <BellDot
           className="text-2xl cursor-pointer"
           onClick={() => setOpenNotification(!openNotification)}
         />
 
-          {openNotification && (
-            <div className="absolute bg-white top-16 right-0 p-2 w-80 text-[15px] rounded-md shadow-lg flex flex-col">
-              <div className="flex justify-between">
+        {openNotification && (
+          <div className="absolute bg-white top-16 right-0 p-2 w-80 text-[15px] rounded-md shadow-lg flex flex-col">
+            <div className="flex justify-between">
                 {/* <div className="text-xl font-semibold mb-2">Notifications</div> */}
                 <div
                   className="text-sm cursor-pointer text-black"

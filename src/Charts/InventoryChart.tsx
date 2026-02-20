@@ -38,6 +38,16 @@ export type InventoryChartProps = {
   type?: "bar" | "line" | "pie";
 };
 
+export const colors = [
+    "#0f766e", 
+    "#6fb24c",
+    "#3b82f6",
+    "#f59e0b", 
+    "#ef4444", 
+    "#a855f7", 
+  ];
+
+
 const InventoryChart: React.FC<InventoryChartProps> = ({
   data,
   xKey = "name",
@@ -55,14 +65,6 @@ const InventoryChart: React.FC<InventoryChartProps> = ({
   const useLineChart = preferLine || allLine || type === "line";
   const usePieChart = type === "pie";
 
-  const colors = [
-    "#0f766e", 
-    "#6fb24c",
-    "#3b82f6",
-    "#f59e0b", 
-    "#ef4444", 
-    "#a855f7", 
-  ];
 
   const labelFor = (s: ChartSeries, i: number) => s.label ?? series[i].key;
 

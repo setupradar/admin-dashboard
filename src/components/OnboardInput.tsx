@@ -24,7 +24,7 @@ const OnboardInput: React.FC<inputType> = ({
   return (
     <div className={`${showBor ? "" : "mb-6"}`}>
       {label && (
-        <label htmlFor="" className=" text-md text-[#000000] font-Montserrat mb-2 block">
+        <label htmlFor="" className=" text-md font-bold text-[#FFF] font-Montserrat mb-1 block mt-4">
           {label}
         </label>
       )}
@@ -36,9 +36,9 @@ const OnboardInput: React.FC<inputType> = ({
         name={name}
         readOnly={readOnly}
         required
-        className={`${
-          showBor ? "border-0" : "border-0"
-        } border-inputColor bg-[#f1f1f1] rounded-md p-4 outline-none w-full text-sm text-black autofill:bg-[#f1f1f1] autofill:text-black`}
+        className={`border border-[#E2E2E1]/10  ${
+          showBor ? "border-0" : "border-[#E2E2E1]10"
+        } border-[#E2E2E1]/10 bg-[#292B2980] rounded-md p-4 w-full text-sm text-black  autofill:text-black placeholder-white`}
       />
 
       {error && <div className="text-red-600 text-sm">{error}</div>}

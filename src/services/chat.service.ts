@@ -20,11 +20,13 @@ class ChatService {
       page,
       limit
     });
+    console.log("conversation is",  response)
     return response.data.conversations || [];
   }
 
   async getConversation(conversationId: string) {
     const response = await getRequest(`/chat/conversations/${conversationId}`);
+    console.log("conversatioin  id is",  response)
     return response.data.conversation;
   }
 

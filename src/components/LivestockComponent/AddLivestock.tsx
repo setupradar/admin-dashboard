@@ -135,7 +135,7 @@ const AddLivestock: React.FC = () => {
     };
 
     try {
-      const response = await postRequest(`/livestock/${companyId}`, livestockData);
+      const response = await postRequest(`/user-management/${companyId}`, livestockData);
       
       if (response.success) {
         // console.log("Livestock added successfully:", response);

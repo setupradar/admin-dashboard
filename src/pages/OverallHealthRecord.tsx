@@ -437,7 +437,7 @@ const handleCSVExportSimple = () => {
   }, []);
 
   // const handleNavigation = (id: string, action: string) => {
-  //   navigate(`/livestock/livestockdetails/${id}/${action}`);
+  //   navigate(`/user-management/user-managementdetails/${id}/${action}`);
   // };
 
   const categorizeDisease = (suspectedCause: string): string => {

@@ -249,7 +249,7 @@ const LivestockDetails: React.FC = () => {
       } else if (id) {
         setLoading(true);
         try {
-          const response = await getRequest(`/livestock/${id}`);
+          const response = await getRequest(`/user-management/${id}`);
           if (response.success) {
             setAnimal(response.data);
           }
@@ -267,7 +267,7 @@ const LivestockDetails: React.FC = () => {
     if (id) {
       const fetchActivityTimeline = async () => {
         try {
-          const response = await getRequest(`/livestock/${id}/activity-timeline`) as ActivityTimelineResponse;
+          const response = await getRequest(`/user-management/${id}/activity-timeline`) as ActivityTimelineResponse;
           // console.log('responds is', response)
           if (response.success) {
             setActivityTimeline(response.data.activityTimeline);
@@ -321,7 +321,7 @@ const LivestockDetails: React.FC = () => {
               className=" border border-[#1D4D4F] bg-transparent text-[#000]"
             />
             <OnboardButton
-              click={() => navigate('/livestock/addlivestock')}
+              click={() => navigate('/user-management/addlivestock')}
               text="Add Livestock"
               className=" text-white bg-[#1D4D4F]  px-8"
             />
