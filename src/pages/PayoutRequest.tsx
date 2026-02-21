@@ -222,7 +222,7 @@ const PayoutRequestPage = () => {
 
                     <td className="p-4">
                       <p className="text-[#00F680] font-semibold">
-                        ${user.earnings.toLocaleString()}
+                        ${user.referralEarning.toLocaleString()}
                       </p>
                       <p className="text-xs text-[#A1A1AA]">
                         TXN-{user.id.toString().padStart(4, "0")}
