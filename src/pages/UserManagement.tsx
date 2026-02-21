@@ -1,13 +1,16 @@
 import React, { useMemo, useState } from "react";
-import { Download, Plus, MoreVertical, UserPlus, ArrowDownRight, ArrowUpRight, Eye, Globe } from "lucide-react";
+import { Download, Plus, MoreVertical, UserPlus, ArrowDownRight, ArrowUpRight, Eye, Globe, Edit, Trash } from "lucide-react";
 import { mockUsers, type User } from "../utils/mockData.utils";
 import PageLayout from "../layout/PageLayout";
 
 const UserManagementPage = () => {
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
   const [page, setPage] = useState(1);
-  const [rows, setRows] = useState(10);
-
+  const [rows, setRows] = useState(200);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [upgradeUser, setUpgradeUser] = useState<User | null>(null);
+  const [showDelete, setShowDelete] = useState(false);
+  const [deleteUser, setDeleteUser] = useState<User | null>(null);
   const [selectedPlan, setSelectedPlan] = useState("All Plans");
   const [selectedCountry, setSelectedCountry] = useState("All Countries");
   const [selectedStatus, setSelectedStatus] = useState("All");
@@ -94,7 +97,7 @@ const UserManagementPage = () => {
   return (
     <PageLayout>
       <div className="min-h-screen bg-[#050505] text-white p-8">
-        <div className="mb-8">
+        {/* <div className="mb-8">
           <h3 className="text-2xl font-semibold">Platform User Base</h3>
           <p className="text-sm mt-2 max-w-2xl">
             Comprehensive overview of all traders registered on ApexTrade.
@@ -134,7 +137,7 @@ const UserManagementPage = () => {
               </div>
             </div>
           ))}
-        </div>
+        </div> */}
 
         <div className="bg-[#141414] border border-[#E2E2E1]/10 rounded-xl">
           <div className="flex justify-between items-center p-6 border-b border-[#E2E2E1]/10">
@@ -210,13 +213,14 @@ const UserManagementPage = () => {
                 }}
                 className="bg-[#1C2434] border border-slate-700 rounded-md px-3 py-2"
               >
-                <option value={3}>3</option>
-                <option value={6}>6</option>
-                <option value={10}>10</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+                <option value={150}>150</option>
+                <option value={200}>200</option>
               </select>
             </div>
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[700px] overflow-y-auto scrollbar-hidden ">
             <table className="w-full text-sm">
               <thead className="text-[#E2E2E1] border-b border-[#E2E2E1]/10">
                 <tr>
@@ -228,11 +232,14 @@ const UserManagementPage = () => {
                     />
                   </th>
                   <th className="p-4 text-left">User Details</th>
-                  <th className="p-4 text-left">Plan / Status</th>
+                  <th className="p-4 text-left">Plan</th>
+                  <th className="p-4 text-left">Country</th>
                   <th className="p-4 text-left">Strategies</th>
                   <th className="p-4 text-left">Markets</th>
-                  <th className="p-4 text-left">Wins / Losses</th>
-                  <th className="p-4 text-left">Total Earnings</th>
+                  <th className="p-4 text-left">Log Wins / Losses</th>
+                  <th className="p-4 text-left">Most Logged Marker</th>
+                  <th className="p-4 text-left">Paid Earning</th>
+                  <th className="p-4 text-left">Total Referred Earnings</th>
                   <th className="p-4 text-left">Registration</th>
                   <th></th>
                 </tr>
@@ -270,31 +277,56 @@ const UserManagementPage = () => {
                       </td>
 
                       <td className="p-4">
-                        <span
-                          className={`px-3 py-1 rounded-full text-xs ${planColor(
-                            user.plan
-                          )}`}
-                        >
-                          {user.plan}
-                        </span>
-                        <p className={`text-xs mt-2 px-2 ${statusColor(user.status)}`}>
-                          {user.status}
+                        <div className="flex items-center gap-2">
+                          <span className={`px-3 py-1 rounded-full text-xs ${planColor(user.plan)}`}>
+                            {user.plan}
+                          </span>
+                          <Edit
+                            size={14}
+                            className="cursor-pointer hover:text-[#00F680]"
+                            onClick={() => {
+                              setUpgradeUser(user);
+                              setShowUpgrade(true);
+                            }}
+                          />
+                        </div>
+                      </td>
+                        <td className="text-white p-4 font-medium">
+                        <p className="flex items-center gap-2 text-xs text-[#E2E2E1]">
+                         <Globe className="w-3 h-3" /> {user.country}
                         </p>
                       </td>
-                      <td className="p-4">{user.strategies}</td>
+                      {/* <td className="p-4">
+                      <span
+                        className="cursor-pointer underline"
+                        title={user.strategyList.join(", ")}
+                      >
+                        {user.strategies}
+                      </span>
+                    </td> */}
+                    <td className="p-4">
+                      <div className="relative group inline-block">
+                        <span className="cursor-pointer underline">
+                          {user.strategies}
+                        </span>
+
+                        <div className="absolute hidden group-hover:block bg-[#141414] border border-[#E2E2E1]/20 text-xs text-white p-3 rounded-md shadow-lg z-50 w-max max-w-[250px] top-6 left-0">
+                          {user.strategyList.join(", ")}
+                        </div>
+                      </div>
+                    </td>
                       <td className="p-4">
                         <div className="flex flex-wrap gap-1">
                           {user.markets.map((m, i) => (
                             <span
                               key={i}
-                              className="text-xs bg-[#050505] border border-[#E2E2E1]  px-2 py-1 rounded"
+                              className="text-xs px-2 py-1 rounded"
                             >
                               {m}
                             </span>
                           ))}
                         </div>
                       </td>
-
                       <td className="p-4">
                         <div className="text-xs mb-1">
                           {user.wins} Wins / {user.losses} Losses
@@ -306,12 +338,12 @@ const UserManagementPage = () => {
                           />
                         </div>
                       </td>
-
+                      <td className="p-4">{user.mostLoggedMarket}</td>
+                      <td className="p-4">
+                        ${user.paidEarning.toLocaleString()}
+                      </td>
                       <td className="text-white p-4 font-medium">
-                        ${user.earnings.toLocaleString()}
-                        <p className="flex items-center gap-2 text-xs text-[#E2E2E1]">
-                         <Globe className="w-3 h-3" /> {user.country}
-                        </p>
+                        ${user.referralEarning.toLocaleString()}
                       </td>
 
                       <td className="p-4 text-xs text-[#E2E2E1]">
@@ -319,7 +351,14 @@ const UserManagementPage = () => {
                       </td>
 
                       <td className="p-4">
-                        <Eye size={16} className="text-[#E2E2E1]" />
+                        <Trash
+                          size={16}
+                          className="text-red-500 cursor-pointer"
+                          onClick={() => {
+                            setDeleteUser(user);
+                            setShowDelete(true);
+                          }}
+                        />
                       </td>
                     </tr>
                   );
@@ -341,7 +380,7 @@ const UserManagementPage = () => {
               >
                 &lt;
               </button>
-              {Array.from({ length: totalPages }, (_, i) => (
+              {/* {Array.from({ length: totalPages }, (_, i) => (
                 <button
                   key={i}
                   onClick={() => setPage(i + 1)}
@@ -353,7 +392,46 @@ const UserManagementPage = () => {
                 >
                   {i + 1}
                 </button>
-              ))}
+              ))} */}
+              {(() => {
+                const pages = [];
+
+                if (totalPages <= 10) {
+                  for (let i = 1; i <= totalPages; i++) {
+                    pages.push(i);
+                  }
+                } else {
+                  for (let i = 1; i <= 10; i++) {
+                    pages.push(i);
+                  }
+
+                  pages.push("dots");
+
+                  for (let i = totalPages - 2; i <= totalPages; i++) {
+                    pages.push(i);
+                  }
+                }
+
+                return pages.map((p, index) =>
+                  p === "dots" ? (
+                    <span key={index} className="px-3 py-1 text-white">
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      key={index}
+                      onClick={() => setPage(p as number)}
+                      className={`px-3 py-1 rounded ${
+                        page === p
+                          ? "bg-green-500 text-black"
+                          : "bg-[#1e293b]"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  )
+                );
+              })()}
               <button
                 disabled={page === totalPages}
                 onClick={() => setPage((p) => p + 1)}
@@ -364,6 +442,76 @@ const UserManagementPage = () => {
             </div>
           </div>
         </div>
+        {showUpgrade && upgradeUser && (
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+            <div className="bg-[#141414] border border-[#E2E2E1]/10 rounded-xl p-8 w-[400px]">
+              <h3 className="text-lg font-semibold mb-4">Upgrade Plan</h3>
+              <p className="text-sm text-[#E2E2E1] mb-6">
+                Select a new subscription plan to upgrade this user.
+              </p>
+
+              <select
+                className="w-full bg-[#050505] border border-[#E2E2E1] rounded-md px-3 py-2 mb-6"
+                defaultValue={upgradeUser.plan}
+              >
+                <option>Free</option>
+                <option>Starter</option>
+                <option>Premium</option>
+                <option>Elite</option>
+              </select>
+
+              <div className="flex justify-between gap-4">
+                <button
+                  onClick={() => setShowUpgrade(false)}
+                  className="w-full border border-[#E2E2E1] rounded-md py-2"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => setShowUpgrade(false)}
+                  className="w-full bg-[#00F680] hover:bg-emerald-600 text-black rounded-md py-2"
+                >
+                  Upgrade
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showDelete && deleteUser && (
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+            <div className="bg-[#141414] border border-[#E2E2E1]/10 rounded-xl p-8 w-[420px]">
+              <h3 className="text-lg font-semibold mb-4 text-red-500">
+                Confirm Deletion
+              </h3>
+              <p className="text-sm text-[#E2E2E1] mb-6">
+                Are you sure you want to delete this user?
+                <br />
+                <span className="text-white font-medium">
+                  {deleteUser.name}
+                </span>{" "}
+                ({deleteUser.email})
+              </p>
+
+              <div className="flex justify-between gap-4">
+                <button
+                  onClick={() => setShowDelete(false)}
+                  className="w-full border border-[#E2E2E1] rounded-md py-2"
+                >
+                  No
+                </button>
+                <button
+                  onClick={() => {
+                    setShowDelete(false);
+                  }}
+                  className="w-full bg-red-600 hover:bg-red-700 text-white rounded-md py-2"
+                >
+                  Yes
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </PageLayout>
   );

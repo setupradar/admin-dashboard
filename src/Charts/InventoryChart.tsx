@@ -73,7 +73,13 @@ const InventoryChart: React.FC<InventoryChartProps> = ({
       <ResponsiveContainer width="100%" height="100%">
         {usePieChart ? (
           <PieChart>
-            <Tooltip />
+            {/* <Tooltip /> */}
+            <Tooltip
+              formatter={(value: any, _name: any, props: any) => {
+                const users = props?.payload?.user;
+                return [`${value}% (${users} users)`, "Distribution"];
+              }}
+            />
             {legend && <Legend />}
             <Pie
               data={data}

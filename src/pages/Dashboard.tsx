@@ -1,3 +1,4 @@
+import { useState } from "react";
 import InventoryChart, { colors } from "../Charts/InventoryChart";
 import PageLayout from "../layout/PageLayout";
 import {
@@ -16,6 +17,9 @@ import {
 
 
 export default function Dashboard() {
+    const [activeUserFilter, setActiveUserFilter] = useState<
+      "daily" | "weekly" | "monthly"
+    >("daily");
     const acquisitionData = [
     { name: "Mon", users: 4000, conversions: 2400 },
     { name: "Tue", users: 3200, conversions: 1500 },
@@ -37,10 +41,10 @@ export default function Dashboard() {
   ];
 
   const planDistribution = [
-    { name: "Free Tier", value: 45 },
-    { name: "Starter Tier", value: 25 },
-    { name: "Premium Tier", value: 20 },
-    { name: "Elite Tier", value: 10 },
+    { name: "Free Tier", value: 45, user: 20},
+    { name: "Starter Tier", value: 25, user: 50 },
+    { name: "Premium Tier", value: 20, user: 200 },
+    { name: "Elite Tier", value: 10, user: 300 },
   ];
 const seriesConfig = [
   { key: "users", label: "Total Users" },
@@ -58,10 +62,19 @@ const seriesConfig = [
         </div>
 
         <div className="flex gap-3">
-          <button className="flex bg-transparent gap-3 px-4 py-2 rounded-md text-sm border border-[#E2E2E1]">
-            <Funnel className="w-5 h-5"/>
-            Filter Range
-          </button>
+          <div className="relative">
+            <select
+              value={activeUserFilter}
+              onChange={(e) =>
+                setActiveUserFilter(e.target.value as "daily" | "weekly" | "monthly")
+              }
+              className="flex bg-[#050505] gap-3 px-4 py-4 rounded-md text-sm border border-[#E2E2E1] bg-[#050505] text-white outline-none cursor-pointer"
+            >
+              <option value="daily">Daily Active Users</option>
+              <option value="weekly">Weekly Active Users</option>
+              <option value="monthly">Monthly Active Users</option>
+            </select>
+          </div>
 
           <button className="flex bg-transparent gap-3 px-4 py-2 rounded-md text-sm border border-[#E2E2E1]">
             <Download className="w-5 h-5"/>
@@ -85,17 +98,33 @@ const seriesConfig = [
             badgeColor: "text-white",
           },
           {
-            label: "PREMIUM USERS",
+            label: "ToTAL PAID USER",
             value: "12,401",
             icon: <TrendingUp size={18} />,
             badge: "+8.2%",
             badgeColor: "text-white",
           },
           {
-            label: "ACTIVE STRATEGIES",
+            label: "TOTAL STRATEGIES",
             value: "156",
             icon: <Zap size={18} />,
             active: false,
+          },
+          {
+            label:
+              activeUserFilter === "daily"
+                ? "DAILY ACTIVE USERS"
+                : activeUserFilter === "weekly"
+                ? "WEEKLY ACTIVE USERS"
+                : "MONTHLY ACTIVE USERS",
+            value:
+              activeUserFilter === "daily"
+                ? "156"
+                : activeUserFilter === "weekly"
+                ? "250"
+                : "500",
+            icon: <Zap size={18} />,
+            // active: true,
           },
           {
             label: "TOTAL MARKETS",
@@ -109,6 +138,27 @@ const seriesConfig = [
             value: "2,491",
             icon: <Activity size={18} />,
             badge: "-3.2%",
+            badgeColor: "text-white",
+          },
+          {
+            label: "TOTAL REFERRED USERS",
+            value: "2,491",
+            icon: <Activity size={18} />,
+            badge: "+3.2%",
+            badgeColor: "text-white",
+          },
+          {
+            label: "Active Radar Users",
+            value: "2,491",
+            icon: <Activity size={18} />,
+            badge: "+3.2%",
+            badgeColor: "text-white",
+          },
+          {
+            label: "Total Alerts & Signals",
+            value: "3,491",
+            icon: <Activity size={18} />,
+            badge: "+3.2%",
             badgeColor: "text-white",
           },
         ].map((item, i) => (
@@ -236,7 +286,7 @@ const seriesConfig = [
                     
                     <span className="text-[#E2E2E1]">{plan.name}</span>
                   </div>
-                  <span className="text-[#E2E2E1]">{plan.value}%</span>
+                  <span className="text-[#E2E2E1]">{plan.value}% ({plan.user} users)</span>
                 </div>
               ))}
             </div>
