@@ -48,7 +48,7 @@ const PushNotificationPage = () => {
   const segments = [
     "All Users",
     "Free Users",
-    "No Active Plan",
+    "Premium Users",
     "Nigerian Users",
     "International",
   ];
@@ -101,13 +101,15 @@ const PushNotificationPage = () => {
                 {segments.map((segment) => (
                   <div
                     key={segment}
-                    className="flex justify-between items-center bg-[#292B2980] p-4 rounded-lg border border-[#E2E2E1]/10"
+                    onClick={() => toggleAudience(segment)}
+                    className="flex justify-between items-center bg-[#292B2980] p-4 rounded-lg border border-[#E2E2E1]/10 cursor-pointer hover:bg-[#353735] transition-colors"
                   >
                     <span>{segment}</span>
                     <input
                       type="checkbox"
                       checked={selectedAudience.includes(segment)}
-                      onChange={() => toggleAudience(segment)}
+                      onChange={() => {}} // Keep onChange to avoid React warning, but onClick handles the toggle
+                      onClick={(e) => e.stopPropagation()} // Prevent double toggling when clicking the checkbox itself
                     />
                   </div>
                 ))}

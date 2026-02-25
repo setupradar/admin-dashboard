@@ -118,7 +118,7 @@ const SystemLogPage: React.FC = () => {
             <button className="bg-[#292B2980] border border-[#E2E2E1]/10 px-4 py-2 rounded-lg flex items-center gap-1">
                 Last 24 Hours <FaFilter />
             </button>
-            <button className="bg-green-500 px-4 py-2 rounded-lg flex items-center gap-1">
+            <button className="text-black bg-green-500 px-4 py-2 rounded-lg flex items-center gap-1">
                 Export Logs <FaDownload />
             </button>
             </div>

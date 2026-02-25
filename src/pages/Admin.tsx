@@ -79,7 +79,7 @@ const AdminPage: React.FC = () => {
             <div className="text-2xl font-bold">{2}</div>
           </div>
           <button
-            className="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg"
+            className="text-black bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg"
              onClick={() => setOpenModal(true)}
           >
             Create Admin
@@ -95,7 +95,6 @@ const AdminPage: React.FC = () => {
             }}
           />
         )}
-        {/* Administrator Directory Table */}
         <div className="bg-[#141414] border border-[#E2E2E1]/10 rounded-lg p-4">
           <div className="mb-4 flex justify-between items-center">
             <h2 className="font-bold text-lg">Administrator Directory ({admins.length} Total)</h2>
@@ -347,7 +346,7 @@ export const CreateAdminModal: React.FC<Props> = ({ onClose, onCreate }) => {
 
             <button
               onClick={() => onCreate({ selectedRole, permissions })}
-              className="px-5 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 font-medium"
+              className="px-5 py-2 text-black bg-green-500 rounded-lg hover:bg-green-600 font-medium"
             >
               Confirm & Create
             </button>
@@ -358,5 +357,3 @@ export const CreateAdminModal: React.FC<Props> = ({ onClose, onCreate }) => {
     </PageLayout>
   );
 };
-
-// export default CreateAdminModal;

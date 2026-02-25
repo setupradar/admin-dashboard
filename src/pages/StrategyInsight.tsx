@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import PageLayout from "../layout/PageLayout";
 import InventoryChart, { colors } from "../Charts/InventoryChart";
 import { ArrowUp, ArrowUpRight, Filter } from "lucide-react";
@@ -32,6 +32,76 @@ const platformHealthSeries = [
 ];
 
 const StrategyInsightPage = () => {
+  const [filterBy, setFilterBy] = useState("Most logged wins");
+
+  // Sample data for the table
+  const strategiesData = [
+    {
+      name: "TrendMaster Pro v2",
+      loggedWins: 8421,
+      loggedLosses: 3920,
+      avgWinRate: "68.2%",
+      acceptedSetup: 1240,
+      rejectedSetup: 580,
+      numberOfUsers: 342,
+      activity: "High",
+      winRate: "68.2%",
+    },
+    {
+      name: "Neural-Grid Alpha",
+      loggedWins: 12402,
+      loggedLosses: 4310,
+      avgWinRate: "74.2%",
+      acceptedSetup: 2100,
+      rejectedSetup: 720,
+      numberOfUsers: 521,
+      activity: "Medium",
+      winRate: "74.2%",
+    },
+    {
+      name: "Gold-Rush HFT",
+      loggedWins: 5620,
+      loggedLosses: 3520,
+      avgWinRate: "61.5%",
+      acceptedSetup: 890,
+      rejectedSetup: 410,
+      numberOfUsers: 189,
+      activity: "High",
+      winRate: "61.5%",
+    },
+    {
+      name: "Index-Flow v4",
+      loggedWins: 3840,
+      loggedLosses: 2580,
+      avgWinRate: "59.8%",
+      acceptedSetup: 670,
+      rejectedSetup: 520,
+      numberOfUsers: 156,
+      activity: "Low",
+      winRate: "59.8%",
+    },
+    {
+      name: "Mean Reversion",
+      loggedWins: 2910,
+      loggedLosses: 2670,
+      avgWinRate: "52.1%",
+      acceptedSetup: 430,
+      rejectedSetup: 390,
+      numberOfUsers: 98,
+      activity: "Medium",
+      winRate: "52.1%",
+    },
+  ];
+
+  // Sort data based on filter
+  const sortedStrategies = [...strategiesData].sort((a, b) => {
+    if (filterBy === "Most logged wins") {
+      return b.loggedWins - a.loggedWins;
+    } else {
+      return b.loggedLosses - a.loggedLosses;
+    }
+  });
+
   return (
     <PageLayout>
       <div className="bg-[#050505] min-h-screen text-white p-6 space-y-6">
@@ -51,8 +121,8 @@ const StrategyInsightPage = () => {
               Last 30 Days
             </button>
 
-            <button className="flex items-center gap-3 bg-[#00f680] hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">
-              <ArrowUpRight className="w-5 h-5 text-white"/>
+            <button className="flex items-center gap-3 text-black bg-[#00f680] hover:bg-green-600 px-4 py-2 rounded-lg text-sm font-semibold">
+              <ArrowUpRight className="w-5 h-5 text-black"/>
               Export Report
             </button>
           </div>
@@ -76,18 +146,20 @@ const StrategyInsightPage = () => {
           />
 
           <MetricCard
-            title="Highest Win Rate"
+            title="Highest Logged Win"
+            numberTakenDown="356"
             name="Neural-Grid Alpha"
             value="74.2%"
-            label="Win %"
+            label="Win"
             positive
           />
 
           <MetricCard
-            title="Highest Loss Ratio"
+            title="Highest Logged Loss"
             name="Volatile Breakout"
+            numberTakenDown="256"
             value="58.1%"
-            label="Loss %"
+            label="Loss"
             negative
           />
 
@@ -191,58 +263,44 @@ const StrategyInsightPage = () => {
               Active Algorithm Standouts
             </h2>
 
-            <button className="text-green-400 text-sm hover:underline">
-              View All Logs
-            </button>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-400">Filter By:</span>
+              <select
+                value={filterBy}
+                onChange={(e) => setFilterBy(e.target.value)}
+                className="bg-[#1C1F1C] border border-[#E2E2E1]/20 text-white text-sm rounded-md px-3 py-2 focus:outline-none focus:border-[#00F680]"
+              >
+                <option value="Most logged wins">Most logged wins</option>
+                <option value="Most logged losses">Most logged losses</option>
+              </select>
+            </div>
           </div>
 
           <table className="w-full text-left text-sm">
             <thead className="text-gray-400 border-b border-[#E2E2E1]/10">
               <tr>
                 <th className="py-3">Strategy Name</th>
-                <th>Current Session</th>
-                <th>Market</th>
+                <th>Logged Wins</th>
+                <th>Logged Loss</th>
                 <th>Avg. Win Rate</th>
-                <th>Activity</th>
+                <th>Accepted setup</th>
+                <th>Rejected setup</th>
+                <th>Number of users</th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-[#E2E2E1]/10">
-              <TableRow
-                name="TrendMaster Pro v2"
-                session="London"
-                market="EUR/USD"
-                winRate="68.2%"
-                activity="High"
-              />
-              <TableRow
-                name="Neural-Grid Alpha"
-                session="New York"
-                market="BTC/USDT"
-                winRate="74.2%"
-                activity="Medium"
-              />
-              <TableRow
-                name="Gold-Rush HFT"
-                session="Asian"
-                market="XAU/USD"
-                winRate="61.5%"
-                activity="High"
-              />
-              <TableRow
-                name="Index-Flow v4"
-                session="London"
-                market="US30"
-                winRate="59.8%"
-                activity="Low"
-              />
-              <TableRow
-                name="Mean Reversion"
-                session="All"
-                market="Various"
-                winRate="52.1%"
-                activity="Medium"
-              />
+              {sortedStrategies.map((strategy, index) => (
+                <tr key={index} className="hover:bg-[#0f172a] transition">
+                  <td className="py-3 font-medium">{strategy.name}</td>
+                  <td>{strategy.loggedWins.toLocaleString()}</td>
+                  <td>{strategy.loggedLosses.toLocaleString()}</td>
+                  <td className="text-green-400 font-semibold">{strategy.avgWinRate}</td>
+                  <td>{strategy.acceptedSetup.toLocaleString()}</td>
+                  <td>{strategy.rejectedSetup.toLocaleString()}</td>
+                  <td>{strategy.numberOfUsers}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -262,25 +320,48 @@ export const MetricCard = ({
   label,
   positive,
   negative,
+  numberTakenDown,
 }: any) => {
+  // Check if this is a Highest Logged Win or Highest Logged Loss card
+  const isHighestLoggedCard = title === "Highest Logged Win" || title === "Highest Logged Loss";
+  
   return (
     <div className="bg-[#141414] p-5 rounded-xl">
       <p className="text-xs text-gray-400 mb-1">{title}</p>
       <p className="font-semibold">{name}</p>
 
       <div className="mt-3">
-        <p
-          className={`text-2xl font-bold ${
-            positive
-              ? "text-green-400"
-              : negative
-              ? "text-red-400"
-              : "text-white"
-          }`}
-        >
-          {value}
-        </p>
-        <p className="text-xs text-gray-400 uppercase">{label}</p>
+        {isHighestLoggedCard && numberTakenDown ? (
+          <>
+            <p
+              className={`text-2xl font-bold ${
+                positive
+                  ? "text-green-400"
+                  : negative
+                  ? "text-red-400"
+                  : "text-white"
+              }`}
+            >
+              {numberTakenDown} <span className="text-lg font-normal text-gray-400">({value})</span>
+            </p>
+            <p className="text-xs text-gray-400 uppercase mt-1">{label}</p>
+          </>
+        ) : (
+          <>
+            <p
+              className={`text-2xl font-bold ${
+                positive
+                  ? "text-green-400"
+                  : negative
+                  ? "text-red-400"
+                  : "text-white"
+              }`}
+            >
+              {value}
+            </p>
+            <p className="text-xs text-gray-400 uppercase mt-1">{label}</p>
+          </>
+        )}
       </div>
     </div>
   );
@@ -301,32 +382,4 @@ export const HealthStat = ({ label, value, positive, negative }: any) => (
       {value}
     </span>
   </div>
-);
-
-const TableRow = ({
-  name,
-  session,
-  market,
-  winRate,
-  activity,
-}: any) => (
-  <tr className="hover:bg-[#0f172a] transition">
-    <td className="py-3 font-medium">{name}</td>
-    <td>{session}</td>
-    <td>{market}</td>
-    <td className="text-green-400 font-semibold">{winRate}</td>
-    <td>
-      <span
-        className={`px-2 py-1 rounded-full text-xs ${
-          activity === "High"
-            ? "bg-green-500/20 text-green-400"
-            : activity === "Medium"
-            ? "bg-yellow-500/20 text-yellow-400"
-            : "bg-red-500/20 text-red-400"
-        }`}
-      >
-        {activity}
-      </span>
-    </td>
-  </tr>
 );
