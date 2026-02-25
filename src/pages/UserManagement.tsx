@@ -260,7 +260,7 @@ const UserManagementPage = () => {
                   <th className="p-4 text-left">Strategies</th>
                   <th className="p-4 text-left">Markets</th>
                   <th className="p-4 text-left">Log Wins / Losses</th>
-                  <th className="p-4 text-left">Most Logged Marker</th>
+                  <th className="p-4 text-left">Most Logged Market </th>
                   <th className="p-4 text-left">Paid Earning</th>
                   <th className="p-4 text-left">Total Referred Earnings</th>
                   <th className="p-4 text-left">Registration</th>
